@@ -177,7 +177,7 @@ def _with_photos(kept):
         out.append({k: v.get(k) for k in ("id", "product_id", "title", "options", "asp", "kg", "check_logo", "weight_doubt", "term")}
                    | {"sheet": images.sheet(r["kept"], out=images.WORK / v["id"] / "sheet.jpg") if r["kept"] else None, "photos": r["kept"],
                       "already_white": [p for p in r["kept"] if images.is_white(p)], "dropped": r["dropped"],
-                      "recoloured": r["recoloured"], "translated": r["translated"], "text": r["text"], "short": len(r["kept"]) < 4})
+                      "recoloured": r["recoloured"], "translated": r["translated"], "text": r["text"], "short": len(r["kept"]) < 5})
     english = translate.english([t for o in out for t in o["text"] if chinese.HAN.search(t)])
     for o in out:
         o["text"] = [f"{t} = {english[t]}" if t in english else t for t in o["text"]]
@@ -537,6 +537,7 @@ def list_bet(variant_id: str, draft: dict) -> dict:
     return list_bets({variant_id: draft})[variant_id]
 
 
+MIN_LIST_PHOTOS = 3
 LIST_AT_ONCE = 5  # at 10, Nayaglobal and Amazon make us wait, and it is no faster
 
 
@@ -580,6 +581,19 @@ def list_bets(drafts: dict[str, dict], run_name: str | None = None) -> dict:
     return out
 
 
+def _unclean(paths, draft):
+    # the last gate before Amazon: enough images, and no Chinese or protected brand in them or in the text
+    if len(set(paths)) < MIN_LIST_PHOTOS:
+        return f"{len(set(paths))} images: at least {MIN_LIST_PHOTOS} are needed"
+    chinese.prefetch(paths)
+    found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5)]
+    words = " ".join([draft["title"], *draft["bullets"], draft["description"], draft["keywords"]])
+    if any(map(chinese.HAN.search, [*found, words])):
+        return "Chinese text in the images or the listing"
+    if "brand" in (rulebook.text_reject(" ".join(found)), rulebook.text_reject(words)):
+        return "protected brand in the images or the listing"
+
+
 def _list(variant_id, bet, draft, taken, who):
     # (what to tell the caller, what to save on the bet)
     refuse = lambda why: ({"refused": why}, {})
@@ -596,6 +610,8 @@ def _list(variant_id, bet, draft, taken, who):
     issues = images.qa_main(bet["photos"][0])
     if issues:
         return refuse("main image: " + ", ".join(issues))
+    if why := _unclean(bet["photos"], draft):
+        return refuse(why)
     supplied = nayaglobal.current(bet["product_id"], variant_id)
     if not supplied:
         gone = {"state": "failed", "reason": "gone from Nayaglobal"}

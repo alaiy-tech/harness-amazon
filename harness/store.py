@@ -28,8 +28,16 @@ def _ask(**ask):
         time.sleep(wait)
 
 
+def _download(url):
+    reply = httpx.get(url, timeout=120)
+    reply.raise_for_status()
+    return json.loads(gzip.decompress(reply.content))
+
+
 def read(name):
-    return _ask(action="read", name=name, claims=True)  # claims: this code claims products before pulling them
+    # claims: this code claims products before pulling them. link: a big file comes straight from S3
+    out = _ask(action="read", name=name, claims=True, link=True)
+    return _download(out["__s3__"]) if "__s3__" in out else out
 
 
 def claim(ids, laptop, name, account):

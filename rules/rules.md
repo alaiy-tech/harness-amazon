@@ -10,8 +10,8 @@ R29 (supplier questions). Where Varun decided otherwise for this harness, his de
 - R41 Chinese printed on the product itself means it isn't listed. Chinese in an image but not on the product
   (overlays, banners, captions, watermarks, packaging beside it) is erased, cropped off, or translated into English.
   If that can't be done cleanly, use another photo.
-- R58 Not feasible: a product that can't be shown without its source branding. (Fewer than 6 images is fine:
-  Varun, 21 Dec 2026: 4 good images are enough.)
+- R58 Not feasible: a product that can't be shown without its source branding. (Aim for 5-6 good images; 3-4 is enough to list, fewer
+  than 3 drops it; no AI-generated images. 28 Dec 2026.)
 - R72 Never list a product whose photos, print or packaging show another company's brand or logo or a licensed
   character. (Varun, 21 Dec 2026: any brand logo drops the product.)
 - R86 Before listing, check we don't already sell it (same product or photos on an existing listing). If we do,
@@ -22,6 +22,10 @@ R29 (supplier questions). Where Varun decided otherwise for this harness, his de
 - R103 Don't list jewellery that is worn. Jewellery boxes, stands and craft supplies are fine.
 - Toys (Varun, 21 Dec 2026): only children's toys (HSN 9503) are excluded. Products made for animals, pet toys
   included, are allowed (BLUETAILS).
+
+- Strict (28 Dec 2026): any sign of a brand name, logo, watermark, licensed character or Chinese text in any image,
+  on the product, print or packaging, or in the text: drop that image; if it is on the product itself, drop the
+  product. When unsure, drop. This overrides erase-and-translate (R41) wherever any trace would remain.
 
 ## Compliance
 - R12 Lithium battery products need SDS and UN38.3 up front. R98: don't list anything battery powered until a

@@ -9,12 +9,13 @@ import random
 import time
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 
 NAMES = {"bets", "tried", "modal_work", "claims"}
 CLAIM_HOURS = 12
 CLASHES = {"PreconditionFailed", "ConditionalRequestConflict"}
-s3 = boto3.client("s3")
+s3 = boto3.client("s3", config=Config(signature_version="s3v4"))
 
 
 def zipped(data):
@@ -78,6 +79,10 @@ def answer(ask):
     if ask["name"] == "tried" and ask.get("action") == "read" and not ask.get("claims"):
         return 400, {"error": "this laptop's harness is too old to source products next to others: git pull, then restart Claude Code"}
     if ask.get("action") == "read":
+        if ask.get("link"):  # a reply is capped at 6 MB, which the bets outgrow: hand out the file itself
+            s3.get_object(Bucket=os.environ["BUCKET"], Key=ask["name"] + ".json.gz")["Body"].close()  # missing is an error
+            return 200, {"__s3__": s3.generate_presigned_url("get_object", ExpiresIn=300, Params={
+                "Bucket": os.environ["BUCKET"], "Key": ask["name"] + ".json.gz"})}
         return 200, stored(ask["name"])[0]
     if ask.get("action") == "merge":
         return merge(ask["name"], ask["changes"])

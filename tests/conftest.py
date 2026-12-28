@@ -47,6 +47,7 @@ def cloud(monkeypatch, tmp_path):
         return httpx.Response(out["statusCode"], headers=out["headers"], content=base64.b64decode(out["body"]))
 
     monkeypatch.setattr(store, "_post", post)
+    monkeypatch.setattr(store, "_download", lambda key: s3.unzip(s3.files[key][0]))
     return s3
 
 
@@ -66,6 +67,9 @@ class FakeS3:
 
     def fill_bets(self, items):
         self.fill("bets", {b["variant_id"]: b for b in items})
+
+    def generate_presigned_url(self, action, Params, ExpiresIn):
+        return Params["Key"]
 
     def get_object(self, Bucket, Key):
         body, etag = self.files[Key]
