@@ -471,8 +471,8 @@ def build_product(product_id: str, template: dict, variants: dict[str, dict]) ->
                 failed[vid] = built
             elif issues := images.qa_main(built["photos"][0]):
                 failed[vid] = "main image: " + ", ".join(issues)
-            elif len(built["photos"]) < 4:
-                failed[vid] = "fewer than 4 images"
+            elif len(built["photos"]) < MIN_LIST_PHOTOS:
+                failed[vid] = f"fewer than {MIN_LIST_PHOTOS} images"
             else:
                 drafts[vid] = built
     folder = images.WORK / product_id / "built"
