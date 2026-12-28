@@ -14,6 +14,14 @@ MAX_KG = 2
 SIZE = re.compile(r"(\d+(?:\.\d+)?)\s*[*x×]\s*(\d+(?:\.\d+)?)\s*[*x×]\s*(\d+(?:\.\d+)?)\s*(mm|cm)?", re.I)
 
 
+PACK = re.compile(r"-(\d+)PK$")  # SKU of an N-pack of one variant: <variant id>-<N>PK
+
+
+def unit_of(sku):
+    m = PACK.search(sku)
+    return (sku[:m.start()], int(m[1])) if m else (sku, 1)
+
+
 def chargeable_kg(weight_kg, dims):
     sides = [(dims or {}).get(k) for k in ("length", "width", "height")]
     volumetric = sides[0] * sides[1] * sides[2] / 5000 if all(sides) else 0

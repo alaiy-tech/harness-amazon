@@ -2,6 +2,7 @@ import asyncio
 import json
 
 import pytest
+from PIL import Image, ImageDraw
 
 import server
 from harness import amazon, bets, images, keepa, nayaglobal, price
@@ -13,6 +14,7 @@ TOOLS = {"claims_now", "list_feed", "cheap_funnel", "listing_costs", "check_bet"
 
 DRAFT = {"title": "BlueSailor Box", "bullets": ["a"] * 5, "description": "d" * 1000, "keywords": "k", "hsn": "1",
          "product_type": "HOME"}
+REAL_VARIANT = server._variant
 
 
 @pytest.fixture
@@ -483,3 +485,44 @@ def test_a_weight_without_its_source_is_refused(store):
     assert "weight_source" in server.list_bet("V1", DRAFT | {"weight_g": 100})["refused"]
     assert "weight_source" in server.list_bet("V1", DRAFT | {"package_cm": [20, 10, 10]})["refused"]
     assert "refused" in server.reprice([1], 100, " ")[0]
+
+
+def test_n_pack_is_its_own_sku_priced_and_drawn_for_n_units(store, tmp_path, monkeypatch):
+    cloud, sent = store
+    unit = {"id": "V1", "product_id": "P1", "title": "Box", "asp": 499, "kg": 0.2, "weight_kg": 0.2, "price": {"amount": 1.0}, "category": {}}
+    monkeypatch.setattr(server, "_variant", REAL_VARIANT)
+    monkeypatch.setattr(server, "_kept", lambda: [unit])
+    pack = server._variant("V1-3PK")
+    assert (pack["id"], pack["unit_id"], pack["pack"], pack["kg"], pack["weight_kg"]) == ("V1-3PK", "V1", 3, 0.6, pytest.approx(0.6))
+    assert pack["asp"] == price.asp(3.0, 0.6) < 3 * price.asp(1.0, 0.2)
+    assert server._variant("V1") == unit
+    a = amazon.listing_attributes("V1-3PK", DRAFT | {"weight_g": 600}, "B", pack["asp"], ["u"])
+    assert a["number_of_items"][0]["value"] == 3 and a["unit_count"][0]["value"] == 3
+
+
+def test_n_pack_lists_under_its_own_sku_and_never_overwrites(store, monkeypatch):
+    cloud, sent = store
+    unit = {"id": "V1", "product_id": "P1", "title": "Box", "asp": 499, "kg": 0.2, "price": {"amount": 1.0}, "category": {}}
+    monkeypatch.setattr(server, "_variant", REAL_VARIANT)
+    monkeypatch.setattr(server, "_kept", lambda: [unit])
+    asked = []
+    monkeypatch.setattr(nayaglobal, "current", lambda p, v: asked.append(v) or {"id": v, "price": {"amount": 1.0}})
+    server.save_photo_verdict("V1-3PK", ["main.jpg"], "clean")
+    server.save_demand(["V1-3PK"], "packs of 3 sell")
+    monkeypatch.setattr(amazon, "listing", lambda sku: {"sku": sku})
+    assert "not overwriting" in server.list_bet("V1-3PK", DRAFT)["refused"]
+    monkeypatch.setattr(amazon, "listing", lambda sku: None)
+    assert server.list_bet("V1-3PK", DRAFT)["state"] == "live"
+    bet = saved(cloud)[0]
+    assert bet["sku"] == "V1-3PK" and bet["unit_id"] == "V1" and bet["asp"] == price.asp(3.0, 0.6)
+    assert asked and set(asked) == {"V1"}
+
+
+@pytest.mark.parametrize("n", [2, 3, 6])
+def test_pack_main_passes_the_main_checks(tmp_path, n):
+    photo = tmp_path / "one.jpg"
+    im = Image.new("RGB", (1600, 1600), "white")
+    ImageDraw.Draw(im).rectangle((300, 200, 1300, 1400), fill=(40, 90, 160))
+    im.save(photo)
+    out = server.drawn.pack_image(str(photo), n, photo)
+    assert images.qa_main(out) == []

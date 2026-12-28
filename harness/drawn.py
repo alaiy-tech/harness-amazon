@@ -107,6 +107,21 @@ def box_image(items, out):
     return _save(canvas, out)
 
 
+def pack_image(photo, n, out):
+    one = _cut(photo, None)
+    canvas = Image.new("RGB", (SIZE, SIZE), "white")
+    cols = math.ceil(math.sqrt(n))
+    rows = math.ceil(n / cols)
+    cell = SIZE * 0.9 / cols
+    top = (SIZE - rows * cell) / 2
+    im = _fit(one, cell * 0.94, cell * 0.94)
+    for i in range(n):
+        row = i // cols
+        left = (SIZE - min(cols, n - row * cols) * cell) / 2
+        canvas.paste(im, (round(left + (i % cols) * cell + (cell - im.width) / 2), round(top + row * cell + (cell - im.height) / 2)))
+    return _save(canvas, out)
+
+
 def wrap(draw, text, font, width):
     lines = []
     for word in text.split():

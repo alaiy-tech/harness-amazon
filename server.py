@@ -28,7 +28,13 @@ def _kept():
 
 
 def _variant(variant_id):
-    return next((v for v in _kept() if v["id"] == variant_id), None)
+    unit, n = price.unit_of(variant_id)
+    v = next((v for v in _kept() if v["id"] == unit), None)
+    if not v or n == 1:
+        return v
+    kg = round(v["kg"] * n, 3)
+    return v | {"id": variant_id, "unit_id": unit, "pack": n, "kg": kg, "weight_kg": v["weight_kg"] * n if v.get("weight_kg") else None,
+                "asp": price.asp(v["price"]["amount"] * n, kg)}
 
 
 @mcp.tool()
@@ -428,6 +434,8 @@ def _build(vid, template, values):
     # one variant's images and draft from the product's template
     main = str(images.WORK / vid / "main.jpg")
     images.prep(values["photo"], main, **({"mode": "cutout"} | _fill(values.get("main") or template.get("main") or {}, values)))
+    if (n := price.unit_of(vid)[1]) > 1:
+        drawn.pack_image(main, n, main)  # the main shows exactly what ships
     built, values = [main], values | {"built_main": main}
     for image in _fill(template["images"], values):
         kind = image.pop("kind")
@@ -510,6 +518,7 @@ def save_photo_verdicts(verdicts: dict[str, dict]) -> dict:
                 new |= more or {}
                 if not bets.add(items, {"variant_id": vid, "product_id": v["product_id"], "title": v["title"], "asp": v["asp"],
                                         "kg": v["kg"], "weight_kg": v.get("weight_kg"), "category": v.get("category", {}).get("top", ""),
+                                        **{k: v[k] for k in ("unit_id", "pack") if k in v},
                                         **new}):
                     bets.update(items, vid, **new)
                 out[vid] = {"queued": vid}
@@ -567,7 +576,7 @@ def required_attributes(product_type: str) -> list[str]:
 
 @mcp.tool()
 def list_bet(variant_id: str, draft: dict) -> dict:
-    """Publish a queued bet. draft: title, bullets (5), description, keywords, hsn, product_type, optional weight_g or
+    """Publish a queued bet. variant_id "<variant id>-<N>PK" lists an N-pack of that variant: price and weight are N units' (weight_g is the whole pack's). draft: title, bullets (5), description, keywords, hsn, product_type, optional weight_g or
     package_cm ([l, w, h] packed: volumetric, only for placeholder weights), each with weight_source (the photo or size
     table it was read from; never an estimate), and
     extra (attribute name -> list of values, e.g. color, size, item_length_width_height), brand when the rule picks wrong. Runs Amazon's preview first."""
@@ -728,7 +737,7 @@ def _prepare(variant_id, bet, draft, taken, who):
     # A bet with `sku` saved is one we sent ourselves, so it may be sent again
     if not bet.get("sku") and amazon.listing(variant_id) is not None:
         return refuse("SKU already on Amazon: not overwriting it")
-    supplied = nayaglobal.current(bet["product_id"], variant_id)
+    supplied = nayaglobal.current(bet["product_id"], bet.get("unit_id", variant_id))
     if not supplied:
         gone = {"state": "failed", "reason": "gone from Nayaglobal"}
         return (gone, gone), None
@@ -743,9 +752,10 @@ def _prepare(variant_id, bet, draft, taken, who):
         kg = round(draft["weight_g"] / 1000, 3) if draft.get("weight_g") else bet["kg"]
     draft = {"weight_g": round((bet.get("weight_kg") or kg) * 1000)} | draft
     source = draft.get("weight_source", "")
-    asp = price.asp(supplied["price"]["amount"], kg)
+    usd = supplied["price"]["amount"] * bet.get("pack", 1)
+    asp = price.asp(usd, kg)
     # the tracker shows this override and lets Varun go back to Nayaglobal's figure (revert_price)
-    override = {"supplier_kg": bet["kg"], "supplier_asp": price.asp(supplied["price"]["amount"], bet["kg"]),
+    override = {"supplier_kg": bet["kg"], "supplier_asp": price.asp(usd, bet["kg"]),
                 "checks": bet.get("checks", []) + [f"priced on {kg} kg ({'volumetric, packed ' + ' x '.join(map(str, box)) + ' cm' if box else 'weight'}, from {source}); Nayaglobal said {bet['kg']} kg"]} if kg != bet["kg"] else {}
     if asp >= price.MAX_ASP or kg >= price.MAX_KG:
         return refuse(f"Rs {asp} at {kg} kg chargeable is over the Rs {price.MAX_ASP} / {price.MAX_KG} kg caps")
@@ -774,8 +784,8 @@ def _list(variant_id, bet, draft, taken, who):
 
 def _reprice(n, kg, note):
     bet = next((b for b in bets.load() if b["n"] == n), None)
-    supplied = nayaglobal.current(bet["product_id"], bet["variant_id"])
-    asp = price.asp(supplied["price"]["amount"], kg) if supplied else bet["supplier_asp"]
+    supplied = nayaglobal.current(bet["product_id"], bet.get("unit_id", bet["variant_id"]))
+    asp = price.asp(supplied["price"]["amount"] * bet.get("pack", 1), kg) if supplied else bet["supplier_asp"]
     ptype = bet.get("product_type") or ((amazon.listing(bet["sku"]) or {}).get("summaries") or [{}])[0].get("productType")
     offer = amazon.offer_attributes(asp)["purchasable_offer"]
     errors = amazon.errors(amazon.patch_listing(bet["sku"], ptype, [{"op": "replace", "path": "/attributes/purchasable_offer", "value": offer}]))

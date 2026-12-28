@@ -10,6 +10,7 @@ import httpx
 from jsonschema import Draft202012Validator
 
 from .config import env
+from .price import unit_of
 
 IN = "A21TJRUUN4KGV"
 HOST = "https://sellingpartnerapi-eu.amazon.com"
@@ -190,8 +191,8 @@ def listing_attributes(sku, draft, brand_name, asp, image_urls):
         "model_number": _value(sku),
         "part_number": _value(sku),
         "supplier_declared_dg_hz_regulation": _value("not_applicable"),
-        "number_of_items": _value(1),
-        "unit_count": [{"value": 1.0, "type": {"value": "count", "language_tag": "en_IN"}, "marketplace_id": IN}],
+        "number_of_items": _value(unit_of(sku)[1]),
+        "unit_count": [{"value": float(unit_of(sku)[1]), "type": {"value": "count", "language_tag": "en_IN"}, "marketplace_id": IN}],
         "item_weight": [{"value": draft["weight_g"], "unit": "grams", "marketplace_id": IN}],
         "item_type_name": _text("Not Applicable"),
         "country_of_origin": _value("CN"),

@@ -26,6 +26,8 @@ With 100 or more drafts ready use `list_feed` (one Amazon bulk feed), not `list_
 short-lived subagent per product with only the rules and that product's packet: never one long-lived reviewer.
 
 ## Never overwrite a listing
+An N-pack of one variant is its own bet and SKU, `<variant id>-<N>PK`: the listing code prices and weighs N units (the fixed fee
+once), sets the unit count to N, and `build_product` draws the main with N of them.
 The account holds far more SKUs than the bets store knows. A new listing or family parent goes only to a SKU that
 `amazon.listing(sku)` says is free; `list_bet`, `list_bets` and `list_feed` check it. Own scripts that put or feed must too.
 
