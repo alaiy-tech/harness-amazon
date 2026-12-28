@@ -5,7 +5,6 @@ import httpx
 from .config import env
 
 URL = "https://api.nayaglobalshop.com/v1"
-FROM_CJ = "1020"  # how the ids of products that came from CJ start: we never source them (Varun, 28 Dec 2026)
 
 
 class Gone(Exception):
@@ -16,7 +15,6 @@ class Refused(RuntimeError):
     def __init__(self, path, error):
         super().__init__(f"Nayaglobal {path}: {error}")
         self.error = error
-
 
 
 def call(path, body, timeout=60):
@@ -34,9 +32,10 @@ def call(path, body, timeout=60):
     return data["data"]
 
 
-def search(query, page):
-    data = call("/products/list", {"query": query, "page": page, "page_size": 50})
-    return [p for p in data["products"] if not p["id"].startswith(FROM_CJ)], data["page"]["has_more"]
+def search(query, page, platform):
+    # platform: "1688" or "cj", the only two the API filters on
+    data = call("/products/list", {"query": query, "page": page, "page_size": 50, "platform_code": platform})
+    return data["products"], data["page"]["has_more"]
 
 
 def product(product_id):

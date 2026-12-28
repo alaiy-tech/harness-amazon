@@ -78,13 +78,13 @@ def shared_photos(variants):
     return {v["id"] for v in variants if len(seen[key(v)]) > 1}
 
 
-def cheap(queries, target=5000, existing=None, per_query=None):
+def cheap(queries, target=5000, existing=None, per_query=None, platform="1688"):
     taken = {b["variant_id"] for b in (bets.load() if existing is None else existing)}
     kept, dropped, seen = [], Counter(), set()
     for query in queries:
         page, more, stop = 1, True, min(target, len(kept) + (per_query or target))
         while more and len(kept) < stop:
-            products, more = nayaglobal.search(query, page)
+            products, more = nayaglobal.search(query, page, platform)
             page += 1
             for row in products:
                 if len(kept) >= stop:
@@ -119,16 +119,17 @@ def next_batch(*args, **kwargs):
         return _next_batch(*args, **kwargs)
 
 
-def _next_batch(queries, size=50, existing=None, min_variants=1):
+def _next_batch(queries, size=50, existing=None, min_variants=1, platform="1688"):
     state = _tried()
     done, tried = set(state["products"]), state["variants"]
     taken = {b["variant_id"] for b in (bets.load() if existing is None else existing)}
     kept, pages, small = [], {}, dict(state.get("small", {}))  # small: products passed over, with how many variants pass
+    page_key = lambda q: q if platform == "1688" else f"{platform}: {q}"  # each filter has its own pages
     for i, query in enumerate(queries):
         stop = len(kept) + ceil((size - len(kept)) / (len(queries) - i))  # each term gets its share
-        page, held = state["pages"].get(query, 1), set()
+        page, held = state["pages"].get(page_key(query), 1), set()
         while len(kept) < stop and page:
-            products, more = nayaglobal.search(query, page)
+            products, more = nayaglobal.search(query, page, platform)
             for row in products:
                 if len(kept) >= stop:
                     break
@@ -156,7 +157,7 @@ def _next_batch(queries, size=50, existing=None, min_variants=1):
                 break
             page = page + 1 if more else 0
             if not held:  # what others hold may free up, so a later batch looks at that page again
-                pages[query] = page
+                pages[page_key(query)] = page
     store.merge("tried", {"products": dict.fromkeys(done, 1), "variants": tried, "pages": pages, "small": small})
     return kept
 
@@ -211,9 +212,6 @@ def _untried(state, product_ids, size, term):
     for pid in product_ids:
         if len(kept) >= size:
             break
-        if pid.startswith(nayaglobal.FROM_CJ):
-            done[pid] = 1
-            continue
         if not claims.claim([pid])["mine"]:
             continue
         try:

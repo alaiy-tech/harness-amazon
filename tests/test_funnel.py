@@ -171,12 +171,14 @@ def test_siblings_takes_untried_variants_of_bet_products(fake, cloud, monkeypatc
     assert funnel.siblings(["P4"]) == []
 
 
-def test_products_from_cj_are_never_sourced(fake, cloud, monkeypatch):
-    monkeypatch.setitem(PRODUCTS, "1020000000001", {**PRODUCTS["P4"], "id": "1020000000001", "variants": [variant("102000000000100001")]})
-    assert [v["id"] for v in funnel.next_batch(["x"], existing=[])] == ["V6", "V4", "V5"]
-    assert "1020000000001" not in [p["id"] for p in nayaglobal.search("x", 1)[0]]
-    assert funnel.siblings(["1020000000001"]) == []
-    assert ("/products/detail", {"product_id": "1020000000001"}) not in fake
+def test_a_run_asks_nayaglobal_for_its_sources_products_only(fake, cloud):
+    from harness import run
+    for source, code, page in (("nayaglobal", "1688", "x"), ("cj", "cj", "cj: x")):
+        fake.clear()
+        run.start(source, "amazon_in_eshwar")
+        funnel.next_batch(["x"], size=9, existing=[], platform=run.platform())
+        assert {body["platform_code"] for path, body in fake if path == "/products/list"} == {code}
+        assert page in cloud.data("tried")["pages"]
 
 
 def test_siblings_skip_a_product_gone(fake, cloud):

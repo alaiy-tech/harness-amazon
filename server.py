@@ -34,7 +34,7 @@ def _variant(variant_id):
 @mcp.tool()
 def cheap_funnel(queries: list[str], target: int = 5000) -> dict:
     """Pull variants from the run's source for search terms and drop those failing price, weight, banned kinds, brands or already bet."""
-    result = funnel.cheap(queries, target, per_query=max(50, 2 * target // len(queries)))
+    result = funnel.cheap(queries, target, per_query=max(50, 2 * target // len(queries)), platform=run.platform())
     LATEST.write_text(json.dumps(result, ensure_ascii=False))
     return {"kept": len(result["kept"]), "dropped": result["dropped"], "file": str(LATEST)}
 
@@ -48,10 +48,10 @@ def candidates(start: int = 0, count: int = 50) -> list[dict]:
 
 @mcp.tool()
 def search_check(terms: list[str]) -> dict:
-    """Page 1 of Nayaglobal's search per term: how many and their titles, to see a term finds the right kind of product before next_batch."""
+    """Page 1 of Nayaglobal's search, filtered to the run's source, per term: how many and their titles, to see a term finds the right kind of product before next_batch."""
     out = {}
     for t in terms:
-        rows, more = nayaglobal.search(t, 1)
+        rows, more = nayaglobal.search(t, 1, run.platform())
         out[t] = {"results": f"{len(rows)}{'+' if more else ''}", "titles": [r["title"][:90] for r in rows[:25]]}
     return out
 
@@ -99,12 +99,12 @@ def next_batch(queries: list[str], size: int = 50, min_monthly: int = 1000, min_
     makes the parcel 2 kg or more by volume. `shared_photos` marks a variant whose photos all also belong to another
     colour: look for a photo of its own colour or drop it. min_variants: pass over products with fewer variants left that
     pass the price, weight and rule checks; they stay untried for a later batch with a lower min_variants."""
-    if why := run.check(sources=["nayaglobal"]):
+    if why := run.check(sources=run.PLATFORMS):
         return {"refused": why}
     checks = {q: selection.check(q) for q in queries}
     terms = {q: checks[q] if checks[q]["skip"] else checks[q] | _demand_facts(keepa.demand(q)) for q in queries}
     good = [q for q in queries if not checks[q]["skip"] and terms[q]["monthly_sold"] >= min_monthly]
-    kept = funnel.next_batch(good, size, min_variants=min_variants) if good else []
+    kept = funnel.next_batch(good, size, min_variants=min_variants, platform=run.platform()) if good else []
     return {"terms": terms, "skipped": {q: checks[q]["skip"] or f"sells under {min_monthly} a month" for q in queries if q not in good}} | _survivors(kept, checks)
 
 
@@ -112,7 +112,7 @@ def next_batch(queries: list[str], size: int = 50, min_monthly: int = 1000, min_
 def sibling_batch(product_ids: list[str], size: int = 50) -> dict:
     """Like next_batch, for untried variants (other sizes, colours, sets) of products we already bet on: their live
     siblings' listing text and many of their images can be reused. held_by_another_laptop: products left out for now."""
-    if why := run.check(sources=["nayaglobal"]):
+    if why := run.check(sources=run.PLATFORMS):
         return {"refused": why}
     return _survivors(funnel.siblings(product_ids, size), {}) | {"held_by_another_laptop": claims.taken(product_ids)}
 
@@ -122,7 +122,7 @@ def clicked_batch(size: int = 50) -> dict:
     """Like next_batch, for untried variants of the products whose Amazon listings got clicks: most purchases first,
     then cart adds, then clicks. looked_at: variants pulled for this batch, before the price, weight and rule checks.
     products_left: clicked products not finished yet, including those another laptop holds."""
-    if why := run.check(sources=["nayaglobal"]):
+    if why := run.check(sources=run.PLATFORMS):
         return {"refused": why}
     kept, counts = funnel.clicked(size)
     return counts | _survivors(kept, {})

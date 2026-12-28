@@ -10,9 +10,11 @@ from harness.config import ROOT
 
 # what the harness can already source from and list to; a run picks one of each (start_run)
 SOURCES = {
-    "nayaglobal": "Nayaglobal supplier catalogue: search terms, then filter, clean photos, demand check (next_batch)",
+    "nayaglobal": "1688 products, from Nayaglobal's API with its 1688 filter: search terms, then filter, clean photos, demand check (next_batch)",
+    "cj": "CJ products, from Nayaglobal's API with its CJ filter: same steps",
     "eshwar_listings": "Listings already in the Amazon.in account eshwar with visits but no orders, to rework (enhance_candidates)",
 }
+PLATFORMS = {"nayaglobal": "1688", "cj": "cj"}  # source -> Nayaglobal's platform_code
 DESTINATIONS = {
     "amazon_in_eshwar": "Amazon.in, seller account eshwar: new listings, variation families, reworked listings",
 }
@@ -107,6 +109,10 @@ def start(source, destination):
 
 def current():
     return json.loads(CURRENT.read_text()) if CURRENT.exists() else {}
+
+
+def platform():
+    return PLATFORMS.get(current().get("source"), "1688")
 
 
 def check(sources=(), destination=None):

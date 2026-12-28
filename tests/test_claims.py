@@ -63,7 +63,7 @@ def test_a_batch_leaves_out_what_another_laptop_holds_but_comes_back_for_it(fake
 
 def test_a_page_all_held_moves_on_to_the_next(cloud, use, monkeypatch):
     pages = {1: ([{"id": "A"}], True), 2: ([{"id": "B"}], False)}
-    monkeypatch.setattr(nayaglobal, "search", lambda q, page: pages[page])
+    monkeypatch.setattr(nayaglobal, "search", lambda q, page, platform: pages[page])
     monkeypatch.setattr(nayaglobal, "variants", lambda pid: [{"id": "V" + pid, "options": {}, "weight_kg": 0.1}])
     monkeypatch.setattr(funnel, "reject", lambda v: None)
     use("one")

@@ -31,7 +31,7 @@ taking the same products. `run_options` gives this account's in `cloud_run` and 
 
 Setting it up starts like a normal run, and the person chooses everything. Never fill in an answer for them; give the default as a suggestion:
 1. `run_options`: which of the `sources`? (`eshwar_listings` can't run in the cloud.) For `nayaglobal`, also which products: `clicked` (those
-   whose Amazon listings got clicks) or `plan` (siblings, then `selection_plan`'s terms).
+   whose Amazon listings got clicks) or `plan` (siblings, then `selection_plan`'s terms). `cj` is always `plan`.
 2. `modal.ok` must be true. If not, stop and tell them.
 3. Which of the `destinations`?
 4. How many variants at most per run (default 3,000), how often (default every 2 hours; a run takes up to 2), and at how many live
@@ -65,10 +65,10 @@ what. "too old to source products": `git pull` and restart Claude Code on that c
 never copy it to another one.
 
 ## Only Nayaglobal
-Products, prices, ids and weights come from Nayaglobal's API and nowhere else. Never call, search or scrape CJ Dropshipping, 1688, Nayasource
-or any other supplier site, and never add code that does. Products on Nayaglobal that came from CJ (ids starting 1020) are
-left out too. When Nayaglobal lacks something we need (a field, a photo, an endpoint, a fix),
-don't look for it elsewhere: tell Varun what to ask Rahul for.
+Products, prices, ids and weights come from Nayaglobal's API and nowhere else. 1688 and CJ products are pulled through it too, with its
+`platform_code` filter: source `nayaglobal` is its 1688 products, source `cj` its CJ products (ids starting 1020). It has no Nayasource
+filter. Never call, search or scrape CJ Dropshipping, 1688, Nayasource or any other supplier site, and never add code that does. When
+Nayaglobal lacks something we need (a field, a photo, a filter, an endpoint, a fix), tell Varun what to ask Rahul for.
 
 ## Whose Claude account listed a bet
 `list_bet` and `enhance_bet` save `claude_account` (name and email) on the bet, read from the Claude Code sign-in on that

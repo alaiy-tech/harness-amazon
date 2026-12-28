@@ -26,7 +26,7 @@ def main(count=1000, out="data/images"):
     for term in TERMS:
         mine, page, more = [], 1, True
         while more and len(mine) < share:
-            products, more = nayaglobal.search(term, page)
+            products, more = nayaglobal.search(term, page, "1688")
             page += 1
             for p in products:
                 if len(mine) >= share:
