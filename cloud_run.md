@@ -65,7 +65,7 @@ checking one, so you never wait for it; one fetch at a time.
   `server.save_photo_verdicts({variant_id: {"photos": [main, ...], "notes": ...}, ...})`, then `server.save_demand([ids], notes)` once per
   product, then the mark for all of them in one edit, `with bets.edit() as items: [bets.update(items, v, run="cloud-2000") for v in
   variant_ids]` (only bets this task made), then `server.list_bets({variant_id: draft, ...})`. It lists 5 side by side: don't run several
-  at once. Fix the ones with `errors`, `refused` or `error` and send only those again. For an `error`, look the SKU up on Amazon first
+  at once. Print how many seconds each of these four calls took, and give the figures in the final message. Fix the ones with `errors`, `refused` or `error` and send only those again. For an `error`, look the SKU up on Amazon first
   (`harness.amazon.listing(sku)`), as it may have been listed.
 - When unsure whether a product breaks a rule, carries a brand, or matches its photos, drop it. Use `check_bet` for the doubts
   CLAUDE.md says to flag. Never guess weights, dimensions or what is in the box.
@@ -79,6 +79,7 @@ Group listings only when they are the same product at the same ASP and differ ju
   combination of the theme's attributes that no child of that parent already has, then patch only your own listing:
   `amazon.patch_listing(judge.sku(bet), product_type, amazon.child_patches(parent_sku, theme))`. If `amazon.errors(reply)` is empty, save
   `parent_sku` and `parent_from` (both copied from the sibling) on your bet with `bets.update`.
+- Start with what a stopped run left: live `cloud-2000` bets of one product and ASP with ASINs and no `parent_sku`. They count as your own.
 - If there is no parent yet, use `make_family` on your own new variants. If the ones without a parent include live bets this task
   didn't make, leave those alone and name them in the report.
 
