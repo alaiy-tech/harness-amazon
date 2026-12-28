@@ -1,7 +1,7 @@
 # Amazon error codes, batch 18 (Wall decor)
 | code | message | product type | cause | fix | count |
 |---|---|---|---|---|---|
-| 100521 | Under review, up to 48 hours | STICKER_DECAL listed, shows as PRODUCT | unknown; new ASINs. All 13 butterfly sets (product 1010000298810) held a few minutes after listing, 28 Dec 2026 about 17:20 UTC | stopped listing (13 of 13 held, over the 5% limit); recheck | 13 |
+| 100521 | Under review, up to 48 hours | STICKER_DECAL listed, shows as PRODUCT | unknown; new ASINs. All 13 butterfly sets (product 1010000298810) held a few minutes after listing, 28 Dec 2026 about 17:20 UTC | stopped listing (13 of 13 held, over the 5% limit); all 13 cleared by 17:55 UTC (about 35 min), types now STICKER_DECAL; resumed with other wall-decor kinds | 13 |
 
 Listed: SKUs 101000029881000001, 02, 06, 07, 08, 10, 11, 12, 13, 16, 17, 19, 21 (last two digits; prefix 1010000298810000).
 Price, MRP, stock 1 and handling 21 days read back correct; no other error.
