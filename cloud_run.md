@@ -43,8 +43,8 @@ variants of product 1010000502822. Not being buyable yet within 2 hours of listi
 ## What to list
 Fetch in batches of 100, again and again, up to `variants` for this run. Start fetching the next batch in the background as soon as you begin
 checking one, so you never wait for it; one fetch at a time.
-- `products` is `clicked`: `server.clicked_batch(100)`; count its `looked_at` figures towards `variants`. It gives the most clicked products
-  first, with all their variants: no limit per product. Clicks show interest, not that a product is allowed: every rule still applies.
+- `products` is `clicked`: `server.clicked_batch(100)`; count its `looked_at` figures towards `variants`. It gives the products with the most
+  purchases first, then cart adds, then clicks, with all their variants: no limit per product. Clicks show interest, not that a product is allowed: every rule still applies.
   When a batch comes back empty and `products_left` is 0 (or the rest are held by others), carry on with `next_batch(terms, 100)` on
   the kinds of product that got clicks: terms from the "Search Query" column of the CSVs in `statistics/` with the most
   "Clicks: Brand Count", leaving out brands, our own names and anything the rules ban, after `search_check`. Here list at most 15

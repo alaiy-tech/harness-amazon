@@ -173,6 +173,11 @@ def test_siblings_skip_a_product_gone(fake, cloud):
     assert [v["id"] for v in funnel.siblings(["P9", "P4"])] == ["V4", "V5"]
 
 
+def test_clicked_products_go_by_purchases_then_cart_adds_then_clicks():
+    state = {"clicked": {"A": 900, "B": 5, "C": 40, "D": 50, "E": 60}, "clicked_sales": {"A": [0, 1], "B": [1, 1], "C": [0, 7], "D": [0, 7]}}
+    assert funnel._ranked(state) == ["B", "D", "C", "A", "E"]
+
+
 def test_clicked_takes_the_most_clicked_first_and_finishes_products(fake, cloud, monkeypatch):
     monkeypatch.setattr(funnel.bets, "load", lambda: [])
     cloud.fill("tried", {"clicked": {"P9": 9, "P4": 5}})

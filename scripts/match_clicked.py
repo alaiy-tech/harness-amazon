@@ -4,7 +4,6 @@ import io
 import re
 import sys
 import time
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from functools import cache
@@ -40,12 +39,23 @@ def periods(today):
     return out
 
 
-def clicks():
-    found = Counter()
+def results():
+    # {asin: [purchases, cart adds, clicks]} of the listings that got clicks
+    found = {}
     for kind, start, end in periods(date.today()):
         for r in amazon._report(REPORT, {"reportPeriod": kind}, start.isoformat(), end.isoformat())["dataByAsin"]:
-            found[r["asin"]] += (r.get("clickData") or {}).get("clickCount") or 0
-    return +found
+            now = [(r.get(f"{k}Data") or {}).get(f"{k}Count") or 0 for k in ("purchase", "cartAdd", "click")]
+            found[r["asin"]] = add(found.get(r["asin"]), now)
+    return {a: n for a, n in found.items() if n[2]}
+
+
+def add(a, b):
+    return [x + y for x, y in zip(a or [0, 0, 0], b)]
+
+
+def save(seen, total):
+    store.merge("tried", {"clicked_seen": seen, "clicked": {p: n[2] for p, n in total.items()},
+                          "clicked_sales": {p: n[:2] for p, n in total.items()}})
 
 
 @cache
@@ -106,27 +116,28 @@ def match(sku, title):
 
 
 def main():
-    seen, found = store.read("tried").get("clicked_seen", {}), clicks()
-    asins = [a for a, _ in found.most_common()]
+    seen, found = store.read("tried").get("clicked_seen", {}), results()
+    asins = sorted(found, key=found.get, reverse=True)
     ours = {}
     for i in range(0, len(asins), 20):
         reply = amazon.call("GET", "/listings/2021-08-01/items/{seller}", {"identifiers": ",".join(asins[i:i + 20]), "identifiersType": "ASIN",
                                                                          "includedData": "summaries", "pageSize": 20})
         ours |= {s["asin"]: (item["sku"], s.get("itemName", "")) for item in reply.get("items", []) for s in item.get("summaries", [])}
     print(len(asins), "clicked,", len(ours), "still ours,", sum(a in seen for a in ours), "looked up before", flush=True)
-    total, new = Counter(), {}
+    total, new = {}, {}
     for a in ours:
         if seen.get(a):
-            total[seen[a]] += found[a]
+            total[seen[a]] = add(total.get(seen[a]), found[a])
+    save({}, total)
     todo = [a for a in asins if a in ours and a not in seen]
     for i, a in enumerate(todo, 1):
         sku, title = ours[a]
         own = re.match(r"10[12]0\d{9}", sku)  # newer SKUs are the Nayaglobal variant id, which starts with the product's
         new[a] = own[0] if own else "" if rules.text_reject(title) else match(sku, title) or ""
         if new[a]:
-            total[new[a]] += found[a]
+            total[new[a]] = add(total.get(new[a]), found[a])
         if i % 10 == 0 or i == len(todo):
-            store.merge("tried", {"clicked_seen": new, "clicked": dict(total)})
+            save(new, total)
             print(time.strftime("%H:%M:%S"), i, "of", len(todo), "looked up,", len(total), "Nayaglobal products", flush=True)
             new = {}
 

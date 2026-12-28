@@ -106,9 +106,9 @@ def sibling_batch(product_ids: list[str], size: int = 50) -> dict:
 
 @mcp.tool()
 def clicked_batch(size: int = 50) -> dict:
-    """Like next_batch, for untried variants of the products whose Amazon listings got clicks, most clicked first. looked_at:
-    variants pulled for this batch, before the price, weight and rule checks. products_left: clicked products not finished yet,
-    including those another laptop holds."""
+    """Like next_batch, for untried variants of the products whose Amazon listings got clicks: most purchases first,
+    then cart adds, then clicks. looked_at: variants pulled for this batch, before the price, weight and rule checks.
+    products_left: clicked products not finished yet, including those another laptop holds."""
     if why := run.check(sources=["nayaglobal"]):
         return {"refused": why}
     kept, counts = funnel.clicked(size)

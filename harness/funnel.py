@@ -197,12 +197,18 @@ def _siblings(product_ids, size):
     return _untried(_tried(), product_ids, size, "siblings of")
 
 
+def _ranked(state):
+    # most purchases, then most cart adds, then most clicks
+    clicks, sales = state.get("clicked", {}), state.get("clicked_sales", {})
+    return sorted(clicks, key=lambda p: (*sales.get(p, [0, 0]), clicks[p]), reverse=True)
+
+
 def clicked(size=50):
-    # untried variants of the Nayaglobal products behind our clicked Amazon listings (scripts/match_clicked.py), most clicked first
+    # untried variants of the Nayaglobal products behind our clicked Amazon listings (scripts/match_clicked.py), best sellers first
     with FileLock(PICKING):
         state = _tried()
-        clicks, before = state.get("clicked", {}), len(state["variants"])
-        left = lambda: [p for p in sorted(clicks, key=clicks.get, reverse=True) if p not in state["products"]]
+        ranked, before = _ranked(state), len(state["variants"])
+        left = lambda: [p for p in ranked if p not in state["products"]]
         kept = _untried(state, left(), size, "clicked")
         return kept, {"looked_at": len(state["variants"]) - before, "products_left": len(left())}
 
