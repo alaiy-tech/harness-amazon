@@ -80,7 +80,8 @@ Modal apps means the Modal account in use lacks them: tell Varun. A FAIL on UTF-
 
 ## 6. The cloud run
 One Claude scheduled task lists products in the cloud for everyone. The "Cloud run" line in step 5 says whether it exists: OK means nothing to
-do. FAIL with "missing" is the one FAIL Claude fixes itself: follow "The cloud run" in `CLAUDE.md`, then run step 5 again.
+do. FAIL with "missing": set it up with the person, following "The cloud run" in `CLAUDE.md`. It asks what a normal run asks (source, then
+destination), then how much, how often and when to stop. If they don't want one now, that is fine: setup is done without it.
 
 ## What you don't need to copy
 - `work/` and `data/` (about 6 GB of photos, caches and the local translation model) rebuild themselves: images

@@ -116,9 +116,13 @@ def clicked_batch(size: int = 50) -> dict:
 
 
 @mcp.tool()
-def save_cloud_run(trigger_id: str) -> dict:
-    """Record the cloud scheduled task just created (or found) for the harness, so that no other laptop creates a second one."""
-    return run.save_cloud_run(trigger_id)
+def save_cloud_run(trigger_id: str, source: str, destination: str, products: str = "clicked", variants: int = 3000, every_hours: int = 2,
+                   goal: int = 2000) -> dict:
+    """Save the cloud scheduled task and what the person chose for it; its next run reads this, and no other laptop creates a
+    second one. source, destination: keys from run_options. products: "clicked" (products whose Amazon listings got clicks) or
+    "plan" (siblings, then the terms in selection_plan). variants: the most to pull in one run. every_hours: as in the task's
+    schedule. goal: stop at this many live cloud listings in all."""
+    return run.save_cloud_run(trigger_id, source, destination, products, variants, every_hours, goal)
 
 
 @mcp.tool()

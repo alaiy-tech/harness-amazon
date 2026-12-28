@@ -25,8 +25,17 @@ def test_modal_by_variant_splits_each_day_by_photos(cloud, monkeypatch):
     assert run.modal_by_variant() == {"A": 0.3, "B": 0.1}
 
 
-def test_cloud_run_is_missing_until_one_laptop_saves_it():
+def test_cloud_run_is_missing_until_saved_with_the_persons_choices():
     assert run.options()["cloud_run"].startswith("missing")
-    run.save_cloud_run("trig_1")
+    choices = {"source": "nayaglobal", "destination": "amazon_in_eshwar", "products": "clicked", "variants": 500, "every_hours": 4, "goal": 900}
+    run.save_cloud_run("trig_1", **choices)
     saved = run.options()["cloud_run"]
-    assert saved["id"] == "trig_1" and saved["account"] == "Asha"
+    assert saved["id"] == "trig_1" and saved["account"] == "Asha" and choices.items() <= saved.items()
+
+
+def test_cloud_run_refuses_choices_that_cannot_work():
+    ok = {"source": "nayaglobal", "destination": "amazon_in_eshwar", "products": "plan", "variants": 500, "every_hours": 2, "goal": 900}
+    for wrong in ({"source": "cj"}, {"source": "eshwar_listings"}, {"products": "best"}, {"variants": 0},
+                  {"source": "cj", "destination": "nayaglobal+amazon_in_eshwar", "products": "clicked"}):
+        assert "refused" in run.save_cloud_run("trig_1", **ok | wrong)
+    assert run.cloud_run() is None

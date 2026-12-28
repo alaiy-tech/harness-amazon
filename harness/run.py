@@ -60,17 +60,31 @@ def cloud_run():
     return store.read("tried").get("cloud_run")
 
 
-def save_cloud_run(trigger_id):
-    saved = {"id": trigger_id, "account": usage.account()["name"], "saved": datetime.now(UTC).date().isoformat()}
+def save_cloud_run(trigger_id, source, destination, products, variants, every_hours, goal):
+    if why := refusal(source, destination):
+        return {"refused": why}
+    if source == "eshwar_listings":
+        return {"refused": "the cloud run only makes new listings: rework existing ones in a normal run"}
+    if products not in ("clicked", "plan") or (products == "clicked" and source != "nayaglobal"):
+        return {"refused": "products is clicked (only with source nayaglobal) or plan"}
+    if min(variants, every_hours, goal) < 1:
+        return {"refused": "variants, every_hours and goal must be 1 or more"}
+    saved = {"id": trigger_id, "account": usage.account()["name"], "saved": datetime.now(UTC).date().isoformat(), "source": source,
+             "destination": destination, "products": products, "variants": variants, "every_hours": every_hours, "goal": goal}
     store.merge("tried", {"cloud_run": saved})
     return saved
 
 
-def start(source, destination):
+def refusal(source, destination):
     if source not in SOURCES or destination not in DESTINATIONS:
-        return {"refused": f"source must be one of {list(SOURCES)}, destination one of {list(DESTINATIONS)}"}
+        return f"source must be one of {list(SOURCES)}, destination one of {list(DESTINATIONS)}"
     if (source == "cj") != ("nayaglobal" in destination.split("+")):
-        return {"refused": "source cj goes with destination nayaglobal+amazon_in_eshwar, and only with it"}
+        return "source cj goes with destination nayaglobal+amazon_in_eshwar, and only with it"
+
+
+def start(source, destination):
+    if why := refusal(source, destination):
+        return {"refused": why}
     if source == "cj" and not os.environ.get("CJ_API_KEY"):
         return {"refused": "source cj needs CJ_API_KEY in .env: the person makes it in their CJ account and types it in themselves"}
     spend = photo_spend()
