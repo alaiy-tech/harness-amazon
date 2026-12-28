@@ -58,7 +58,8 @@ def packet(pid, kept):
     firsts = [images.fetch(v)[0] for v in shown]
     gallery = images.fetch(kept[0])[:12]
     try:
-        desc = images.description_photos(kept[0])
+        # img.alicdn.com is blocked here, and one blocked picture fails the whole download
+        desc = images.description_photos(kept[0] | {"description": re.sub(r'src="https?://img\.alicdn[^"]*"', "", kept[0].get("description") or "")})
     except Exception as e:
         print(pid, "description photos failed:", repr(e)[:100])
         desc = []
@@ -81,53 +82,59 @@ def source(config):
     state = funnel._tried()
     tried, done = state["variants"], set(state["products"])
     have = {b["variant_id"] for b in bets.load()}
-    total, seen, made = 0, set(), []
-    for term in c["terms"]:
+    found_rows = {}
+    for term in c["terms"]:  # one search at a time: several at once take minutes each
         for page in range(1, c.get("pages", 2) + 1):
-            if total >= c["variants"]:
+            try:
+                products, more = nayaglobal.search(term, page, run.platform())
+            except Exception as e:
+                print("search failed:", term, repr(e)[:150], flush=True)
                 break
-            products, more = nayaglobal.search(term, page, run.platform())
             for row in products:
                 pid = row["id"]
-                if total >= c["variants"] or pid in seen or pid in done or (WORK / pid / "packet.json").exists():
-                    continue
-                seen.add(pid)
-                if not want.search(row["title"]) or skip.search(row["title"]) or not claims.claim([pid])["mine"]:
-                    continue
-                try:
-                    found = nayaglobal.variants(pid)
-                    fresh, why = [], {}
-                    for v in found:
-                        if v["id"] in tried or v["id"] in have:
-                            why["tried"] = why.get("tried", 0) + 1
-                        elif r := reject(v):
-                            tried[v["id"]] = r
-                            why[r] = why.get(r, 0) + 1
-                        elif len(found) == 1 or any(v["options"].values()):
-                            fresh.append(v)
-                    fresh = fresh[:c.get("per_product", 60)]
-                    with ThreadPoolExecutor(4) as pool:
-                        kept = [v for v, ok in zip(fresh, pool.map(free, [v["id"] for v in fresh])) if ok]
-                    tried |= {v["id"]: "sent" if v in kept else "on Amazon" for v in fresh}
-                    if not kept:
-                        print(pid, "nothing", why, f"taken on Amazon {len(fresh) - len(kept)}", flush=True)
-                        continue
-                    for v in kept:
-                        v |= {"term": term, "weight_doubt": v["weight_kg"] == 0.05, "check_logo": funnel.supplier_brand(v)}
-                    packet(pid, kept)
-                except Exception as e:  # one broken product must not stop the sourcing
-                    print(pid, "failed:", repr(e)[:200], flush=True)
-                    continue
-                with bets.locked():
-                    known = {v["id"]: v for v in server._kept()} | {v["id"]: v for v in kept}
-                    server.LATEST.write_text(json.dumps({"kept": list(known.values())}, ensure_ascii=False))
-                total += len(kept)
-                made.append(pid)
-                store.merge("tried", {"variants": {v["id"]: tried[v["id"]] for v in fresh}})
-                print(pid, len(kept), f"Rs {min(v['asp'] for v in kept)}-{max(v['asp'] for v in kept)}", row["title"][:90], flush=True)
+                if pid not in done and not (WORK / pid / "packet.json").exists() and want.search(row["title"]) and not skip.search(row["title"]):
+                    found_rows.setdefault(pid, (term, row["title"]))
             if not more:
                 break
-    print("products", len(made), "variants", total)
+        print("searched", term, "candidates", len(found_rows), flush=True)
+    total, made = [0], []
+
+    def one(item):
+        pid, (term, title) = item
+        if total[0] >= c["variants"] or not claims.claim([pid])["mine"]:
+            return
+        try:
+            found = nayaglobal.variants(pid)
+            fresh, why = [], {}
+            for v in found:
+                if v["id"] in tried or v["id"] in have:
+                    why["tried"] = why.get("tried", 0) + 1
+                elif r := reject(v):
+                    why[r] = why.get(r, 0) + 1
+                elif len(found) == 1 or any(v["options"].values()):
+                    fresh.append(v)
+            fresh = fresh[:c.get("per_product", 60)]
+            with ThreadPoolExecutor(4) as pool:
+                kept = [v for v, ok in zip(fresh, pool.map(free, [v["id"] for v in fresh])) if ok]
+            if not kept:
+                print(pid, "nothing", why, f"taken on Amazon {len(fresh)}", flush=True)
+                return
+            for v in kept:
+                v |= {"term": term, "weight_doubt": v["weight_kg"] == 0.05, "check_logo": funnel.supplier_brand(v)}
+            packet(pid, kept)
+        except Exception as e:  # one broken product must not stop the sourcing
+            print(pid, "failed:", repr(e)[:200], flush=True)
+            return
+        with bets.locked():
+            known = {v["id"]: v for v in server._kept()} | {v["id"]: v for v in kept}
+            server.LATEST.write_text(json.dumps({"kept": list(known.values())}, ensure_ascii=False))
+            total[0] += len(kept)
+        made.append(pid)
+        store.merge("tried", {"variants": {v["id"]: "sent" for v in kept}})
+        print(pid, len(kept), f"Rs {min(v['asp'] for v in kept)}-{max(v['asp'] for v in kept)}", title[:90], flush=True)
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(one, found_rows.items()))
+    print("products", len(made), "variants", total[0])
 
 
 def photos(pid):
