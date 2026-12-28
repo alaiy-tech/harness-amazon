@@ -215,8 +215,16 @@ def check(pid):
     print("checked", len(drafts))
 
 
+def holdable(d):
+    # batch 14: BlueSailor is only for bags (a listing's brand can't be changed later); other bike items wait for the user
+    return d.get("batch") == "14" and d.get("brand") == "BlueSailor" and not re.search(r"\bbags?\b|pouch", d["title"], re.I)
+
+
 def send(pids):
     drafts = drafts_of(pids)
+    if held := [v for v, d in drafts.items() if holdable(d)]:
+        print("held for the brand decision", len(held), held)
+        drafts = {v: d for v, d in drafts.items() if v not in held}
     name = f"batch {next(iter(drafts.values()))['batch']}"
     if len(drafts) >= 100:
         out = server.list_feed(drafts, run_name=name)

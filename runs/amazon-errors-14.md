@@ -5,3 +5,6 @@
 
 ## Log (28 Dec 2026, UTC)
 - 21:0x first 5 live: top tube bags 1010000019453 (BlueSailor, VEHICLE_BAG). 1 not sent: Nayaglobal rate limit, to retry.
+
+As of 21:10 UTC 28 Dec: 25 listings live (top tube bags, chain cleaners, seat covers), no holds (100521) and no other error codes on sends.
+Held by us (not by Amazon): 28 grip drafts, waiting for the brand decision.
