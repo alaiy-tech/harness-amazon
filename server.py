@@ -195,9 +195,9 @@ def _with_photos(kept):
 
 def _photo_kg(v):
     # a size printed on the photos ("61*40*9cm") that makes the parcel's volumetric weight too heavy; OCR often drops the
-    # unit, and a unitless side of 300 or more is millimetres ("600*50*0.9" on a resistance band), so it is left to the eye
+    # unit, and a unitless side of 100 or more is usually millimetres ("180*130*110" on a paper holder), so it is left to the eye
     sizes = [price.SIZE.search(t) for t in v["text"]]
-    return max([price.chargeable_kg(0, price.option_dims({"t": m[0]})) for m in sizes if m and (m[4] or float(max(m.groups()[:3], key=float)) < 300)] or [0])
+    return max([price.chargeable_kg(0, price.option_dims({"t": m[0]})) for m in sizes if m and (m[4] or float(max(m.groups()[:3], key=float)) < 100)] or [0])
 
 
 def _drop_branded(variants):
