@@ -1,0 +1,9 @@
+# Amazon error codes, batch 23 (Kitchen gadgets)
+| code | message | product type | cause | fix | count |
+|---|---|---|---|---|---|
+| 90220 | 'Item Width Unit' is required but missing (item_length_width_thickness) | TRIVET | draft left the dimension out because no thickness was known (preview only, nothing went live) | review brief + code pre-send check (required_attributes dimension missing = not sent); dropped 101000049757000002, ice mould 01-03 (drafted before the check) | 2 preview |
+| 100521 | Under review, up to 48 hours | PAPER_CLIP_CLAMP (food bag clips, product 1010000021068) | unknown. All 9 clips sent were held within minutes (SKUs 10100000210680000 + 1, 2, 3, 4, 5, 6, 8; ...012; ...014), 28 Dec 2026 about 18:50 UTC | STOPPED listing: 9 of 38 held, over the 5% limit. Nothing like the clips to be sent | 9 |
+
+Live at the stop: 38 (29 clear with no errors: brush 2, air fryer liners 4, spatulas 9, ice moulds 5, rolling pins 9; 9 clips held).
+Harness refusal, not Amazon: clip 101000002106800011, "Chinese text in the images or the listing" (not sent).
+90220: none since the shared attribute check (d38eccd) and no live listing was ever affected.
