@@ -27,7 +27,7 @@ taking the same products. `run_options` gives this account's in `cloud_run` and 
 
 Setting it up starts like a normal run, and the person chooses everything. Never fill in an answer for them; give the default as a suggestion:
 1. `run_options`: which of the `sources`? (`eshwar_listings` can't run in the cloud.) For `nayaglobal`, also which products: `clicked` (those
-   whose Amazon listings got clicks) or `plan` (siblings, then `selection_plan`'s terms). `cj` is always `plan`.
+   whose Amazon listings got clicks) or `plan` (siblings, then `selection_plan`'s terms).
 2. `modal.ok` must be true. If not, stop and tell them.
 3. Which of the `destinations`?
 4. How many variants at most per run (default 3,000), how often (default every 2 hours; a run takes up to 2), and at how many live
@@ -36,7 +36,7 @@ Setting it up starts like a normal run, and the person chooses everything. Never
    (every 2 hours is `CRON_TZ=Asia/Calcutta 50 1-23/2 * * *`), model `claude-sonnet-5-6`, this repo, tools Bash, Read, Write, Edit, Glob,
    Grep, no connectors, and the message "Read cloud_run.md in this repo and follow it exactly: it is the whole task. Your run's
    name is NAME." with `cloud_name` from `run_options`.
-   It needs this account's cloud environment "Harness", which holds the keys (`CJ_API_KEY` too for `cj`). If there is none, stop and ask the
+   It needs this account's cloud environment "Harness", which holds the keys. If there is none, stop and ask the
    person to make it at claude.ai/code with the names in SETUP.md step 3, typing the keys in themselves: never read, print or send a key.
 6. `save_cloud_run` with its id and all the choices, then give them its link.
 
@@ -60,20 +60,10 @@ holds: skip it. Claims free up 12 hours after that computer's last batch, save o
 what. "too old to source products": `git pull` and restart Claude Code on that computer. `.laptop` is the computer's id:
 never copy it to another one.
 
-## CJ Dropshipping products
-Source `cj`, destination `nayaglobal+amazon_in_eshwar`: new products only, pulled from CJ (`CJ_API_KEY` in `.env`), pushed to
-Nayaglobal first (it works out its own FOB price and gives the ids), then to Amazon with that price and id. Same steps as a
-selection run, with these differences:
-- `next_batch` leaves out products on Nayaglobal's unchecked list. CJ products already there, whoever added them, may not be
-  clean: they are handled separately, never through this source. `nayaglobal` searches 1688 only.
-- The ids and ASP it returns are CJ's, for choosing only. Nayaglobal's price came to about a third more than CJ's.
-- After the photos (step 4) and demand (step 5), before `save_photo_verdict`: `cj_variants(product_id)`, look at the sheet of
-  every variant, then `push_nayaglobal`. Buyers on Nayaglobal see the result: no Amazon brand in the title or on images.
-  From there use the Nayaglobal ids it returns: `save_photo_verdict`, `save_demand`, `list_bet`.
-- `NOT_FINISHED`: the push failed after several tries and buyers may see the supplier's own photos. Run the same `push_nayaglobal`
-  again; if it still fails, tell Varun which product.
-- `NEEDS_CHECKING` (Nayaglobal already had it), `RESTRICTED` or `NOT_MATCHED`: drop the product. Its ASP can now be over the
-  Rs 3,000 cap: it stays on Nayaglobal and `list_bet` refuses it for Amazon.
+## Only Nayaglobal
+Products, prices, ids and weights come from Nayaglobal's API and nowhere else. Never call, search or scrape CJ Dropshipping, 1688, Nayasource
+or any other supplier site, and never add code that does. When Nayaglobal lacks something we need (a field, a photo, an endpoint, a fix),
+don't look for it elsewhere: tell Varun what to ask Rahul for.
 
 ## Whose Claude account listed a bet
 `list_bet` and `enhance_bet` save `claude_account` (name and email) on the bet, read from the Claude Code sign-in on that

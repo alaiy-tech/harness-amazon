@@ -13,7 +13,7 @@ from mcp.server.mcpserver import MCPServer
 
 import httpx
 
-from harness import amazon, bets, chinese, claims, selection, drawn, funnel, images, judge, keepa, nayaglobal, photos, price, push, translate, usage, run, rules as rulebook
+from harness import amazon, bets, chinese, claims, selection, drawn, funnel, images, judge, keepa, nayaglobal, photos, price, translate, usage, run, rules as rulebook
 from harness.config import ROOT
 
 logging.getLogger("httpx").setLevel(logging.WARNING)  # request URLs carry the Keepa key
@@ -34,7 +34,7 @@ def _variant(variant_id):
 @mcp.tool()
 def cheap_funnel(queries: list[str], target: int = 5000) -> dict:
     """Pull variants from the run's source for search terms and drop those failing price, weight, banned kinds, brands or already bet."""
-    result = funnel.cheap(queries, target, per_query=max(50, 2 * target // len(queries)), platform=run.platform())
+    result = funnel.cheap(queries, target, per_query=max(50, 2 * target // len(queries)))
     LATEST.write_text(json.dumps(result, ensure_ascii=False))
     return {"kept": len(result["kept"]), "dropped": result["dropped"], "file": str(LATEST)}
 
@@ -48,10 +48,10 @@ def candidates(start: int = 0, count: int = 50) -> list[dict]:
 
 @mcp.tool()
 def search_check(terms: list[str]) -> dict:
-    """Page 1 of the run's source (Nayaglobal or CJ) per term: how many and their titles, to see a term finds the right kind of product before next_batch."""
+    """Page 1 of Nayaglobal's search per term: how many and their titles, to see a term finds the right kind of product before next_batch."""
     out = {}
     for t in terms:
-        rows, more = funnel.search(t, 1, run.platform())
+        rows, more = nayaglobal.search(t, 1)
         out[t] = {"results": f"{len(rows)}{'+' if more else ''}", "titles": [r["title"][:90] for r in rows[:25]]}
     return out
 
@@ -99,12 +99,12 @@ def next_batch(queries: list[str], size: int = 50, min_monthly: int = 1000, min_
     makes the parcel 2 kg or more by volume. `shared_photos` marks a variant whose photos all also belong to another
     colour: look for a photo of its own colour or drop it. min_variants: pass over products with fewer variants left that
     pass the price, weight and rule checks; they stay untried for a later batch with a lower min_variants."""
-    if why := run.check(sources=run.PLATFORMS):
+    if why := run.check(sources=["nayaglobal"]):
         return {"refused": why}
     checks = {q: selection.check(q) for q in queries}
     terms = {q: checks[q] if checks[q]["skip"] else checks[q] | _demand_facts(keepa.demand(q)) for q in queries}
     good = [q for q in queries if not checks[q]["skip"] and terms[q]["monthly_sold"] >= min_monthly]
-    kept = funnel.next_batch(good, size, platform=run.platform(), min_variants=min_variants) if good else []
+    kept = funnel.next_batch(good, size, min_variants=min_variants) if good else []
     return {"terms": terms, "skipped": {q: checks[q]["skip"] or f"sells under {min_monthly} a month" for q in queries if q not in good}} | _survivors(kept, checks)
 
 
@@ -112,7 +112,7 @@ def next_batch(queries: list[str], size: int = 50, min_monthly: int = 1000, min_
 def sibling_batch(product_ids: list[str], size: int = 50) -> dict:
     """Like next_batch, for untried variants (other sizes, colours, sets) of products we already bet on: their live
     siblings' listing text and many of their images can be reused. held_by_another_laptop: products left out for now."""
-    if why := run.check(sources=run.PLATFORMS):
+    if why := run.check(sources=["nayaglobal"]):
         return {"refused": why}
     return _survivors(funnel.siblings(product_ids, size), {}) | {"held_by_another_laptop": claims.taken(product_ids)}
 
@@ -406,45 +406,6 @@ def _keep(variant_id, i, path):
     return str(dest)
 
 
-@mcp.tool()
-def cj_variants(product_id: str) -> dict:
-    """Every variant CJ has of a product, with its cleaned photo, weight (kg) and size (cm), and one sheet of the photos to
-    look at. Nayaglobal takes a product with all its variants, so check them all before push_nayaglobal."""
-    if why := run.check(sources=["cj"]):
-        return {"refused": why}
-    found = push.variants(product_id)
-    shown = list(dict.fromkeys(v["photo"] for v in found if v["photo"]))
-    return {"sheet": images.sheet(shown, out=images.WORK / product_id / "variants_sheet.jpg") if shown else None,
-            "variants": [{k: v[k] for k in ("id", "options", "weight_kg", "dimensions", "photo")} for v in found]}
-
-
-@mcp.tool()
-def push_nayaglobal(product_id: str, listing: dict, photos: list[str], variant_photos: dict[str, str] | None = None) -> dict:
-    """Put a new CJ product on Nayaglobal, where buyers see it, with its finished listing. Do this before save_photo_verdict. listing:
-    title and description (no Amazon brand), bullet_points (3-5), search_keywords, attributes (name -> value); never a price.
-    photos: the built images, main first. variant_photos: CJ variant id -> photo, only where cj_variants shows none or a
-    bad one. Returns our variants under their Nayaglobal ids, with the ASP from Nayaglobal's price: use those ids from here on.
-    Safe to run again. NEEDS_CHECKING means Nayaglobal already had it: drop it."""
-    if why := run.check(sources=["cj"], destination="nayaglobal"):
-        return {"refused": why}
-    mine = lambda v: product_id in (v["product_id"], v.get("cj_product_id"))
-    if not any(map(mine, _kept())):
-        return {"refused": f"{product_id} is not in the last batch"}
-    if issues := images.qa_main(photos[0]) if photos else ["no photos"]:
-        return {"refused": "main image: " + ", ".join(issues)}
-    if why := claims.refusal([product_id]):
-        return {"refused": why}
-    sent = push.send(product_id, listing, photos, variant_photos or {})
-    if "refused" in sent:
-        return sent
-    with bets.locked():
-        ready, left_out = push.rekey([v for v in _kept() if mine(v)], sent["product"])
-        LATEST.write_text(json.dumps({"kept": [v for v in _kept() if not mine(v)] + ready}, ensure_ascii=False))
-    claims.claim([sent["product"]["id"]])  # from here on it goes by Nayaglobal's id
-    return {"status": sent["status"], "nayaglobal_product_id": sent["product"]["id"], "left_out": left_out,
-            "variants": [{k: v[k] for k in ("id", "cj_id", "options", "asp", "kg")} for v in ready]}
-
-
 BUILDERS = {"size": size_photo, "size_chart": size_chart_photo, "box": box_photo, "features": features_photo, "steps": steps_photo, "inuse": inuse_photo}
 PER_SHEET = 12  # 400 px each: big enough to see a cut-off edge or a stray letter
 
@@ -528,12 +489,10 @@ def save_photo_verdict(variant_id: str, photos: list[str], notes: str) -> dict:
 def save_photo_verdicts(verdicts: dict[str, dict]) -> dict:
     """save_photo_verdict for many variants in one save, much faster: {variant id: {"photos": [main, ...], "notes": ...}}."""
     out, fields, found = {}, {}, {vid: _variant(vid) for vid in verdicts}
-    taken = claims.claim({v["product_id"] for v in found.values() if v and v.get("on_nayaglobal") is not False})["taken"]
+    taken = claims.claim({v["product_id"] for v in found.values() if v})["taken"]
     for vid, v in found.items():
         if not v:
             out[vid] = {"refused": f"{vid} is not in the last cheap_funnel run"}
-        elif v.get("on_nayaglobal") is False:
-            out[vid] = {"refused": "not on Nayaglobal yet: push_nayaglobal first, then use the id it returns"}
         elif v["product_id"] in taken:
             out[vid] = {"refused": claims.why(taken)}
         else:
@@ -549,7 +508,7 @@ def save_photo_verdicts(verdicts: dict[str, dict]) -> dict:
                 new |= more or {}
                 if not bets.add(items, {"variant_id": vid, "product_id": v["product_id"], "title": v["title"], "asp": v["asp"],
                                         "kg": v["kg"], "weight_kg": v.get("weight_kg"), "category": v.get("category", {}).get("top", ""),
-                                        **({"cj_id": v["cj_id"]} if v.get("cj_id") else {}), **new}):
+                                        **new}):
                     bets.update(items, vid, **new)
                 out[vid] = {"queued": vid}
     return out
@@ -801,7 +760,7 @@ def listing_costs() -> dict:
     claude, modal = usage.by_variant(), run.modal_by_variant()
     with bets.edit() as items:
         for b in items:
-            photos_id = b.get("cj_id", b["variant_id"])  # a CJ product's photos were cleaned before it had a Nayaglobal id
+            photos_id = b.get("cj_id", b["variant_id"])  # older bets had their photos cleaned under another id
             if b["variant_id"] in claude or photos_id in modal:
                 b["cost"] = claude.get(b["variant_id"], {}) | {"modal_usd": modal.get(photos_id)}
     costed = [b["cost"] for b in items if b.get("cost")]

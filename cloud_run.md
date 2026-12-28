@@ -57,7 +57,7 @@ checking one, so you never wait for it. `clicked_batch`: keep two fetches going 
   "Clicks: Brand Count", leaving out brands, our own names and anything the rules ban, after `search_check`. `min_variants=20` takes only products with 20 or more
   variants that pass the checks; when the terms you can think of give little at 20, go to 10, then 1.
 - `products` is `plan`: `sibling_batch` on live products, then `next_batch` with `focus` terms, then terms of your own after `search_check`,
-  with `min_variants` as above. For source `cj` skip `sibling_batch` and follow "CJ Dropshipping products" in CLAUDE.md.
+  with `min_variants` as above.
 - `next_batch` and `sibling_batch` don't say how many they looked at: count the size you asked for towards `variants`.
 - Other computers source at the same time: if products are claimed or refused, skip them, never work around it.
 - Start no new batch after 100 minutes from the start of the run, and finish what you started: photos in work/ are lost when the run

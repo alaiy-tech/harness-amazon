@@ -48,7 +48,6 @@ def test_each_account_has_its_own_cloud_run(cloud, monkeypatch):
 
 def test_cloud_run_refuses_choices_that_cannot_work():
     ok = {"source": "nayaglobal", "destination": "amazon_in_eshwar", "products": "plan", "variants": 500, "every_hours": 2, "goal": 900}
-    for wrong in ({"source": "cj"}, {"source": "eshwar_listings"}, {"products": "best"}, {"variants": 0},
-                  {"source": "cj", "destination": "nayaglobal+amazon_in_eshwar", "products": "clicked"}):
+    for wrong in ({"source": "elsewhere"}, {"source": "eshwar_listings"}, {"products": "best"}, {"variants": 0}):
         assert "refused" in run.save_cloud_run("trig_1", **ok | wrong)
     assert run.cloud_run() is None

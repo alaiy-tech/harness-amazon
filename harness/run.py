@@ -10,14 +10,11 @@ from harness.config import ROOT
 
 # what the harness can already source from and list to; a run picks one of each (start_run)
 SOURCES = {
-    "nayaglobal": "Nayaglobal supplier catalogue (1688 products): search terms, then filter, clean photos, demand check (next_batch)",
-    "cj": "New CJ Dropshipping products that Nayaglobal doesn't have: same steps, then pushed to Nayaglobal and to Amazon (push_nayaglobal)",
+    "nayaglobal": "Nayaglobal supplier catalogue: search terms, then filter, clean photos, demand check (next_batch)",
     "eshwar_listings": "Listings already in the Amazon.in account eshwar with visits but no orders, to rework (enhance_candidates)",
 }
-PLATFORMS = {"nayaglobal": "1688", "cj": "cj"}
 DESTINATIONS = {
     "amazon_in_eshwar": "Amazon.in, seller account eshwar: new listings, variation families, reworked listings",
-    "nayaglobal+amazon_in_eshwar": "Nayaglobal's catalogue first (it sets the price and the id), then Amazon.in with both: only for source cj",
 }
 MODAL_LIMIT_USD = 750  # then the AWS photo server takes over, up to its own limit (both kept in the harness-modal Lambda)
 AWS_LIMIT_USD = 30
@@ -95,15 +92,11 @@ def save_cloud_run(trigger_id, source, destination, products, variants, every_ho
 def refusal(source, destination):
     if source not in SOURCES or destination not in DESTINATIONS:
         return f"source must be one of {list(SOURCES)}, destination one of {list(DESTINATIONS)}"
-    if (source == "cj") != ("nayaglobal" in destination.split("+")):
-        return "source cj goes with destination nayaglobal+amazon_in_eshwar, and only with it"
 
 
 def start(source, destination):
     if why := refusal(source, destination):
         return {"refused": why}
-    if source == "cj" and not os.environ.get("CJ_API_KEY"):
-        return {"refused": "source cj needs CJ_API_KEY in .env: the person makes it in their CJ account and types it in themselves"}
     spend = photo_spend()
     if not spend["ok"]:
         return {"refused": f"photo spend this month is over both limits (Modal ${spend['spend_usd']}, AWS ${spend['aws_usd']}): ask Varun"}
@@ -114,10 +107,6 @@ def start(source, destination):
 
 def current():
     return json.loads(CURRENT.read_text()) if CURRENT.exists() else {}
-
-
-def platform():
-    return PLATFORMS.get(current().get("source"))
 
 
 def check(sources=(), destination=None):

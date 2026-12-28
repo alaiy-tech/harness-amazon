@@ -6,7 +6,7 @@ from math import ceil
 
 from filelock import FileLock
 
-from . import bets, cj, claims, nayaglobal, price, rules, store
+from . import bets, claims, nayaglobal, price, rules, store
 from .config import ROOT
 
 RUNS = ROOT / "runs"
@@ -78,35 +78,22 @@ def shared_photos(variants):
     return {v["id"] for v in variants if len(seen[key(v)]) > 1}
 
 
-def search(query, page, platform):
-    return cj.search(query, page) if platform == "cj" else nayaglobal.search(query, page, platform)
-
-
-def _variants(row, platform, unchecked):
-    if platform != "cj":
-        return nayaglobal.variants(row["id"])
-    if nayaglobal.words(row["title"]) in unchecked:
-        return []
-    return [v | {"on_nayaglobal": False} for v in cj.variants(row["id"])]
-
-
-def cheap(queries, target=5000, existing=None, per_query=None, platform=None):
+def cheap(queries, target=5000, existing=None, per_query=None):
     taken = {b["variant_id"] for b in (bets.load() if existing is None else existing)}
     kept, dropped, seen = [], Counter(), set()
-    unchecked = nayaglobal.unchecked() if platform == "cj" else set()
     for query in queries:
         page, more, stop = 1, True, min(target, len(kept) + (per_query or target))
         while more and len(kept) < stop:
-            products, more = search(query, page, platform)
+            products, more = nayaglobal.search(query, page)
             page += 1
             for row in products:
                 if len(kept) >= stop:
                     break
-                if row["id"] in seen:
+                if row["id"] in seen or row["id"] in nayaglobal.unchecked():
                     continue
                 seen.add(row["id"])
                 try:
-                    found = _variants(row, platform, unchecked)
+                    found = nayaglobal.variants(row["id"])
                 except nayaglobal.Gone:
                     continue
                 for v in found:
@@ -132,22 +119,20 @@ def next_batch(*args, **kwargs):
         return _next_batch(*args, **kwargs)
 
 
-def _next_batch(queries, size=50, existing=None, platform=None, min_variants=1):
+def _next_batch(queries, size=50, existing=None, min_variants=1):
     state = _tried()
     done, tried = set(state["products"]), state["variants"]
     taken = {b["variant_id"] for b in (bets.load() if existing is None else existing)}
-    page_key = lambda q: f"cj: {q}" if platform == "cj" else q  # CJ's own search has its own pages
-    unchecked = nayaglobal.unchecked() if platform == "cj" else set()
     kept, pages, small = [], {}, dict(state.get("small", {}))  # small: products passed over, with how many variants pass
     for i, query in enumerate(queries):
         stop = len(kept) + ceil((size - len(kept)) / (len(queries) - i))  # each term gets its share
-        page, held = state["pages"].get(page_key(query), 1), set()
+        page, held = state["pages"].get(query, 1), set()
         while len(kept) < stop and page:
-            products, more = search(query, page, platform)
+            products, more = nayaglobal.search(query, page)
             for row in products:
                 if len(kept) >= stop:
                     break
-                if row["id"] in done:
+                if row["id"] in done | nayaglobal.unchecked():
                     continue
                 if small.get(row["id"], min_variants) < min_variants:
                     held.add(row["id"])
@@ -156,7 +141,7 @@ def _next_batch(queries, size=50, existing=None, platform=None, min_variants=1):
                     held.add(row["id"])
                     continue
                 try:
-                    found = _variants(row, platform, unchecked)
+                    found = nayaglobal.variants(row["id"])
                 except nayaglobal.Gone:
                     found = []
                 passing = sum(v["id"] not in tried and v["id"] not in taken and not reject(v) for v in found)
@@ -167,11 +152,11 @@ def _next_batch(queries, size=50, existing=None, platform=None, min_variants=1):
                 kept += _take(found, tried, taken, query, stop - len(kept))
                 if all(v["id"] in tried for v in found):
                     done.add(row["id"])
-            if any(r["id"] not in done | held for r in products):
+            if any(r["id"] not in done | held | nayaglobal.unchecked() for r in products):
                 break
             page = page + 1 if more else 0
             if not held:  # what others hold may free up, so a later batch looks at that page again
-                pages[page_key(query)] = page
+                pages[query] = page
     store.merge("tried", {"products": dict.fromkeys(done, 1), "variants": tried, "pages": pages, "small": small})
     return kept
 
