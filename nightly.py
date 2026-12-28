@@ -9,7 +9,7 @@ TRACKER = ROOT / "tracker"
 
 def row(bet, today):
     live, cost = bet.get("live_on"), bet.get("cost") or {}
-    return {"bet": bet["n"], "title": bet.get("listed_title") or bet.get("title", ""), "kind": bet["kind"],
+    return {"bet": bet["n"], "batch": bet.get("batch", ""), "title": bet.get("listed_title") or bet.get("title", ""), "kind": bet["kind"],
             "category": bet.get("category", ""), "state": bet["state"], "asp": bet.get("asp"), "live_on": live,
             "days_live": (today - date.fromisoformat(live)).days if live else None, "visits": bet["visits"],
             "orders": bet["orders"], "cancels": bet["cancels"], "asin": bet.get("asin"), "notes": bet.get("notes", ""),

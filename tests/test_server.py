@@ -19,6 +19,9 @@ DRAFT = {"title": "BlueSailor Box", "bullets": ["a"] * 5, "description": "d" * 1
 def store(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(server, "SNAPSHOTS", tmp_path / "snapshots")
     sent = []
+    monkeypatch.setattr(server, "MIN_LIST_PHOTOS", 1)
+    monkeypatch.setattr(server.chinese, "prefetch", lambda paths: None)
+    monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [])
     monkeypatch.setattr(nayaglobal, "current", lambda p, v: {"id": v, "price": {"amount": 1.0}})
     monkeypatch.setattr(images, "qa_main", lambda p: [])
     monkeypatch.setattr(images, "upload", lambda paths: ["https://x/" + p for p in paths])
@@ -160,6 +163,24 @@ def test_list_bets_refuses_a_product_another_laptop_holds(store):
     server.save_demand(["V1"], "big sales")
     path.fill("claims", {"P1": {"laptop": "other", "name": "B", "account": "Ravi", "until": 9e9}})
     assert "Ravi" in server.list_bets({"V1": DRAFT})["V1"]["refused"] and sent == []
+
+
+def test_list_gate_refuses_few_images_chinese_and_brands(monkeypatch):
+    seen = {"a": "25 cm", "b": "ok", "c": "ok", "d": "不锈钢", "e": "Pikachu"}
+    monkeypatch.setattr(server.chinese, "prefetch", lambda paths: None)
+    monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [{"text": seen[p]}])
+    assert server._unclean(["a", "b", "c"], DRAFT) is None
+    assert "at least 3" in server._unclean(["a", "b", "b"], DRAFT)
+    assert "Chinese" in server._unclean(["a", "b", "d"], DRAFT)
+    assert "brand" in server._unclean(["a", "b", "e"], DRAFT)
+
+
+def test_listings_fill_batches_in_order(store, monkeypatch):
+    monkeypatch.setattr(bets, "BATCH_SIZE", 2)
+    monkeypatch.setattr(server, "_variant", lambda vid: {"id": vid, "product_id": "P" + vid, "title": "Box", "asp": 499, "kg": 0.2, "category": {}})
+    drafts = {f"V{i}": DRAFT | {"photos": ["m.jpg"], "photo_notes": "clean", "notes": "sells"} for i in range(5)}
+    server.list_bets(drafts)
+    assert {k: v["listed"] for k, v in bets.by_batch(bets.load()).items()} == {"b01": 2, "b02": 2, "b03": 1}
 
 
 def test_enhance_saves_snapshot(store, monkeypatch):

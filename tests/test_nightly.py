@@ -27,7 +27,7 @@ def test_nightly_updates_and_writes_tracker(tmp_path, monkeypatch, cloud):
     assert saved[0]["asin"] == "B0V1" and saved[0]["state"] == "winning" and saved[1]["visits"] == 30
     rows = json.loads((tmp_path / "tracker" / "bets.json").read_text())["rows"]
     assert [r["bet"] for r in rows] == [1, 2, 3]
-    assert rows[0] == {"bet": 1, "title": "Bowl", "kind": "new", "category": "", "state": "winning", "asp": 499,
+    assert rows[0] == {"bet": 1, "batch": "", "title": "Bowl", "kind": "new", "category": "", "state": "winning", "asp": 499,
                        "live_on": "2027-01-20", "days_live": 11, "visits": 12, "orders": 1, "cancels": 0,
                        "asin": "B0V1", "notes": "niche", "order_dates": ["2027-01-30"], "updated": "2027-01-31", "checks": "",
                        "kg": None, "nayaglobal_kg": None, "nayaglobal_asp": None, "claude_account": "Asha",

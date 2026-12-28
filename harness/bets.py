@@ -64,11 +64,30 @@ def find(items, text):
     return [b for b in items if text == b.get("asin") or all(w in b.get("title", "").lower() for w in words)]
 
 
+BATCH_SIZE = 1500  # new listings are tracked in batches: b01, b02, ...
+
+
+def batch_name(listed):
+    return f"b{listed // BATCH_SIZE + 1:02d}"
+
+
+def by_batch(items):
+    out = {}
+    for b in sorted((b for b in items if b.get("batch")), key=lambda b: b["batch"]):
+        row = out.setdefault(b["batch"], {"listed": 0, "live": 0, "winning": 0, "flagged": 0, "orders": 0, "cancels": 0, "visits": 0})
+        row["listed"] += 1
+        if b["state"] in row:
+            row[b["state"]] += 1
+        for k in ("orders", "cancels", "visits"):
+            row[k] += b.get(k, 0)
+    return out
+
+
 def summary(items, today=None):
     since = ((today or date.today()) - timedelta(days=30)).isoformat()
     orders = sum(1 for b in items for d in b.get("order_dates") or [] if d >= since)
     return {"bets": len(items), "by_state": dict(Counter(b["state"] for b in items)),
-            "by_kind": dict(Counter(b["kind"] for b in items)),
+            "by_kind": dict(Counter(b["kind"] for b in items)), "by_batch": by_batch(items),
             "live_by_claude_account": dict(Counter((b.get("claude_account") or {}).get("name", "not recorded") for b in items if b["state"] in ("live", "winning", "flagged"))),
             "by_category": Counter(b.get("category", "") for b in items).most_common(15),
             "orders_per_day_30d": round(orders / 30, 2), "goal_per_day": 100}

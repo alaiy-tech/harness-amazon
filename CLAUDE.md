@@ -16,6 +16,10 @@ listing work. Code style: KISS, DRY, no docstrings, short comments only where no
    Sourcing tools refuse any other source, and listing tools any other destination, until a new `start_run`.
 4. Check `cloud_run` in the same `run_options` reply; if it is missing, set it up with the person (next section).
 
+## Batches
+Every new listing gets a `batch` (b01, b02, ...): 1,500 to a batch, filled in order as listings go live, whoever lists them.
+`bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.
+
 ## The cloud run
 A Claude scheduled task ("Amazon bets: cloud run") that lists in the cloud, following `cloud_run.md` with the choices saved for it. Each Claude
 account has its own, with its own name, product claims and mark on its bets, and all count towards one goal; several work side by side without
@@ -93,7 +97,7 @@ orders, cancels and the notes saying why we bet. Don't guess numbers; they come 
    product translated and written back in English (`translated`: look at each, drop garbled or misspelt ones), photos
    with Chinese on the product dropped (`dropped` says why), photos
    showing only another variant's colour recoloured locally to this variant's colour (`recoloured`; plain parts only,
-   or dropped), everything upscaled to 1600 px. `text` is all text read off the photos, Chinese with its English. `short` means fewer than 4
+   or dropped), everything upscaled to 1600 px. `text` is all text read off the photos, Chinese with its English. `short` means fewer than 5
    photos are left. 
 3. Text check each survivor against the rules: drop what breaks one (batteries, wireless, mains without BIS, worn
    jewellery, famous designs, children's toys; pet toys are fine). Read `text` for brand names (the supplier's, a
@@ -114,11 +118,12 @@ orders, cancels and the notes saying why we bet. Don't guess numbers; they come 
    - No real or recoloured photo of the sold colour: drop the variant. (`ai_edit` recolouring is not implemented yet: no
      OpenRouter key. When it is, use it from the real photos, say which part carries the colour, then
      pad it and say "AI-edited image" in the notes. The spend cap stops it at $10.)
-   - Short of 4 good images (`short`): draw more from real data. `size_photo` with dimensions you checked (the
+   - Short of 5 good images (`short`): draw more from real data. `size_photo` with dimensions you checked (the
      description's 尺寸, a figure on a photo; the API's are often the package), the height arrow only on a side-on
      photo. `box_photo` with what the description says is in the box. `features_photo`: 2-4 close-ups cropped from
      the real photos, each framing one whole detail (not a straight cut across the product), captioned only with what
-     the photos or description back up. Look at each. Still fewer than 4: drop. No dimensions anywhere is never a
+     the photos or description back up. Look at each. Aim for 5-6 good images; 3-4 is enough to list; fewer than 3: drop.
+     Never AI-generate an image. No dimensions anywhere is never a
      reason to drop: skip the size image and list with the weight.
      Otherwise `save_photo_verdict(variant_id, [main, ...], notes)`; several at once: `save_photo_verdicts`.
    - Anything Varun should look at (estimated dimensions, weight or price doubt, near-duplicate listings, unsure

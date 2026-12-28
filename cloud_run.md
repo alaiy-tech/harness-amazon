@@ -65,7 +65,7 @@ checking one, so you never wait for it. `clicked_batch`: keep two fetches going 
 
 ## How to list
 - Every step of a selection run in CLAUDE.md applies: rules, looking at every sheet and every built image yourself (the automatic main
-  check has passed cut-off products and Chinese text), `check_main` returning [], at least 4 good images, demand,
+  check has passed cut-off products and Chinese text), `check_main` returning [], 5-6 good images where there are, never fewer than 3, demand,
   `required_attributes`, `list_bets`. Quality before count: never lower a check to reach the
   number.
 - Build a product's variants together with `server.build_product`: get one variant right, look at its images, then pass all the others with the same
