@@ -14,7 +14,7 @@ must change nothing outside this laptop. Follow these rules exactly:
 - **Sign-ins are the person's:** `gh auth login` opens a browser. Ask the person
   to run them by typing `! <command>` in Claude Code. Don't create accounts, tokens or keys.
 - **During setup, never:** call `start_run`, `next_batch`, `list_bet`, `enhance_bet`, `make_family`, `add_photos`,
-  `set_photos`, `revert_price` or any other tool that writes; run `nightly.py`; run `scripts/setup_modal.py`, `scripts/setup_upload.py`, `scripts/setup_bets.py` or `modal deploy`; write to
+  `set_photos`, `revert_price` or any other tool that writes; run `nightly.py`; run `scripts/setup_modal.py`, `scripts/setup_gpu.py`, `scripts/setup_upload.py`, `scripts/setup_bets.py` or `modal deploy`; write to
   the Google Sheet or the tracker artifact; edit `runs/` or `CLAUDE.md`; `git commit`, `git push` or
   change the git remote; create or change scheduled tasks. The only commands that reach
   outside this laptop are the read-only checks in step 5.
@@ -66,8 +66,8 @@ cd ~/base/harness-amazon && claude
 ```
 - Approve the `bets` MCP server when asked (`.mcp.json` starts it with `uv run bets-server`).
 - In claude.ai's connector settings, the **Google Sheets** connector must be connected (it refreshes the tracker).
-- `CLAUDE.md` holds the whole process; the first harness call of every session is `run_options` (source, Modal
-  spend under $30, destination).
+- `CLAUDE.md` holds the whole process; the first harness call of every session is `run_options` (source, photo
+  spend within its limits, destination).
 
 ## 5. Check it works
 ```sh

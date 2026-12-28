@@ -26,7 +26,7 @@ def open_run(monkeypatch, tmp_path):
     # tests run as a Nayaglobal -> Amazon.in run unless they change it
     from harness import run
     monkeypatch.setattr(run, "CURRENT", tmp_path / "current.json")
-    monkeypatch.setattr(run, "modal_spend", lambda: 10.0)
+    monkeypatch.setattr(run, "photo_spend", lambda: {"spend_usd": 10.0, "aws_usd": 0.0, "ok": True})
     run.start("nayaglobal", "amazon_in_eshwar")
 
 

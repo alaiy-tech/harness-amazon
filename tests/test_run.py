@@ -5,8 +5,8 @@ from harness import run
 
 def test_start_checks_choices_and_modal_spend(monkeypatch):
     assert "refused" in run.start("aliexpress", "amazon_in_eshwar")
-    monkeypatch.setattr(run, "modal_spend", lambda: 30.0)
-    assert "over $30" in run.start("nayaglobal", "amazon_in_eshwar")["refused"]
+    monkeypatch.setattr(run, "photo_spend", lambda: {"spend_usd": 30.0, "aws_usd": 30.1, "ok": False})
+    assert "over both limits" in run.start("nayaglobal", "amazon_in_eshwar")["refused"]
     assert run.options()["modal"]["ok"] is False
 
 

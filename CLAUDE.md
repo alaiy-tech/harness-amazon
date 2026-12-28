@@ -10,7 +10,8 @@ listing work. Code style: KISS, DRY, no docstrings, short comments only where no
 ## Before any harness work (Varun's rule)
 1. `run_options`, then ask Varun which source to take products from, listing the `sources` it returns (what the harness
    can already use). Wherever he names, sourcing starts there; filtering and everything after follow from it.
-2. Check `modal`: this month's Modal spend must be under $30. If it isn't, stop and tell him.
+2. Check `modal`: `ok` must be true. Photo work uses Modal up to $30 a month, then our own AWS server (`gpu_server/`), up to $30 a
+   month more; its first photos wait about 8 minutes while it starts. If `ok` is false, stop and tell him.
 3. Ask where the listings should end up, listing the `destinations` it returns. Then `start_run(source, destination)`.
    Sourcing tools refuse any other source, and listing tools any other destination, until a new `start_run`.
 

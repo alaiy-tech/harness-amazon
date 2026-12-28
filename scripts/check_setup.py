@@ -34,9 +34,9 @@ def modal_apps():
     return f"{', '.join(missing)} not on the Modal account in use (Varun runs scripts/setup_modal.py)" if missing else None
 
 
-def modal_spend():
-    usd = run.modal_spend()
-    return f"${usd} (limit ${run.MODAL_LIMIT_USD})", usd < run.MODAL_LIMIT_USD
+def photo_spend():
+    s = run.photo_spend()
+    return f"Modal ${s['spend_usd']} of ${s['limit_usd']:g}, then AWS ${s['aws_usd']} of ${s['aws_limit_usd']:g}", s["ok"]
 
 
 checks = {
@@ -49,7 +49,7 @@ checks = {
     "Amazon SP-API (eshwar)": lambda: None if amazon.listing(judge.sku(bet())).get("summaries") else "listing not readable",
     "Image upload": image_upload,
     "Modal apps": modal_apps,
-    "Modal spend this month": modal_spend,
+    "Photo spend this month": photo_spend,
 }
 for name, check in checks.items():
     try:

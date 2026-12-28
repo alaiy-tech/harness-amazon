@@ -18,12 +18,13 @@ DESTINATIONS = {
     "amazon_in_eshwar": "Amazon.in, seller account eshwar: new listings, variation families, reworked listings",
     "nayaglobal+amazon_in_eshwar": "Nayaglobal's catalogue first (it sets the price and the id), then Amazon.in with both: only for source cj",
 }
-MODAL_LIMIT_USD = 30
+MODAL_LIMIT_USD = 30  # then the AWS photo server takes over, up to its own limit (both kept in the harness-modal Lambda)
+AWS_LIMIT_USD = 30
 CURRENT = ROOT / "runs" / "current.json"
 
 
-def modal_spend():
-    return remote.ask("spend")["spend_usd"]
+def photo_spend():
+    return remote.ask("spend")
 
 
 def log_modal_work(photos_by_variant):
@@ -49,8 +50,7 @@ def modal_by_variant():
 
 
 def options():
-    spend = modal_spend()
-    return {"sources": SOURCES, "modal": {"this_month_usd": spend, "limit_usd": MODAL_LIMIT_USD, "ok": spend < MODAL_LIMIT_USD},
+    return {"sources": SOURCES, "modal": photo_spend(),
             "destinations": DESTINATIONS}
 
 
@@ -61,10 +61,10 @@ def start(source, destination):
         return {"refused": "source cj goes with destination nayaglobal+amazon_in_eshwar, and only with it"}
     if source == "cj" and not os.environ.get("CJ_API_KEY"):
         return {"refused": "source cj needs CJ_API_KEY in .env: the person makes it in their CJ account and types it in themselves"}
-    spend = modal_spend()
-    if spend >= MODAL_LIMIT_USD:
-        return {"refused": f"Modal spend this month is ${spend}, at or over ${MODAL_LIMIT_USD}: ask Varun"}
-    run = {"source": source, "destination": destination, "started": datetime.now().isoformat(timespec="seconds"), "modal_usd": spend}
+    spend = photo_spend()
+    if not spend["ok"]:
+        return {"refused": f"photo spend this month is over both limits (Modal ${spend['spend_usd']}, AWS ${spend['aws_usd']}): ask Varun"}
+    run = {"source": source, "destination": destination, "started": datetime.now().isoformat(timespec="seconds"), "modal_usd": spend["spend_usd"]}
     CURRENT.write_text(json.dumps(run))
     return run
 
