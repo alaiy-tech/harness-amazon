@@ -55,16 +55,16 @@ def search_check(terms: list[str]) -> dict:
 
 @mcp.tool()
 def run_options() -> dict:
-    """First call of any harness work. The sources the harness can take products from, this month's Modal spend against
-    the $30 limit, and the destinations it can list to. Show Varun the sources and ask which one, then the destinations
-    and ask which one; stop if Modal is not ok."""
+    """First call of any harness work. The sources the harness can take products from, this month's photo spend against
+    its limits (Modal first, then our AWS server), and the destinations it can list to. Show Varun the sources and ask which one, then the destinations
+    and ask which one; stop if Modal is not ok. cloud_run: the scheduled task that lists in the cloud, or "missing"."""
     return run.options()
 
 
 @mcp.tool()
 def start_run(source: str, destination: str) -> dict:
-    """Start a run with the source and destination Varun chose (keys from run_options). Refused when Modal spend this
-    month is $30 or more. Sourcing tools only read from this source and listing tools only send to this destination."""
+    """Start a run with the source and destination Varun chose (keys from run_options). Refused when photo spend this
+    month is over both limits (Modal and AWS). Sourcing tools only read from this source and listing tools only send to this destination."""
     return run.start(source, destination)
 
 
@@ -102,6 +102,23 @@ def sibling_batch(product_ids: list[str], size: int = 50) -> dict:
     if why := run.check(sources=run.PLATFORMS):
         return {"refused": why}
     return _survivors(funnel.siblings(product_ids, size), {}) | {"held_by_another_laptop": claims.taken(product_ids)}
+
+
+@mcp.tool()
+def clicked_batch(size: int = 50) -> dict:
+    """Like next_batch, for untried variants of the products whose Amazon listings got clicks, most clicked first. looked_at:
+    variants pulled for this batch, before the price, weight and rule checks. products_left: clicked products not finished yet,
+    including those another laptop holds."""
+    if why := run.check(sources=["nayaglobal"]):
+        return {"refused": why}
+    kept, counts = funnel.clicked(size)
+    return counts | _survivors(kept, {})
+
+
+@mcp.tool()
+def save_cloud_run(trigger_id: str) -> dict:
+    """Record the cloud scheduled task just created (or found) for the harness, so that no other laptop creates a second one."""
+    return run.save_cloud_run(trigger_id)
 
 
 @mcp.tool()

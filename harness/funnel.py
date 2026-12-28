@@ -194,8 +194,21 @@ def siblings(product_ids, size=50):
 
 def _siblings(product_ids, size):
     # untried variants of products we already bet on: their photos are mostly built already
-    state = _tried()
-    tried, taken, kept = state["variants"], {b["variant_id"] for b in bets.load()}, []
+    return _untried(_tried(), product_ids, size, "siblings of")
+
+
+def clicked(size=50):
+    # untried variants of the Nayaglobal products behind our clicked Amazon listings (scripts/match_clicked.py), most clicked first
+    with FileLock(PICKING):
+        state = _tried()
+        clicks, before = state.get("clicked", {}), len(state["variants"])
+        left = lambda: [p for p in sorted(clicks, key=clicks.get, reverse=True) if p not in state["products"]]
+        kept = _untried(state, left(), size, "clicked")
+        return kept, {"looked_at": len(state["variants"]) - before, "products_left": len(left())}
+
+
+def _untried(state, product_ids, size, term):
+    tried, taken, kept, done = state["variants"], {b["variant_id"] for b in bets.load()}, [], {}
     for pid in product_ids:
         if len(kept) >= size:
             break
@@ -204,7 +217,10 @@ def _siblings(product_ids, size):
         try:
             found = nayaglobal.variants(pid)
         except nayaglobal.Gone:
-            continue
-        kept += _take(found, tried, taken, f"siblings of {pid}", size - len(kept))
-    store.merge("tried", {"variants": tried})
+            found = []
+        kept += _take(found, tried, taken, f"{term} {pid}", size - len(kept))
+        if all(v["id"] in tried for v in found):
+            done[pid] = 1
+    state["products"].update(done)
+    store.merge("tried", {"variants": tried, "products": done})
     return kept

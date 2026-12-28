@@ -4,7 +4,7 @@ import uuid
 from collections import defaultdict
 from datetime import UTC, datetime
 
-from harness import remote, store
+from harness import remote, store, usage
 from harness.config import ROOT
 
 # what the harness can already source from and list to; a run picks one of each (start_run)
@@ -21,6 +21,7 @@ DESTINATIONS = {
 MODAL_LIMIT_USD = 30  # then the AWS photo server takes over, up to its own limit (both kept in the harness-modal Lambda)
 AWS_LIMIT_USD = 30
 CURRENT = ROOT / "runs" / "current.json"
+NO_CLOUD_RUN = "missing: create it (CLAUDE.md, The cloud run)"
 
 
 def photo_spend():
@@ -51,7 +52,18 @@ def modal_by_variant():
 
 def options():
     return {"sources": SOURCES, "modal": photo_spend(),
-            "destinations": DESTINATIONS}
+            "destinations": DESTINATIONS, "cloud_run": cloud_run() or NO_CLOUD_RUN}
+
+
+def cloud_run():
+    # the Claude scheduled task that lists in the cloud: one for everyone, whoever's account it is on
+    return store.read("tried").get("cloud_run")
+
+
+def save_cloud_run(trigger_id):
+    saved = {"id": trigger_id, "account": usage.account()["name"], "saved": datetime.now(UTC).date().isoformat()}
+    store.merge("tried", {"cloud_run": saved})
+    return saved
 
 
 def start(source, destination):

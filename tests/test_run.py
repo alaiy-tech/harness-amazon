@@ -23,3 +23,10 @@ def test_modal_by_variant_splits_each_day_by_photos(cloud, monkeypatch):
     day = work["day"]
     monkeypatch.setattr(run.remote, "ask", lambda action, start: [{"day": day, "usd": 0.3}, {"day": day, "usd": 0.1}])
     assert run.modal_by_variant() == {"A": 0.3, "B": 0.1}
+
+
+def test_cloud_run_is_missing_until_one_laptop_saves_it():
+    assert run.options()["cloud_run"].startswith("missing")
+    run.save_cloud_run("trig_1")
+    saved = run.options()["cloud_run"]
+    assert saved["id"] == "trig_1" and saved["account"] == "Asha"

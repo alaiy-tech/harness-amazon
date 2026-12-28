@@ -50,6 +50,7 @@ checks = {
     "Image upload": image_upload,
     "Modal apps": modal_apps,
     "Photo spend this month": photo_spend,
+    "Cloud run": lambda: None if run.cloud_run() else run.NO_CLOUD_RUN,
 }
 for name, check in checks.items():
     try:

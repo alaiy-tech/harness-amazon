@@ -16,11 +16,11 @@ must change nothing outside this laptop. Follow these rules exactly:
 - **During setup, never:** call `start_run`, `next_batch`, `list_bet`, `enhance_bet`, `make_family`, `add_photos`,
   `set_photos`, `revert_price` or any other tool that writes; run `nightly.py`; run `scripts/setup_modal.py`, `scripts/setup_gpu.py`, `scripts/setup_upload.py`, `scripts/setup_bets.py` or `modal deploy`; write to
   the Google Sheet or the tracker artifact; edit `runs/` or `CLAUDE.md`; `git commit`, `git push` or
-  change the git remote; create or change scheduled tasks. The only commands that reach
-  outside this laptop are the read-only checks in step 5.
+  change the git remote; create or change scheduled tasks, except the one in step 6. The only commands that reach
+  outside this laptop are the read-only checks in step 5, and step 6.
 - **Install only what step 1 lists** (with Homebrew on a Mac, winget on Windows). No other packages, globally or in the project: `uv sync`
   installs the project's own.
-- When step 5 shows all OK, setup is done: say so, and stop. Selling work starts only when the person asks, and
+- When step 5 shows all OK and step 6 is done, setup is done: say so, and stop. Selling work starts only when the person asks, and
   then follows `CLAUDE.md` (it begins with `run_options`).
 
 ## 1. Install the tools
@@ -77,6 +77,10 @@ uv run python scripts/check_setup.py               # read-only: keys, Nayaglobal
 `check_setup.py` changes nothing and prints no key, only OK or FAIL per service. Every line should be OK. A FAIL on
 Modal apps means the Modal account in use lacks them: tell Varun. A FAIL on UTF-8 mode (Windows only) means `setx PYTHONUTF8 1` wasn't run or the terminal wasn't reopened. A FAIL on a key means it's missing or wrong in
 `.env`: the person fixes it (step 3), then run the check again.
+
+## 6. The cloud run
+One Claude scheduled task lists products in the cloud for everyone. The "Cloud run" line in step 5 says whether it exists: OK means nothing to
+do. FAIL with "missing" is the one FAIL Claude fixes itself: follow "The cloud run" in `CLAUDE.md`, then run step 5 again.
 
 ## What you don't need to copy
 - `work/` and `data/` (about 6 GB of photos, caches and the local translation model) rebuild themselves: images

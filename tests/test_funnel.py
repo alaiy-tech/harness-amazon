@@ -171,3 +171,13 @@ def test_a_nayaglobal_run_leaves_cj_out(fake, cloud):
 
 def test_siblings_skip_a_product_gone(fake, cloud):
     assert [v["id"] for v in funnel.siblings(["P9", "P4"])] == ["V4", "V5"]
+
+
+def test_clicked_takes_the_most_clicked_first_and_finishes_products(fake, cloud, monkeypatch):
+    monkeypatch.setattr(funnel.bets, "load", lambda: [])
+    cloud.fill("tried", {"clicked": {"P9": 9, "P4": 5}})
+    kept, counts = funnel.clicked(size=1)
+    assert [(v["id"], v["term"]) for v in kept] == [("V4", "clicked P4")] and counts == {"looked_at": 1, "products_left": 1}
+    kept, counts = funnel.clicked(size=9)
+    assert [v["id"] for v in kept] == ["V5"] and counts["products_left"] == 0
+    assert set(cloud.data("tried")["products"]) == {"P9", "P4"}

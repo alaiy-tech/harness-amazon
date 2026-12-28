@@ -14,6 +14,24 @@ listing work. Code style: KISS, DRY, no docstrings, short comments only where no
    month more; its first photos wait about 8 minutes while it starts. If `ok` is false, stop and tell him.
 3. Ask where the listings should end up, listing the `destinations` it returns. Then `start_run(source, destination)`.
    Sourcing tools refuse any other source, and listing tools any other destination, until a new `start_run`.
+4. Check `cloud_run` in the same `run_options` reply, and create it if it is missing (next section).
+
+## The cloud run
+A Claude scheduled task ("Amazon bets: 3,000 clicked variants a run") lists in the cloud every 2 hours, following `cloud_run.md`. There is
+one for everyone, whoever's Claude account it is on: two would do the same work twice. To change what it does, edit `cloud_run.md` and
+push to `main`; its next run reads it. At setup and before a run, look at `cloud_run` in `run_options`:
+- **An `account` other than this one**: it exists. This account can't see it, so leave it and create nothing.
+- **This account**: `RemoteTrigger` `get` with its `id`. Found: fine. Paused is fine too: someone paused it, so say so and never turn it
+  back on unasked. Not found (404): treat it as missing. Any other error: tell the person, create nothing.
+- **"missing"**: `RemoteTrigger` `list` first. A task with that name is it: `save_cloud_run(its id)`. Otherwise create it (Varun asked for this on
+  28 Dec 2026, no need to ask again), then `save_cloud_run(id)` and tell the person, with its link. Load the `schedule` skill for the
+  request's shape: cron `CRON_TZ=Asia/Calcutta 50 1-23/2 * * *`, model `claude-sonnet-5-6`, this repo, tools Bash, Read, Write, Edit, Glob, Grep,
+  no connectors, and the message "Read cloud_run.md in this repo and follow it exactly: it is the whole task."
+  It needs this account's cloud environment "Harness", which holds the keys. If there is none, stop and ask the person to make it at
+  claude.ai/code with the names in SETUP.md step 3, typing the keys in themselves: never read, print or send a key.
+
+The clicked products come from `uv run python scripts/match_clicked.py` (Brand Registry clicks matched to Nayaglobal by photo). It takes
+about 2 hours and goes on where it stopped; run it once a month when Amazon's new month is out.
 
 ## Where the bets live
 Bets, tried variants and Modal work are in S3 behind a Lambda (`harness/store.py`, `bets_lambda/`), shared live by every
