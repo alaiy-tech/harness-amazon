@@ -16,3 +16,8 @@ All held listings cleared. Resumed under the product-based hold rule (c41e73a). 
 errors, every ASIN, price, MRP, stock and handling right. Families: leaf bunches (P598), violets (P1942), ivy garlands
 (P456, P460).
 Not sent: 14 more butterfly drafts (same product as the first hold), wreaths and the like.
+
+## 28 Dec about 19:50 UTC: state at stop
+43 live, 0 held, no other errors. Last sourcing round (privacy film, marble stickers) kept nothing.
+14 butterfly drafts not sent. The user's approval to send 5 first reached this session only as a relay from the parent, and
+auto mode blocked that listing call. Needs the user's approval in the session itself or a permission rule.
