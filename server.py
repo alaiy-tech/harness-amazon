@@ -296,7 +296,9 @@ def make_family(variant_ids: list[str], parent_variant_id: str, parent_title: st
         return {"refused": f"children need one product type ({sorted(ptypes)}) and a colour, size or style that differs"}
     ptype, base = ptypes.pop(), f"{family[0]['product_id']}-P{family[0]['asp']}"
     taken = {b.get("parent_sku") for v, b in items.items() if v not in variant_ids}
-    parent_sku = next(s for s in (base, *(f"{base}-{n}" for n in range(2, 100))) if s not in taken)
+    ours = {b.get("parent_sku") for b in family}
+    parent_sku = next(s for s in (base, *(f"{base}-{n}" for n in range(2, 100)))
+                      if s not in taken and (s in ours or amazon.listing(s) is None))
     attrs = amazon.parent_attributes(listings[parent_variant_id]["attributes"], parent_title, theme)
     for preview in (True, False):
         reply = amazon.put_listing(parent_sku, ptype, attrs, preview, requirements="LISTING_PRODUCT_ONLY")
@@ -722,6 +724,10 @@ def _prepare(variant_id, bet, draft, taken, who):
     batch = draft.get("batch")
     if batch and batch not in json.loads((ROOT / "rules/batches.json").read_text()):
         return refuse(f"batch {batch} is not in rules/batches.json")
+    # a listing put writes over whatever holds the SKU, and the account has far more SKUs than the bets store knows.
+    # A bet with `sku` saved is one we sent ourselves, so it may be sent again
+    if not bet.get("sku") and amazon.listing(variant_id) is not None:
+        return refuse("SKU already on Amazon: not overwriting it")
     supplied = nayaglobal.current(bet["product_id"], variant_id)
     if not supplied:
         gone = {"state": "failed", "reason": "gone from Nayaglobal"}

@@ -25,6 +25,10 @@ With 100 or more drafts ready use `list_feed` (one Amazon bulk feed), not `list_
 `runs/amazon-errors.md`: fix each code at its source the first time, so it does not come back. Claude work goes to a fresh,
 short-lived subagent per product with only the rules and that product's packet: never one long-lived reviewer.
 
+## Never overwrite a listing
+The account holds far more SKUs than the bets store knows. A new listing or family parent goes only to a SKU that
+`amazon.listing(sku)` says is free; `list_bet`, `list_bets` and `list_feed` check it. Own scripts that put or feed must too.
+
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
 (e.g. "01"). `bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.

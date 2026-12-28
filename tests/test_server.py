@@ -27,6 +27,7 @@ def store(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(images, "upload", lambda paths: ["https://x/" + p for p in paths])
     monkeypatch.setattr(server, "_variant", lambda vid: {"V1": {"id": "V1", "product_id": "P1", "title": "Box", "asp": 499, "kg": 0.2, "category": {}}}.get(vid))
     monkeypatch.setattr(amazon, "put_listing", lambda sku, pt, a, preview=False: sent.append(preview) or {"status": "ACCEPTED", "issues": []})
+    monkeypatch.setattr(amazon, "listing", lambda sku: None)
     return cloud, sent
 
 
@@ -195,6 +196,15 @@ def test_list_feed_sends_one_file_and_marks_what_amazon_refused(store, monkeypat
     out = server.list_feed(drafts)
     assert sent == [["V1", "V2", "V3"]] and previews == [True] and out["codes"] == {"90220": 1}
     assert {b["variant_id"]: b["state"] for b in bets.load()} == {"V1": "live", "V2": "failed", "V3": "live"}
+
+
+def test_a_sku_already_on_amazon_is_never_overwritten(store, monkeypatch):
+    path, sent = store
+    monkeypatch.setattr(amazon, "listing", lambda sku: {"sku": sku})
+    monkeypatch.setattr(amazon, "send_feed", lambda items: pytest.fail("nothing to send"))
+    drafts = {"V1": DRAFT | {"photos": ["m.jpg"], "photo_notes": "clean", "notes": "sells"}}
+    assert "already on Amazon" in server.list_bets(drafts)["V1"]["refused"]
+    assert "already on Amazon" in server.list_feed(drafts)["results"]["V1"]["refused"] and sent == []
 
 
 def test_enhance_saves_snapshot(store, monkeypatch):
@@ -400,7 +410,7 @@ def test_make_family_puts_a_parent_and_links_the_children(store, monkeypatch):
                           "photos": ["m.jpg"], "history": []})
     attrs = {"V1": {"item_name": [{"value": "Red box"}], "color": [{"value": "Red"}], "purchasable_offer": [1]},
              "V2": {"item_name": [{"value": "Blue box"}], "color": [{"value": "Blue"}]}}
-    monkeypatch.setattr(amazon, "listing", lambda sku: {"summaries": [{"productType": "HOME"}], "attributes": attrs[sku]})
+    monkeypatch.setattr(amazon, "listing", lambda sku: {"summaries": [{"productType": "HOME"}], "attributes": attrs[sku]} if sku in attrs else None)
     put, patched = [], []
     monkeypatch.setattr(amazon, "put_listing", lambda sku, pt, a, preview=False, requirements="LISTING": put.append((sku, a, preview, requirements)) or {"status": "ACCEPTED", "issues": []})
     monkeypatch.setattr(amazon, "patch_listing", lambda sku, pt, p, preview=False: patched.append((sku, p)) or {"status": "ACCEPTED", "issues": []})
