@@ -23,7 +23,7 @@ If `cloud_run` is missing or lacks one of them, list nothing, report it, and sto
    `bets` MCP versions time out after 60 seconds. If Nayaglobal answers `UPSTREAM_ERROR`, wait a minute and try again.
 5. Count all bets from `bets.load()` whose state is `live` or `winning`, and how many of them carry your mark. At `goal` live or more, list nothing, report that the goal is
    reached and that this scheduled task can be turned off, and stop. Never go past `goal`.
-6. `run_options`: photo work goes to Modal up to $30 a month, then by itself to our AWS server, up to $30 a month more. Go on while
+6. `run_options`: photo work goes to Modal up to $750 a month, then by itself to our AWS server, up to $30 a month more. Go on while
    `modal.ok` is true, whichever of the two is in use; the AWS server's first photos wait about 8 minutes. If `ok` is false, list
    nothing more, report it, and stop. Check again before each batch.
 7. `start_run(source, destination)`. If it refuses, list nothing, report why, and stop.

@@ -71,6 +71,12 @@ class FakeS3:
         body, etag = self.files[Key]
         return {"Body": io.BytesIO(body), "ETag": etag}
 
+    def head_object(self, Bucket, Key):
+        return {"ContentLength": len(self.files[Key][0])}
+
+    def generate_presigned_url(self, action, Params, ExpiresIn):
+        return "https://s3/" + Params["Key"]
+
     def put_object(self, Bucket, Key, Body, IfMatch):
         with self.lock:
             if self.files[Key][1] != IfMatch:

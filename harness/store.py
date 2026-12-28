@@ -29,7 +29,14 @@ def _ask(**ask):
 
 
 def read(name):
-    return _ask(action="read", name=name, claims=True)  # claims: this code claims products before pulling them
+    # claims: this code claims products before pulling them; link: it can fetch a big file from S3 itself
+    got = _ask(action="read", name=name, claims=True, link=True)
+    return _download(got["link"]) if set(got) == {"link"} else got
+
+
+def _download(link):
+    with httpx.Client(timeout=120, transport=httpx.HTTPTransport(retries=3)) as client:
+        return json.loads(gzip.decompress(client.get(link).raise_for_status().content))
 
 
 def claim(ids, laptop, name, account):

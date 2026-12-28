@@ -9,12 +9,15 @@ import random
 import time
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 
 NAMES = {"bets", "tried", "modal_work", "claims"}
 CLAIM_HOURS = 12
 CLASHES = {"PreconditionFailed", "ConditionalRequestConflict"}
-s3 = boto3.client("s3")
+DIRECT = 500_000  # bigger files are fetched from S3 itself: a Lambda can answer with 6 MB at most, and base64 adds a third
+# links only work when signed for the bucket's own region
+s3 = boto3.client("s3", endpoint_url=f"https://s3.{os.environ.get('AWS_REGION', 'ap-south-1')}.amazonaws.com", config=Config(signature_version="s3v4"))
 
 
 def zipped(data):
@@ -29,6 +32,13 @@ def stored(name):
     # a missing file is an error, not an empty one: scripts/setup_bets.py made them all
     got = s3.get_object(Bucket=os.environ["BUCKET"], Key=name + ".json.gz")
     return unzip(got["Body"].read()), got["ETag"]
+
+
+def read(name, link):
+    where = {"Bucket": os.environ["BUCKET"], "Key": name + ".json.gz"}
+    if link and s3.head_object(**where)["ContentLength"] > DIRECT:
+        return {"link": s3.generate_presigned_url("get_object", Params=where, ExpiresIn=300)}
+    return stored(name)[0]
 
 
 def save(name, change):
@@ -78,7 +88,7 @@ def answer(ask):
     if ask["name"] == "tried" and ask.get("action") == "read" and not ask.get("claims"):
         return 400, {"error": "this laptop's harness is too old to source products next to others: git pull, then restart Claude Code"}
     if ask.get("action") == "read":
-        return 200, stored(ask["name"])[0]
+        return 200, read(ask["name"], ask.get("link"))
     if ask.get("action") == "merge":
         return merge(ask["name"], ask["changes"])
     if ask.get("action") == "claim" and ask["name"] == "claims":

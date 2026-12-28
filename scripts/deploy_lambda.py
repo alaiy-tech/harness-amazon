@@ -48,11 +48,11 @@ def create(name, code, statements, variables, memory, timeout, concurrency, arch
     return url
 
 
-def update(name, code, variables):
+def update(name, code, variables, **config):
     now = lam.get_function_configuration(FunctionName=name)["Environment"]["Variables"]
     lam.update_function_code(FunctionName=name, ZipFile=code)
     lam.get_waiter("function_updated_v2").wait(FunctionName=name)
-    lam.update_function_configuration(FunctionName=name, Environment={"Variables": now | variables})
+    lam.update_function_configuration(FunctionName=name, Environment={"Variables": now | variables}, **config)
 
 
 def exists(name):

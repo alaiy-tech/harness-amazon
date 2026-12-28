@@ -29,6 +29,18 @@ def test_saving_twice_changes_nothing(cloud):
     assert [(b["variant_id"], b["n"]) for b in bets.load()] == [("V1", 1), ("V2", 2)]
 
 
+def test_a_file_too_big_for_the_lambda_comes_straight_from_s3(cloud, monkeypatch):
+    from bets_lambda import handler
+    from harness import store
+    cloud.fill_bets([{"variant_id": "V1", "n": 1}])
+    fetched = []
+    monkeypatch.setattr(store, "_download", lambda link: fetched.append(link) or cloud.data("bets"))
+    assert store.read("bets")["V1"]["n"] == 1 and not fetched
+    monkeypatch.setattr(handler, "DIRECT", 10)
+    assert store.read("bets")["V1"]["n"] == 1 and fetched == ["https://s3/bets.json.gz"]
+    assert "V1" in store._ask(action="read", name="bets")  # code from before this gets the file itself, as long as it fits
+
+
 def test_nothing_changed_writes_nothing(cloud):
     cloud.fill_bets([{"variant_id": "V1", "n": 1}])
     before = copy.deepcopy(cloud.files)

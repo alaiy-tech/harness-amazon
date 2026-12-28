@@ -9,6 +9,7 @@ from collections import defaultdict
 from deploy_lambda import REGION, ROOT, aws, create, exists, save_env, update, zipped
 
 NAME = "harness-bets"
+MEMORY = 3008  # MB: a save holds every bet twice over, about 1.9 GB at 50,000 bets
 
 
 def from_files(root=ROOT):
@@ -46,13 +47,13 @@ if __name__ == "__main__":
     code = zipped({"handler.py": ROOT / "bets_lambda" / "handler.py"})
     if exists(NAME):
         add_claims(bucket)
-        update(NAME, code, {})
+        update(NAME, code, {}, MemorySize=MEMORY)
         print("Updated", NAME)
     else:
         create_bucket(bucket)
         add_claims(bucket)
         key = secrets.token_urlsafe(32)
         url = create(NAME, code, [{"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject"], "Resource": f"arn:aws:s3:::{bucket}/*"}],
-                     {"BUCKET": bucket, "BETS_KEY": key}, memory=1024, timeout=60, concurrency=20, arch="arm64")
+                     {"BUCKET": bucket, "BETS_KEY": key}, memory=MEMORY, timeout=60, concurrency=20, arch="arm64")
         save_env(BETS_URL=url, BETS_KEY=key)
         print("Created", url)

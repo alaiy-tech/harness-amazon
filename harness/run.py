@@ -19,7 +19,7 @@ DESTINATIONS = {
     "amazon_in_eshwar": "Amazon.in, seller account eshwar: new listings, variation families, reworked listings",
     "nayaglobal+amazon_in_eshwar": "Nayaglobal's catalogue first (it sets the price and the id), then Amazon.in with both: only for source cj",
 }
-MODAL_LIMIT_USD = 30  # then the AWS photo server takes over, up to its own limit (both kept in the harness-modal Lambda)
+MODAL_LIMIT_USD = 750  # then the AWS photo server takes over, up to its own limit (both kept in the harness-modal Lambda)
 AWS_LIMIT_USD = 30
 CURRENT = ROOT / "runs" / "current.json"
 NO_CLOUD_RUN = "missing for this account: create it (CLAUDE.md, The cloud run)"
