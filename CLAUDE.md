@@ -31,9 +31,9 @@ The account holds far more SKUs than the bets store knows. A new listing or fami
 
 ## Running the 20 batches: holds and stops (28 Dec 2026)
 One session per batch, up to 5 review subagents at once. Amazon code 100521 (listing held for review) clears by itself:
-record it, send nothing like the held product, carry on. Stop listing and report if a hold lasts over 48 hours, more than
-5% of the session's listings are held at once, any other error code comes back after its fix, Amazon sends an account
-warning, or a usage or spend limit is reached. Error ledger: `runs/amazon-errors-<batch>.md`; read the others' before
+record it, send no more of the held product or ones like it, carry on. Stop listing and report if at least 3 products are
+held at once and they are over 5% of the session's listed products (not listings), a hold lasts over 48 hours, any other
+error code comes back after its fix, Amazon sends an account warning, or a usage or spend limit is reached. Error ledger: `runs/amazon-errors-<batch>.md`; read the others' before
 listing. Before a listing goes: no brand, patch, character or "Made in China" label in any image, the main shows the whole
 product, and no SKU is overwritten. A doubt about any of these drops the variant. Don't post to Slack unless asked.
 
