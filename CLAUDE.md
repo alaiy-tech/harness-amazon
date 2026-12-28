@@ -36,6 +36,7 @@ held at once and they are over 5% of the session's listed products (not listings
 error code comes back after its fix, Amazon sends an account warning, or a usage or spend limit is reached. Error ledger: `runs/amazon-errors-<batch>.md`; read the others' before
 listing. Before a listing goes: no brand, patch, character or "Made in China" label in any image, the main shows the whole
 product, and no SKU is overwritten. A doubt about any of these drops the variant. Don't post to Slack unless asked.
+Price over twice the term median: skipped in batch 10 only (the user, 28 Dec). Other batches note it with check_bet.
 
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
