@@ -13,3 +13,4 @@ Families accepted: 1010000007168-P514 (10), 1010000513128-P831 (7), 101000058591
 metal feather bookmark). 2 products held, under the stop limit of 3. The first hold was also a pink ("Baby Pink"). Not sending more
 of either product. Preflight: Nayaglobal RATE_LIMITED refused 9 drafts (not Amazon); retried later.
 Our own gate: the size image's arrowhead reads as "中" on two bookmarks; listed without that image.
+20:35 UTC: read-back of 18: both held listings (…800265, …200001) are clear; 0 held.

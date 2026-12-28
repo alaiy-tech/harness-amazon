@@ -50,9 +50,17 @@ def variants(product_id):
     return [{**v, **shared} for v in p["variants"]]
 
 
+_recent = {}
+
+
 def current(product_id, variant_id):
     try:
-        return next((v for v in product(product_id)["variants"] if v["id"] == variant_id), None)
+        # listing checks every variant: one read per product, or Nayaglobal rate limits us
+        at, p = _recent.get(product_id, (0, None))
+        if time.monotonic() - at > 300:
+            p = product(product_id)
+            _recent[product_id] = time.monotonic(), p
+        return next((v for v in p["variants"] if v["id"] == variant_id), None)
     except Gone:
         return None
 
