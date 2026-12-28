@@ -51,6 +51,11 @@ Everything else never drops a product:
 - Review once per product and reuse it across its variants; per variant, check only what differs. List every passing variant.
 - Theme supply short: widen to neighbouring kinds within the theme before calling it finished.
 
+## Claude usage limit: day and night (the user, 28 Dec 2026)
+Night (7 PM to 9 AM India time): use the whole 5-hour limit; reaching it is not a stop, carry on after it resets.
+Day (9 AM to 7 PM India time): use at most 75% of each 5-hour limit, including a window that began before 9 AM.
+A session can't read the percentage, so the parent session paces the day by how many batches run.
+
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
 (e.g. "01"). `bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.
