@@ -7,6 +7,10 @@ Goal: 100 orders/day on Amazon.in (account eshwar) by February 2027. A bet is on
 the tracker; for winners, add up to 3 similar variants as new bets. Read `rules` (the tool) before any photo or
 listing work. Code style: KISS, DRY, no docstrings, short comments only where non-obvious.
 
+## Branches
+`Pradyun` is where Pradyun's listing work runs (from 28 Dec 2026). Commit new rules and code here. Only a rule meant for
+everyone goes to `main`. Bring `main`'s changes in with `git merge origin/main`.
+
 ## Before any harness work (Varun's rule)
 1. `run_options`, then ask Varun which source to take products from, listing the `sources` it returns (what the harness
    can already use). Wherever he names, sourcing starts there; filtering and everything after follow from it.
