@@ -35,8 +35,19 @@ record it, send no more of the held product or ones like it, carry on. Stop list
 held at once and they are over 5% of the session's listed products (not listings), a hold lasts over 48 hours, any other
 error code comes back after its fix, Amazon sends an account warning, or a usage or spend limit is reached. Error ledger: `runs/amazon-errors-<batch>.md`; read the others' before
 listing. Before a listing goes: no brand, patch, character or "Made in China" label in any image, the main shows the whole
-product, and no SKU is overwritten. A doubt about any of these drops the variant. Don't post to Slack unless asked.
+product, and no SKU is overwritten. Don't post to Slack unless asked.
 Price over twice the term median: skipped in batch 10 only (the user, 28 Dec). Other batches note it with check_bet.
+
+## Volume first (the user, 28 Dec 2026: the goal is 30,000, the number one objective)
+On this branch gate only on what is necessary: category and product restrictions, no brand, character or Chinese content, at
+least 3 true images, price formula and caps (margin and landed cost), real weight, no overwriting, the hold and stop rules.
+Everything else never drops a product:
+- No size figure: estimate the dimensions from the photos, list, `check_bet` it. (Weight is still never guessed.)
+- Demand: don't skip terms or products for low sales and don't spend time searching demand; a one-line note is enough.
+- A doubtful or weak image: drop that image, not the variant, while 3 good ones remain. Drop for a brand or Chinese that is
+  really there on the product, not for a suspicion or an OCR misreading you have looked at.
+- Review once per product and reuse it across its variants; per variant, check only what differs. List every passing variant.
+- Theme supply short: widen to neighbouring kinds within the theme before calling it finished.
 
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
