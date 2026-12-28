@@ -66,7 +66,8 @@ never copy it to another one.
 
 ## Only Nayaglobal
 Products, prices, ids and weights come from Nayaglobal's API and nowhere else. Never call, search or scrape CJ Dropshipping, 1688, Nayasource
-or any other supplier site, and never add code that does. When Nayaglobal lacks something we need (a field, a photo, an endpoint, a fix),
+or any other supplier site, and never add code that does. Products on Nayaglobal that came from CJ (ids starting 1020) are
+left out too. When Nayaglobal lacks something we need (a field, a photo, an endpoint, a fix),
 don't look for it elsewhere: tell Varun what to ask Rahul for.
 
 ## Whose Claude account listed a bet

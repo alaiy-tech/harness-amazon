@@ -1,11 +1,11 @@
 import time
-from functools import cache
 
 import httpx
 
 from .config import env
 
 URL = "https://api.nayaglobalshop.com/v1"
+FROM_CJ = "1020"  # how the ids of products that came from CJ start: we never source them (Varun, 28 Dec 2026)
 
 
 class Gone(Exception):
@@ -17,12 +17,11 @@ class Refused(RuntimeError):
         super().__init__(f"Nayaglobal {path}: {error}")
         self.error = error
 
-UNCHECKED = "/products/unchecked"  # the one path that takes no destination
 
 
 def call(path, body, timeout=60):
     for wait in (5, 15, 30, 60, 120, 240):
-        reply = httpx.post(URL + path, json=body if path == UNCHECKED else {"destination": {"country": "IN"}, **body},
+        reply = httpx.post(URL + path, json={"destination": {"country": "IN"}, **body},
                            headers={"Authorization": "Bearer " + env("NAYAGLOBAL_API_KEY")}, timeout=timeout)
         if reply.status_code == 404:
             raise Gone(body)
@@ -37,7 +36,7 @@ def call(path, body, timeout=60):
 
 def search(query, page):
     data = call("/products/list", {"query": query, "page": page, "page_size": 50})
-    return data["products"], data["page"]["has_more"]
+    return [p for p in data["products"] if not p["id"].startswith(FROM_CJ)], data["page"]["has_more"]
 
 
 def product(product_id):
@@ -57,18 +56,6 @@ def current(product_id, variant_id):
         return next((v for v in product(product_id)["variants"] if v["id"] == variant_id), None)
     except Gone:
         return None
-
-
-@cache
-def unchecked():
-    # ids of products Nayaglobal carries without a checked listing: they may show the wrong photos or text, so we leave them out
-    ids, body = set(), {"page_size": 100}
-    while True:
-        page = call(UNCHECKED, body)
-        ids |= {p["id"] for p in page["products"]}
-        if not page["next"]:
-            return ids
-        body["after"] = page["next"]
 
 
 def still_there(product_id, variant_id):

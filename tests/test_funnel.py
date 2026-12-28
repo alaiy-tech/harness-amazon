@@ -23,15 +23,12 @@ def fake(monkeypatch, tmp_path):
 
     def call(path, body):
         calls.append((path, body))
-        if path == nayaglobal.UNCHECKED:
-            return {"products": [], "next": None}
         if path == "/products/list":
             return {"products": [{"id": k} for k in PRODUCTS], "page": {"has_more": False}}
         if body["product_id"] not in PRODUCTS:
             raise nayaglobal.Gone(body["product_id"])
         return {"product": PRODUCTS[body["product_id"]]}
 
-    nayaglobal.unchecked.cache_clear()
     monkeypatch.setattr(nayaglobal, "call", call)
     monkeypatch.setattr(funnel, "RUNS", tmp_path)
     return calls
@@ -174,19 +171,12 @@ def test_siblings_takes_untried_variants_of_bet_products(fake, cloud, monkeypatc
     assert funnel.siblings(["P4"]) == []
 
 
-def test_unchecked_products_are_left_out(fake, cloud, monkeypatch):
-    monkeypatch.setattr(nayaglobal, "unchecked", lambda: {"P4"})
-    assert [v["id"] for v in funnel.next_batch(["x"], existing=[])] == ["V6"]
-    assert "P4" not in cloud.data("tried")["products"]  # it may be checked later
-    assert [v["id"] for v in funnel.cheap(["x"], target=100, existing=[])["kept"]] == ["V6"]
-
-
-def test_unchecked_reads_every_page(monkeypatch):
-    nayaglobal.unchecked.cache_clear()
-    pages = {None: {"products": [{"id": "A"}], "next": "7"}, "7": {"products": [{"id": "B"}], "next": None}}
-    monkeypatch.setattr(nayaglobal, "call", lambda path, body: pages[body.get("after")])
-    assert nayaglobal.unchecked() == {"A", "B"}
-    nayaglobal.unchecked.cache_clear()
+def test_products_from_cj_are_never_sourced(fake, cloud, monkeypatch):
+    monkeypatch.setitem(PRODUCTS, "1020000000001", {**PRODUCTS["P4"], "id": "1020000000001", "variants": [variant("102000000000100001")]})
+    assert [v["id"] for v in funnel.next_batch(["x"], existing=[])] == ["V6", "V4", "V5"]
+    assert "1020000000001" not in [p["id"] for p in nayaglobal.search("x", 1)[0]]
+    assert funnel.siblings(["1020000000001"]) == []
+    assert ("/products/detail", {"product_id": "1020000000001"}) not in fake
 
 
 def test_siblings_skip_a_product_gone(fake, cloud):

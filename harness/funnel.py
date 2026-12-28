@@ -89,7 +89,7 @@ def cheap(queries, target=5000, existing=None, per_query=None):
             for row in products:
                 if len(kept) >= stop:
                     break
-                if row["id"] in seen or row["id"] in nayaglobal.unchecked():
+                if row["id"] in seen:
                     continue
                 seen.add(row["id"])
                 try:
@@ -132,7 +132,7 @@ def _next_batch(queries, size=50, existing=None, min_variants=1):
             for row in products:
                 if len(kept) >= stop:
                     break
-                if row["id"] in done | nayaglobal.unchecked():
+                if row["id"] in done:
                     continue
                 if small.get(row["id"], min_variants) < min_variants:
                     held.add(row["id"])
@@ -152,7 +152,7 @@ def _next_batch(queries, size=50, existing=None, min_variants=1):
                 kept += _take(found, tried, taken, query, stop - len(kept))
                 if all(v["id"] in tried for v in found):
                     done.add(row["id"])
-            if any(r["id"] not in done | held | nayaglobal.unchecked() for r in products):
+            if any(r["id"] not in done | held for r in products):
                 break
             page = page + 1 if more else 0
             if not held:  # what others hold may free up, so a later batch looks at that page again
@@ -211,6 +211,9 @@ def _untried(state, product_ids, size, term):
     for pid in product_ids:
         if len(kept) >= size:
             break
+        if pid.startswith(nayaglobal.FROM_CJ):
+            done[pid] = 1
+            continue
         if not claims.claim([pid])["mine"]:
             continue
         try:
