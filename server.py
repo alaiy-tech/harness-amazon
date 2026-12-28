@@ -873,7 +873,7 @@ def listing_costs() -> dict:
                 b["cost"] = claude.get(b["variant_id"], {}) | {"modal_usd": modal.get(photos_id)}
     costed = [b["cost"] for b in items if b.get("cost")]
     return {"bets_costed": len(costed), "claude_usd": round(sum(c.get("claude_usd", 0) for c in costed), 2),
-            "modal_usd": round(sum(c["modal_usd"] or 0 for c in costed), 4)}
+            "modal_usd": round(sum(c.get("modal_usd") or 0 for c in costed), 4)}
 
 
 @mcp.tool()
