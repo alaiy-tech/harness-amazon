@@ -17,8 +17,8 @@ listing work. Code style: KISS, DRY, no docstrings, short comments only where no
 4. Check `cloud_run` in the same `run_options` reply; if it is missing, set it up with the person (next section).
 
 ## Batches
-Every new listing gets a `batch` (b01, b02, ...): 1,500 to a batch, filled in order as listings go live, whoever lists them.
-`bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.
+The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
+(e.g. "01"). `bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.
 
 ## The cloud run
 A Claude scheduled task ("Amazon bets: cloud run") that lists in the cloud, following `cloud_run.md` with the choices saved for it. Each Claude

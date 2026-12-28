@@ -64,13 +64,6 @@ def find(items, text):
     return [b for b in items if text == b.get("asin") or all(w in b.get("title", "").lower() for w in words)]
 
 
-BATCH_SIZE = 1500  # new listings are tracked in batches: b01, b02, ...
-
-
-def batch_name(listed):
-    return f"b{listed // BATCH_SIZE + 1:02d}"
-
-
 def by_batch(items):
     out = {}
     for b in sorted((b for b in items if b.get("batch")), key=lambda b: b["batch"]):

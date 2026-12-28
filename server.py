@@ -6,7 +6,6 @@ import shutil
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from itertools import count
 from pathlib import Path
 from datetime import date, timedelta
 
@@ -602,17 +601,12 @@ def list_bets(drafts: dict[str, dict], run_name: str | None = None) -> dict:
         except Exception as e:  # one that breaks must not lose the record of the others
             return {"error": repr(e)[:300]}, {}
 
-    listed = count(sum(1 for b in known.values() if b.get("batch")))
-
     def send(ids):
         for i in range(0, len(ids), LIST_AT_ONCE):
             group = ids[i:i + LIST_AT_ONCE]
             with ThreadPoolExecutor(LIST_AT_ONCE) as pool:
                 done = dict(zip(group, pool.map(one, group)))
             out.update({vid: result for vid, (result, _) in done.items()})
-            for _, fields in done.values():
-                if fields.get("state") == "live":
-                    fields["batch"] = bets.batch_name(next(listed))
             bets.save({vid: fields for vid, (_, fields) in done.items() if fields})  # each group, so a crash loses little
     send(first)
     stuck = {product[vid]: vid for vid in first if out[vid].get("errors")}
@@ -653,6 +647,9 @@ def _list(variant_id, bet, draft, taken, who):
         return refuse("main image: " + ", ".join(issues))
     if why := _unclean(bet["photos"], draft):
         return refuse(why)
+    batch = draft.get("batch")
+    if batch and batch not in json.loads((ROOT / "rules/batches.json").read_text()):
+        return refuse(f"batch {batch} is not in rules/batches.json")
     supplied = nayaglobal.current(bet["product_id"], variant_id)
     if not supplied:
         gone = {"state": "failed", "reason": "gone from Nayaglobal"}
@@ -683,7 +680,7 @@ def _list(variant_id, bet, draft, taken, who):
     state = "failed" if errors else "live"
     return {"state": state, "errors": errors}, {
         "state": state, "last_errors": errors, "brand": brand, "sku": variant_id, "asp": asp, "kg": kg, "product_type": draft["product_type"], **override,
-        "listed_title": draft["title"], "live_on": date.today().isoformat(), "claude_account": who}
+        "listed_title": draft["title"], **({"batch": batch} if batch else {}), "live_on": date.today().isoformat(), "claude_account": who}
 
 
 def _reprice(n, kg, note):

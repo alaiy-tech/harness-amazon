@@ -175,12 +175,13 @@ def test_list_gate_refuses_few_images_chinese_and_brands(monkeypatch):
     assert "brand" in server._unclean(["a", "b", "e"], DRAFT)
 
 
-def test_listings_fill_batches_in_order(store, monkeypatch):
-    monkeypatch.setattr(bets, "BATCH_SIZE", 2)
-    monkeypatch.setattr(server, "_variant", lambda vid: {"id": vid, "product_id": "P" + vid, "title": "Box", "asp": 499, "kg": 0.2, "category": {}})
-    drafts = {f"V{i}": DRAFT | {"photos": ["m.jpg"], "photo_notes": "clean", "notes": "sells"} for i in range(5)}
-    server.list_bets(drafts)
-    assert {k: v["listed"] for k, v in bets.by_batch(bets.load()).items()} == {"b01": 2, "b02": 2, "b03": 1}
+def test_listings_carry_their_approved_batch(store):
+    path, sent = store
+    server.save_photo_verdict("V1", ["main.jpg"], "clean")
+    server.save_demand(["V1"], "sells")
+    assert "batches.json" in server.list_bet("V1", DRAFT | {"batch": "99"})["refused"] and sent == []
+    server.list_bet("V1", DRAFT | {"batch": "01"})
+    assert bets.by_batch(bets.load())["01"]["listed"] == 1
 
 
 def test_enhance_saves_snapshot(store, monkeypatch):
