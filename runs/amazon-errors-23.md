@@ -7,3 +7,5 @@
 Live at the stop: 38 (29 clear with no errors: brush 2, air fryer liners 4, spatulas 9, ice moulds 5, rolling pins 9; 9 clips held).
 Harness refusal, not Amazon: clip 101000002106800011, "Chinese text in the images or the listing" (not sent).
 90220: none since the shared attribute check (d38eccd) and no live listing was ever affected.
+
+Update 19:00 UTC 28 Dec: all 9 clip holds cleared (0 of 38 held). Resumed under the new product-based hold rule (c41e73a); no more clips or similar. 6 hand rollers (ROLLING_PIN) sent: 44 live.
