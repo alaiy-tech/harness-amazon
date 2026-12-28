@@ -6,3 +6,7 @@
 Listed: SKUs 101000029881000001, 02, 06, 07, 08, 10, 11, 12, 13, 16, 17, 19, 21 (last two digits; prefix 1010000298810000).
 Price, MRP, stock 1 and handling 21 days read back correct; no other error.
 Before these went: weight_g without weight_source was refused by the harness (not Amazon); fixed in the drafts.
+
+## Second hold (28 Dec)
+| 100521 | under review | WREATH | new ASINs, again a whole product group | stopped listing (4 of 26 held, 15%); recheck hourly; 9 leaf-bunch drafts (1010000273045) not sent | 4 |
+SKUs 101000032817100002-5. Also listed and clean since the first hold: window film x2, hanging plants x3, hanging violets x4 (26 in all).
