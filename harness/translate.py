@@ -33,6 +33,10 @@ def english(texts):
             raise
         except Exception as e:
             print("Modal translator failed, using local quickmt:", e)
-            out = local(new)
+            try:
+                out = local(new)
+            except Exception as e:  # no model and no way to fetch it: the Chinese is erased with nothing written back
+                print("local translator failed:", e)
+                return {t: _done.get(t, "") for t in texts}
         _done.update(zip(new, out))
     return {t: _done[t] for t in texts}

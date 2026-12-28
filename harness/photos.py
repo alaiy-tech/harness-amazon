@@ -74,7 +74,8 @@ def _clean_one(path, out):
     im = Image.fromarray(clean)
     for p, (x0, y0, x1, y1) in zip(han, boxes):
         words = english[p["text"]].strip().rstrip("。.")
-        _write(im, (x0, y0, x1, y1), words[:1].upper() + words[1:], _ink(a[y0:y1, x0:x1], clean[y0:y1, x0:x1]))
+        if words:
+            _write(im, (x0, y0, x1, y1), words[:1].upper() + words[1:], _ink(a[y0:y1, x0:x1], clean[y0:y1, x0:x1]))
     im.save(out, quality=95)
     return {"out": str(out), "why": None, "text": text, "plain": plain}
 
