@@ -29,6 +29,14 @@ short-lived subagent per product with only the rules and that product's packet: 
 The account holds far more SKUs than the bets store knows. A new listing or family parent goes only to a SKU that
 `amazon.listing(sku)` says is free; `list_bet`, `list_bets` and `list_feed` check it. Own scripts that put or feed must too.
 
+## Running the 20 batches: holds and stops (28 Dec 2026)
+One session per batch, up to 5 review subagents at once. Amazon code 100521 (listing held for review) clears by itself:
+record it, send nothing like the held product, carry on. Stop listing and report if a hold lasts over 48 hours, more than
+5% of the session's listings are held at once, any other error code comes back after its fix, Amazon sends an account
+warning, or a usage or spend limit is reached. Error ledger: `runs/amazon-errors-<batch>.md`; read the others' before
+listing. Before a listing goes: no brand, patch, character or "Made in China" label in any image, the main shows the whole
+product, and no SKU is overwritten. A doubt about any of these drops the variant. Don't post to Slack unless asked.
+
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
 (e.g. "01"). `bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.
