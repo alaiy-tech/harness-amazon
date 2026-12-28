@@ -71,8 +71,16 @@ def start_run(source: str, destination: str) -> dict:
 @mcp.tool()
 def selection_plan() -> dict:
     """What to source now, from rules/selection.json (edit that file to change course; no restart needed): kinds to
-    focus on with their search terms and why, kinds to avoid, and the limits next_batch applies to each term."""
+    focus on with their search terms and why, kinds to avoid, and the limits next_batch applies to each term. Also the
+    lessons of earlier runs, by id (save_lesson)."""
     return selection.plan()
+
+
+@mcp.tool()
+def save_lesson(text: str, replaces: str | None = None) -> dict:
+    """Save what a batch taught, for every later run on any computer or in the cloud: one lesson, with the figures behind it.
+    replaces: the id (from selection_plan's lessons) of one it corrects or adds to; with empty text, that one is retired."""
+    return selection.save_lesson(text, replaces)
 
 
 @mcp.tool()

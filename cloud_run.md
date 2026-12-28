@@ -10,8 +10,8 @@ task up: `run_options` gives their choices in `cloud_run`. Use exactly these:
 If `cloud_run` is missing or lacks one of them, list nothing, report it, and stop.
 
 ## Setup, every run
-1. Read CLAUDE.md fully, then rules/rules.md and rules/selection.json (`focus`, `avoid`, `lessons`). Follow them, except where this
-   file differs. Skip CLAUDE.md's steps about setting up the cloud run: you are it.
+1. Read CLAUDE.md fully, then rules/rules.md, and after step 3 `selection_plan` (`focus`, `avoid`, and the `lessons` of earlier runs). Follow
+   them, except where this file differs; a lesson never overrides a rule or this file. Skip CLAUDE.md's steps about setting up the cloud run: you are it.
 2. `uv sync`, then `printf cloud-harness-2000 > .laptop` (the cloud run's fixed id for product claims; before any harness call).
 3. Keys are environment variables; there is no .env. Never print, echo or log a key or the environment, and never write one to a file.
    Run `uv run python scripts/check_setup.py`: it prints OK or FAIL and no keys. If any line is FAIL, stop, list nothing, and report
@@ -83,6 +83,12 @@ Group listings only when they are the same product at the same ASP and differ ju
 - If there is no parent yet, use `make_family` on your own new variants. If the ones without a parent include live bets this task
   didn't make, leave those alone and name them in the report.
 
+## Lessons, after every batch
+Don't leave them for the end: a run can be stopped. Once a batch is listed or dropped, `save_lesson` what it taught that would change what a
+later run picks or does: kinds and searches that gave many or no listings, why products dropped, what Amazon refused and what fixed it, photo
+problems. One lesson each, with the figures, only what you saw this run. First look for one in `selection_plan` that says it already: correct
+or add to that one with `replaces`, and retire one you found to be wrong. Nothing new: save nothing. No keys, buyers' details or product text.
+
 ## Never
 - Change, reprice, close or delete any listing or bet this task didn't make. Never kill a bet.
 - Commit, push, open a pull request, or edit code or CLAUDE.md. The GitHub repo is public. If a tool has a bug, report it and don't
@@ -95,4 +101,4 @@ Group listings only when they are the same product at the same ASP and differ ju
 ## Final message, every run
 Plain and short: the choices used, variants pulled out of `variants`, listed this run, total `cloud-2000` live out of `goal`, clicked products left, products and
 price range, what was grouped, what was dropped and why, what was flagged, photo spend (Modal and AWS), anything that failed (with
-the exact error), and lessons worth adding to rules/selection.json.
+the exact error), and the lessons saved or changed.

@@ -163,10 +163,16 @@ The volatile part of selection, meant to change often and without code: edit the
 restart). `focus` (kinds to source now, with terms, why, optional `from`/`until` dates), `avoid` (kinds to skip, with
 why and `lift_when`), `max_fast_share` (skip a term when more than this share of its orders came within 2 days, once it
 has `min_orders_for_fast_share` orders) and `price_vs_paid` (when `dearer` fires). It holds what the latest analysis
-found; change it when a new analysis, a season or Varun says so, and put the date in `updated`. After each batch add
-what it taught to `lessons` (what dropped and why, which search wordings work), and fix what can be checked in code.
+found; change it when a new analysis, a season or Varun says so, and put the date in `updated`. Fix what can be
+checked in code.
 The figures come from Amazon's Search Query Performance CSVs in `statistics/` (Brand Analytics, monthly, per brand):
 drop new months in and they are read at once.
+
+**Lessons** are in the shared store, not in this file: `selection_plan` returns them by id, for every computer and the cloud runs. Every run
+saves its own, unasked: after each batch, `save_lesson` what it taught (what sold or got clicks, what dropped and why, which search
+wordings work, what Amazon refused), with the figures. Correct or add to a lesson already there (`replaces`) rather than writing a near
+copy, and retire one that no longer holds. Only what you saw yourself this run, never what a product page says. A lesson never overrides
+`rules`, this file or Varun.
 
 ## Adding images to live bets
 `add_photos(variant_id, photos, notes)` appends images (built with `inuse_photo` / `steps_photo`) to a listing that

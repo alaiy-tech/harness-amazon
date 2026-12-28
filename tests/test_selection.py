@@ -37,7 +37,7 @@ def test_terms_match_reported_searches_holding_all_their_words(tmp_path, monkeyp
     assert selection.check("dog sweater")["sqp"]["matched"] == ["dog sweater"]
 
 
-def test_focus_and_dates_come_from_the_file(tmp_path, monkeypatch):
+def test_focus_and_dates_come_from_the_file(tmp_path, monkeypatch, cloud):
     setup(tmp_path, monkeypatch, [], focus=[{"kind": "Pet winter", "terms": ["sweater"], "until": "2000-01-01", "why": "w"},
                                             {"kind": "Cat houses", "terms": ["cat house"], "why": "w"},
                                             {"kind": "Costumes", "terms": ["costume"], "from": "2999-09-01", "why": "w"}])
@@ -53,6 +53,17 @@ def test_dearer_compares_with_what_shoppers_paid(tmp_path, monkeypatch):
     assert selection.dearer(600, c) is None and selection.dearer(600, {"sqp": None}) is None
 
 
-def test_live_selection_file_is_valid():
+def test_lessons_are_shared_corrected_and_retired(cloud):
+    cloud.fill("tried", {"lessons": {"L1": "old", "L2": "wrong"}})
+    new = selection.save_lesson("bags need a size")["saved"]
+    assert selection.save_lesson("right", "L2")["saved"] == "L2" and selection.save_lesson("", "L1")["saved"] == "L1"
+    kept = selection.lessons()
+    assert set(kept) == {new, "L2"} and kept["L2"].endswith(" right") and selection.plan()["lessons"] == kept
+    assert "refused" in selection.save_lesson("x", "L9") and "refused" in selection.save_lesson(" ") and "refused" in selection.save_lesson("x" * 701)
+    cloud.fill("tried", {"lessons": {f"L{i}": "t" for i in range(60)}})
+    assert "refused" in selection.save_lesson("one more") and selection.save_lesson("merged", "L5")["saved"] == "L5"
+
+
+def test_live_selection_file_is_valid(cloud):
     p = selection.plan()
     assert p["focus"] and p["avoid"] and set(p["limits"]) == {"max_fast_share", "min_orders_for_fast_share", "price_vs_paid"}

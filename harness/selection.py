@@ -1,10 +1,12 @@
 import json
+import uuid
 from datetime import date
 
-from . import sqp
+from . import sqp, store
 from .config import ROOT
 
 FILE = ROOT / "rules/selection.json"
+LONGEST, MOST = 700, 60
 
 
 def settings():
@@ -23,8 +25,28 @@ def _match(term, entry):
 def plan():
     s, today = settings(), date.today().isoformat()
     return {"updated": s["updated"], "source": s["source"], "focus": [f for f in s["focus"] if _active(f, today)],
-            "later": [f for f in s["focus"] if f.get("from", "") > today], "avoid": s["avoid"], "lessons": s.get("lessons", []),
+            "later": [f for f in s["focus"] if f.get("from", "") > today], "avoid": s["avoid"], "lessons": lessons(),
             "limits": {k: s[k] for k in ("max_fast_share", "min_orders_for_fast_share", "price_vs_paid")}}
+
+
+def lessons():
+    # shared by every computer and the cloud runs; an emptied one is retired
+    return {i: t for i, t in store.read("tried").get("lessons", {}).items() if t}
+
+
+def save_lesson(text, replaces=None):
+    known, text = lessons(), text.strip()
+    if replaces and replaces not in known:
+        return {"refused": f"no lesson {replaces}: take the id from selection_plan"}
+    if not text and not replaces:
+        return {"refused": "write the lesson"}
+    if len(text) > LONGEST:
+        return {"refused": f"over {LONGEST} characters: keep what changes the next run's choices"}
+    if not replaces and len(known) >= MOST:
+        return {"refused": f"{MOST} lessons already: put this into the closest one (replaces), or retire one that no longer holds (empty text)"}
+    id = replaces or "L" + uuid.uuid4().hex[:6]
+    store.merge("tried", {"lessons": {id: text and f"{date.today()} {text}"}})
+    return {"saved": id, "text": text}
 
 
 def check(term):
