@@ -30,7 +30,7 @@ def fetch(variant):
     paths = [folder / f"{i + 1:02d}.jpg" for i in range(len([u for u in urls if u]))]
     get = lambda pu: pu[0].exists() or pu[0].write_bytes(client.get(pu[1]).content)
     # one at a time took ~1.5 s a photo; photo servers drop some new connections, so reuse them and retry
-    with httpx.Client(timeout=60, follow_redirects=True, transport=httpx.HTTPTransport(retries=5)) as client, ThreadPoolExecutor(8) as pool:
+    with httpx.Client(timeout=60, follow_redirects=True, transport=httpx.HTTPTransport(retries=5, proxy=os.environ.get("HTTPS_PROXY"))) as client, ThreadPoolExecutor(8) as pool:
         list(pool.map(get, zip(paths, [u for u in urls if u])))
     return [str(p) for p in paths]
 
@@ -253,7 +253,7 @@ def ai_edit(prompt, refs, out, model="google/gemini-3.1-flash-image"):
 
 
 def upload(paths):
-    with httpx.Client(transport=httpx.HTTPTransport(retries=3), timeout=60, headers={"x-upload-key": env("UPLOAD_KEY")}) as client:
+    with httpx.Client(transport=httpx.HTTPTransport(retries=3, proxy=os.environ.get("HTTPS_PROXY")), timeout=60, headers={"x-upload-key": env("UPLOAD_KEY")}) as client:
         send = lambda p: client.post(env("UPLOAD_URL"), content=Path(p).read_bytes(), headers={"content-type": "image/jpeg"}).raise_for_status().text
         with ThreadPoolExecutor(9) as pool:
             return list(pool.map(send, paths))
