@@ -48,3 +48,13 @@ def test_call_waits_when_too_fast_and_spots_gone(monkeypatch):
     assert cj.call("/x", {}) == 1
     with pytest.raises(Gone):
         cj.call("/x", {})
+
+
+def test_sign_in_waits_when_too_fast(monkeypatch):
+    replies = [{"code": 1600200, "result": False}, {"code": 200, "result": True, "data": {"accessToken": "t"}}]
+    cj._token.cache_clear()
+    monkeypatch.setenv("CJ_API_KEY", "k")
+    monkeypatch.setattr(cj.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cj.httpx, "post", lambda *a, **k: type("R", (), {"json": lambda self: replies.pop(0)})())
+    assert cj._token() == "t"
+    cj._token.cache_clear()

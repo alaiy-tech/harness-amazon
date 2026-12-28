@@ -1,3 +1,4 @@
+import random
 import re
 import time
 from functools import cache
@@ -13,21 +14,27 @@ GONE = {1602000, 1602001, 1602002, 1602003}  # not found, or taken off the shelv
 TOO_FAST = 1600200
 
 
+def _patient(send):
+    for wait in (5, 15, 30, 60):
+        time.sleep(1.1)  # a free CJ account may ask once a second
+        reply = send().json()
+        if reply.get("code") != TOO_FAST:
+            break
+        time.sleep(wait * random.uniform(0.5, 1.5))  # uneven, or jobs refused together would retry together
+    return reply
+
+
 @cache
 def _token():
-    reply = httpx.post(URL + "/authentication/getAccessToken", json={"apiKey": env("CJ_API_KEY")}, timeout=60).json()
+    reply = _patient(lambda: httpx.post(URL + "/authentication/getAccessToken", json={"apiKey": env("CJ_API_KEY")}, timeout=60))
     if not reply.get("result"):
         raise RuntimeError(f"CJ sign-in: {reply.get('code')} {reply.get('message')}")
     return reply["data"]["accessToken"]
 
 
 def call(path, params):
-    for wait in (5, 15, 30, 60):
-        time.sleep(1.1)  # a free CJ account may ask once a second
-        reply = httpx.get(URL + path, params=params, headers={"CJ-Access-Token": _token()}, timeout=60).json()
-        if reply.get("code") != TOO_FAST:
-            break
-        time.sleep(wait)
+    headers = {"CJ-Access-Token": _token()}
+    reply = _patient(lambda: httpx.get(URL + path, params=params, headers=headers, timeout=60))
     if reply.get("code") in GONE:
         raise Gone(params)
     if not reply.get("result"):
