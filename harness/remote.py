@@ -1,4 +1,6 @@
 import os
+import random
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
@@ -18,7 +20,11 @@ def _client():
 
 def ask(action, **args):
     with _client() as client:
-        r = client.post(env("MODAL_URL"), headers={"x-modal-key": env("MODAL_KEY")}, json={"action": action, **args})
+        for wait in (5, 10, 20, 40, 60, 90, 120, None):  # 429: the endpoint is shared by every session and was not run
+            r = client.post(env("MODAL_URL"), headers={"x-modal-key": env("MODAL_KEY")}, json={"action": action, **args})
+            if r.status_code != 429 or wait is None:
+                break
+            time.sleep(wait + random.uniform(0, 5))
     if r.status_code == 402:
         raise OverLimit(r.json()["error"] + ": ask Varun")
     if r.is_error:
