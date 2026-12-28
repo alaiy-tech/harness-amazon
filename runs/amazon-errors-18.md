@@ -10,3 +10,9 @@ Before these went: weight_g without weight_source was refused by the harness (no
 ## Second hold (28 Dec)
 | 100521 | under review | WREATH | new ASINs, again a whole product group | stopped listing (4 of 26 held, 15%); recheck hourly; 9 leaf-bunch drafts (1010000273045) not sent | 4 |
 SKUs 101000032817100002-5. Also listed and clean since the first hold: window film x2, hanging plants x3, hanging violets x4 (26 in all).
+
+## Update 28 Dec, after both holds
+All held listings cleared. Resumed under the product-based hold rule (c41e73a). Last read-back: 43 live, 0 held, no other
+errors, every ASIN, price, MRP, stock and handling right. Families: leaf bunches (P598), violets (P1942), ivy garlands
+(P456, P460).
+Not sent: 14 more butterfly drafts (same product as the first hold), wreaths and the like.
