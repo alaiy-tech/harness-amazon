@@ -102,6 +102,40 @@ def errors(reply):
     return [i for i in reply["issues"] if i.get("severity") == "ERROR"]
 
 
+# many listings in one file (JSON_LISTINGS_FEED); Amazon takes few feeds a minute, so send hundreds in each
+FEEDS = "/feeds/2021-06-30"
+JSON_TYPE = "application/json; charset=UTF-8"
+
+
+def send_feed(items):
+    """items: [(sku, product type, attributes)]. Returns the feed id; message n is item n, counted from 1."""
+    feed = {"header": {"sellerId": env("ESHWAR_SELLER_ID"), "version": "2.0", "issueLocale": "en_IN"},
+            "messages": [{"messageId": n, "sku": sku, "operationType": "UPDATE", "productType": ptype,
+                          "requirements": "LISTING", "attributes": attributes} for n, (sku, ptype, attributes) in enumerate(items, 1)]}
+    document = call("POST", FEEDS + "/documents", json={"contentType": JSON_TYPE})
+    httpx.put(document["url"], content=json.dumps(feed).encode(), headers={"content-type": JSON_TYPE}, timeout=120).raise_for_status()
+    made = call("POST", FEEDS + "/feeds", json={"feedType": "JSON_LISTINGS_FEED", "marketplaceIds": [IN],
+                                                "inputFeedDocumentId": document["feedDocumentId"]})
+    return made["feedId"]
+
+
+def feed_report(feed_id, wait=1800):
+    """The processing report, or None when Amazon has not finished within `wait` seconds."""
+    end = time.time() + wait
+    while True:
+        feed = call("GET", f"{FEEDS}/feeds/{feed_id}")
+        if feed["processingStatus"] in ("DONE", "FATAL", "CANCELLED"):
+            break
+        if time.time() > end:
+            return None
+        time.sleep(30)
+    if feed["processingStatus"] != "DONE":
+        raise RuntimeError(f"feed {feed_id}: {feed['processingStatus']}")
+    document = call("GET", f"{FEEDS}/documents/{feed['resultFeedDocumentId']}")
+    raw = httpx.get(document["url"], timeout=120).content
+    return json.loads(gzip.decompress(raw) if document.get("compressionAlgorithm") == "GZIP" else raw)
+
+
 def listing(sku):
     return call("GET", _path(sku), {"includedData": "summaries,attributes,issues,offers,fulfillmentAvailability"})
 

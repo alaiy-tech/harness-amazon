@@ -1,3 +1,5 @@
+import httpx
+import json
 from harness import amazon
 
 IN = "A21TJRUUN4KGV"
@@ -130,3 +132,18 @@ def test_calls_side_by_side_share_one_sign_in_that_retries(monkeypatch):
     with ThreadPoolExecutor(8) as pool:
         got = list(pool.map(lambda i: amazon.call("GET", "/x"), range(8)))
     assert len(asked) == 2 and all(g["x-amz-access-token"] == "T" for g in got)
+
+
+def test_a_feed_is_uploaded_created_and_its_report_read(monkeypatch):
+    calls, uploaded = [], []
+    replies = {"/documents": {"feedDocumentId": "D1", "url": "https://up"}, "/feeds": {"feedId": "F1"},
+               "/feeds/F1": {"processingStatus": "DONE", "resultFeedDocumentId": "R1"}, "/documents/R1": {"url": "https://down"}}
+    monkeypatch.setenv("ESHWAR_SELLER_ID", "S")
+    monkeypatch.setattr(amazon, "call", lambda method, path, params=None, json=None: calls.append((method, path, json)) or replies[path.removeprefix(amazon.FEEDS)])
+    ok = lambda method, url, **k: httpx.Response(200, request=httpx.Request(method, url), **k)
+    monkeypatch.setattr(amazon.httpx, "put", lambda url, content, **k: uploaded.append(json.loads(content)) or ok("PUT", url))
+    monkeypatch.setattr(amazon.httpx, "get", lambda url, **k: ok("GET", url, content=b'{"issues": []}'))
+    assert amazon.send_feed([("V1", "HOME", {"a": 1})]) == "F1" and amazon.feed_report("F1") == {"issues": []}
+    assert uploaded[0]["messages"] == [{"messageId": 1, "sku": "V1", "operationType": "UPDATE", "productType": "HOME",
+                                        "requirements": "LISTING", "attributes": {"a": 1}}]
+    assert calls[1][2]["inputFeedDocumentId"] == "D1"

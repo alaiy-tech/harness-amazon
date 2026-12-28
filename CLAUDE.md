@@ -16,6 +16,11 @@ listing work. Code style: KISS, DRY, no docstrings, short comments only where no
    Sourcing tools refuse any other source, and listing tools any other destination, until a new `start_run`.
 4. Check `cloud_run` in the same `run_options` reply; if it is missing, set it up with the person (next section).
 
+## Bulk listing and Claude use
+With 100 or more drafts ready use `list_feed` (one Amazon bulk feed), not `list_bets`. Keep a ledger of Amazon error codes in
+`runs/amazon-errors.md`: fix each code at its source the first time, so it does not come back. Claude work goes to a fresh,
+short-lived subagent per product with only the rules and that product's packet: never one long-lived reviewer.
+
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
 (e.g. "01"). `bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.

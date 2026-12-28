@@ -616,6 +616,78 @@ def list_bets(drafts: dict[str, dict], run_name: str | None = None) -> dict:
     return out
 
 
+FEED_SIZE = 1000
+
+
+@mcp.tool()
+def list_feed(drafts: dict[str, dict], run_name: str | None = None) -> dict:
+    """list_bets through Amazon's bulk feed: use it for 100 or more drafts. Same drafts and checks. One variant per product and
+    product type is previewed first; if Amazon refuses it, that group is `held`. `codes` counts Amazon's error codes: fix each
+    at its source before sending more. `pending`: Amazon had not finished, check the listing later."""
+    if why := run.check(destination="amazon_in_eshwar"):
+        return {"refused": why}
+    saved = save_photo_verdicts({vid: {"photos": d["photos"], "notes": d.get("photo_notes", ""),
+                                       "bet": {"notes": d.get("notes", "")} | ({"run": run_name} if run_name else {})}
+                                 for vid, d in drafts.items() if d.get("photos")})
+    out = {vid: r for vid, r in saved.items() if "refused" in r}
+    drafts = {vid: d for vid, d in drafts.items() if vid not in out}
+    known = {b["variant_id"]: b for b in bets.load()}
+    taken = claims.claim({known[vid]["product_id"] for vid in drafts if vid in known})["taken"]
+    who = usage.account()
+
+    def one(vid):
+        try:
+            return _prepare(vid, known.get(vid), drafts[vid], taken, who)
+        except Exception as e:
+            return ({"error": repr(e)[:300]}, {}), None
+    with ThreadPoolExecutor(LIST_AT_ONCE) as pool:
+        prepared = dict(zip(drafts, pool.map(one, drafts)))
+    stopped = {vid: stop for vid, (stop, _) in prepared.items() if stop}
+    out |= {vid: result for vid, (result, _) in stopped.items()}
+    bets.save({vid: fields for vid, (_, fields) in stopped.items() if fields})
+    ready = {vid: r for vid, (stop, r) in prepared.items() if not stop}
+
+    groups = {}
+    for vid in ready:
+        groups.setdefault((known[vid]["product_id"], drafts[vid]["product_type"]), []).append(vid)
+    send, codes = [], {}
+    count = lambda errors: [codes.update({str(e.get("code")): codes.get(str(e.get("code")), 0) + 1}) for e in errors]
+    for ids in groups.values():
+        errors = amazon.errors(amazon.put_listing(ids[0], drafts[ids[0]]["product_type"], ready[ids[0]][0], preview=True))
+        if errors:
+            count(errors)
+            out[ids[0]] = {"errors": errors}
+            out |= {vid: {"held": f"not sent: Amazon refused {ids[0]} of the same product"} for vid in ids[1:]}
+            bets.save({ids[0]: {"last_errors": errors}})
+        else:
+            send += ids
+
+    feeds = []
+    for i in range(0, len(send), FEED_SIZE):
+        group = send[i:i + FEED_SIZE]
+        feed_id = amazon.send_feed([(vid, drafts[vid]["product_type"], ready[vid][0]) for vid in group])
+        # recorded as live before Amazon answers: a listing that is live but not saved would be unknown to us
+        bets.save({vid: ready[vid][1] | {"state": "live", "feed_id": feed_id, "last_errors": []} for vid in group})
+        feeds.append((feed_id, group))
+    for feed_id, group in feeds:
+        report = amazon.feed_report(feed_id)
+        if report is None:
+            out |= {vid: {"state": "live", "pending": feed_id} for vid in group}
+            continue
+        failed = {}
+        for issue in report.get("issues", []):
+            if issue["severity"] != "ERROR":
+                continue
+            if "messageId" not in issue:
+                raise RuntimeError(f"feed {feed_id} refused as a whole: {issue}")
+            failed.setdefault(group[issue["messageId"] - 1], []).append(issue)
+        for errors in failed.values():
+            count(errors)
+        bets.save({vid: {"state": "failed", "last_errors": errors} for vid, errors in failed.items()})
+        out |= {vid: {"state": "failed" if vid in failed else "live", "errors": failed.get(vid, [])} for vid in group}
+    return {"results": out, "codes": codes, "feeds": [f for f, _ in feeds]}
+
+
 def _unclean(paths, draft):
     # the last gate before Amazon: enough images, and no Chinese or protected brand in them or in the text
     if len(set(paths)) < MIN_LIST_PHOTOS:
@@ -629,9 +701,9 @@ def _unclean(paths, draft):
         return "protected brand in the images or the listing"
 
 
-def _list(variant_id, bet, draft, taken, who):
-    # (what to tell the caller, what to save on the bet)
-    refuse = lambda why: ({"refused": why}, {})
+def _prepare(variant_id, bet, draft, taken, who):
+    # every check, then the attributes: (None, (attributes, fields to save once live)), or ((result, fields), None)
+    refuse = lambda why: (({"refused": why}, {}), None)
     if not bet or not bet.get("photos"):
         return refuse("no photo verdict saved")
     if bet["state"] not in ("queued", "failed"):
@@ -653,7 +725,7 @@ def _list(variant_id, bet, draft, taken, who):
     supplied = nayaglobal.current(bet["product_id"], variant_id)
     if not supplied:
         gone = {"state": "failed", "reason": "gone from Nayaglobal"}
-        return gone, gone
+        return (gone, gone), None
     # R96: a weight read off the photos or size table (weight_g) beats Nayaglobal's, up or down; a packed size
     # (volumetric, for placeholder weights) only raises it. Either needs the image it was read from: never a guess.
     box = draft.get("package_cm")
@@ -673,14 +745,23 @@ def _list(variant_id, bet, draft, taken, who):
         return refuse(f"Rs {asp} at {kg} kg chargeable is over the Rs {price.MAX_ASP} / {price.MAX_KG} kg caps")
     brand = draft.get("brand") or amazon.brand({"top": bet.get("category", "")}, bet["title"])
     attributes = amazon.listing_attributes(variant_id, draft, brand, asp, images.upload(bet["photos"]))
+    return None, (attributes, {
+        "brand": brand, "sku": variant_id, "asp": asp, "kg": kg, "product_type": draft["product_type"], **override,
+        "listed_title": draft["title"], **({"batch": batch} if batch else {}), "live_on": date.today().isoformat(), "claude_account": who})
+
+
+def _list(variant_id, bet, draft, taken, who):
+    # (what to tell the caller, what to save on the bet)
+    stop, ready = _prepare(variant_id, bet, draft, taken, who)
+    if stop:
+        return stop
+    attributes, fields = ready
     errors = amazon.errors(amazon.put_listing(variant_id, draft["product_type"], attributes, preview=True))
     if errors:
         return {"errors": errors}, {"last_errors": errors}
     errors = amazon.errors(amazon.put_listing(variant_id, draft["product_type"], attributes))
     state = "failed" if errors else "live"
-    return {"state": state, "errors": errors}, {
-        "state": state, "last_errors": errors, "brand": brand, "sku": variant_id, "asp": asp, "kg": kg, "product_type": draft["product_type"], **override,
-        "listed_title": draft["title"], **({"batch": batch} if batch else {}), "live_on": date.today().isoformat(), "claude_account": who}
+    return {"state": state, "errors": errors}, fields | {"state": state, "last_errors": errors}
 
 
 def _reprice(n, kg, note):

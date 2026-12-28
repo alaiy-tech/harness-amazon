@@ -6,7 +6,7 @@ import pytest
 import server
 from harness import amazon, bets, images, keepa, nayaglobal, price
 
-TOOLS = {"claims_now", "cheap_funnel", "listing_costs", "check_bet", "candidates", "variant_photos", "photo_grid", "prep_photo", "check_main", "ai_edit",
+TOOLS = {"claims_now", "list_feed", "cheap_funnel", "listing_costs", "check_bet", "candidates", "variant_photos", "photo_grid", "prep_photo", "check_main", "ai_edit",
          "save_photo_verdict", "save_photo_verdicts", "list_bets", "demand", "save_demand", "rules", "product_type", "list_bet", "enhance_candidates",
          "enhance_bet", "bets_find", "bets_summary", "claude_usage", "next_batch", "size_photo", "box_photo", "features_photo",
          "required_attributes", "search_check", "revert_price", "reprice", "steps_photo", "inuse_photo", "add_photos", "make_family", "set_photos", "family_photo", "run_options", "start_run", "selection_plan", "size_chart_photo", "description_photos", "sibling_batch", "clicked_batch", "save_cloud_run", "save_lesson", "build_product"}
@@ -182,6 +182,19 @@ def test_listings_carry_their_approved_batch(store):
     assert "batches.json" in server.list_bet("V1", DRAFT | {"batch": "99"})["refused"] and sent == []
     server.list_bet("V1", DRAFT | {"batch": "01"})
     assert bets.by_batch(bets.load())["01"]["listed"] == 1
+
+
+def test_list_feed_sends_one_file_and_marks_what_amazon_refused(store, monkeypatch):
+    path, previews = store
+    monkeypatch.setattr(server, "_variant", lambda vid: {"id": vid, "product_id": "P1", "title": "Box", "asp": 499, "kg": 0.2, "category": {}})
+    sent = []
+    monkeypatch.setattr(amazon, "send_feed", lambda items: sent.append([s for s, _, _ in items]) or "F1")
+    monkeypatch.setattr(amazon, "feed_report", lambda feed_id: {"issues": [
+        {"messageId": 2, "severity": "ERROR", "code": "90220", "message": "x is required"}, {"messageId": 1, "severity": "WARNING", "message": "w"}]})
+    drafts = {v: DRAFT | {"photos": ["m.jpg"], "photo_notes": "clean", "notes": "sells"} for v in ("V1", "V2", "V3")}
+    out = server.list_feed(drafts)
+    assert sent == [["V1", "V2", "V3"]] and previews == [True] and out["codes"] == {"90220": 1}
+    assert {b["variant_id"]: b["state"] for b in bets.load()} == {"V1": "live", "V2": "failed", "V3": "live"}
 
 
 def test_enhance_saves_snapshot(store, monkeypatch):
