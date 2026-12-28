@@ -121,15 +121,17 @@ orders, cancels and the notes saying why we bet. Don't guess numbers; they come 
    - In use (R70, R97): add the best 1-2 lifestyle photos with `inuse_photo` (caption what's happening) and one
      how-it-works image with `steps_photo` (2-4 numbered steps cut from real in-use photos). They may show another
      colour of the product: pass `shown_in`. Lifestyle photos beat drawn images; look at each one built.
-   - No real or recoloured photo of the sold colour: drop the variant. (`ai_edit` recolouring is not implemented yet: no
-     OpenRouter key. When it is, use it from the real photos, say which part carries the colour, then
-     pad it and say "AI-edited image" in the notes. The spend cap stops it at $10.)
+   - No real or recoloured photo of the sold colour: drop the variant.
+   - `ai_edit` (paid image generation through OpenRouter) is the last resort, only when the main can't be made by
+     cropping or a white-background cutout, or a listing badly needs a fourth image. Work from the variant's real photos,
+     compare the result with them (drop it if the product differs at all) and say "AI-edited image" in the notes. The
+     spend cap stops it at $10 (`AI_IMAGE_CAP_USD`).
    - Short of 5 good images (`short`): draw more from real data. `size_photo` with dimensions you checked (the
      description's 尺寸, a figure on a photo; the API's are often the package), the height arrow only on a side-on
      photo. `box_photo` with what the description says is in the box. `features_photo`: 2-4 close-ups cropped from
      the real photos, each framing one whole detail (not a straight cut across the product), captioned only with what
      the photos or description back up. Look at each. Aim for 5-6 good images; 3-4 is enough to list; fewer than 3: drop.
-     Never AI-generate an image. No dimensions anywhere is never a
+     No dimensions anywhere is never a
      reason to drop: skip the size image and list with the weight.
      Otherwise `save_photo_verdict(variant_id, [main, ...], notes)`; several at once: `save_photo_verdicts`.
    - Anything Varun should look at (estimated dimensions, weight or price doubt, near-duplicate listings, unsure

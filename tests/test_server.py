@@ -243,10 +243,10 @@ def test_list_bet_refuses_live_bet(store):
     assert sent == []
 
 
-def test_ai_edit_not_implemented_without_key(monkeypatch):
+def test_ai_edit_refused_without_key(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.setattr(images, "ai_edit", lambda *a: pytest.fail("no AI call expected"))
-    assert "not implemented yet" in server.ai_edit("make it red", [], "o.png")["refused"]
+    assert "OPENROUTER_API_KEY" in server.ai_edit("make it red", [], "o.png")["refused"]
 
 
 def test_next_batch_returns_cleaned_photos_and_translated_text(tmp_path, monkeypatch):
