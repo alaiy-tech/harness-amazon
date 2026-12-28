@@ -9,3 +9,5 @@ Harness refusal, not Amazon: clip 101000002106800011, "Chinese text in the image
 90220: none since the shared attribute check (d38eccd) and no live listing was ever affected.
 
 Update 19:00 UTC 28 Dec: all 9 clip holds cleared (0 of 38 held). Resumed under the new product-based hold rule (c41e73a); no more clips or similar. 6 hand rollers (ROLLING_PIN) sent: 44 live.
+
+19:32 UTC 28 Dec: 47 live. Since the last entry: wooden roller 101000047743600001 (ROLLING_PIN) held and cleared; 2 sink strainers (DRAIN_STRAINER, product 1010000467989) held now (1 product, under the 3-product limit). No more strainers. No other codes.
