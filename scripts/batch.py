@@ -83,8 +83,8 @@ def source(config):
     state = funnel._tried()
     tried, done = state["variants"], set(state["products"])
     have = {b["variant_id"] for b in bets.load()}
-    found_rows = {}
-    for term in c["terms"]:  # one search at a time: several at once take minutes each
+    found_rows = {i: ("chosen", "") for i in c.get("ids", []) if i not in done and not (WORK / i / "packet.json").exists()}
+    for term in c.get("terms", []):  # one search at a time: several at once take minutes each
         for page in range(1, c.get("pages", 2) + 1):
             try:
                 products, more = nayaglobal.search(term, page, run.platform())
@@ -132,7 +132,7 @@ def source(config):
             total[0] += len(kept)
         made.append(pid)
         store.merge("tried", {"variants": {v["id"]: "sent" for v in kept}})
-        print(pid, len(kept), f"Rs {min(v['asp'] for v in kept)}-{max(v['asp'] for v in kept)}", title[:90], flush=True)
+        print(pid, len(kept), f"Rs {min(v['asp'] for v in kept)}-{max(v['asp'] for v in kept)}", kept[0]["title"][:90], flush=True)
     with ThreadPoolExecutor(5) as pool:
         list(pool.map(one, found_rows.items()))
     print("products", len(made), "variants", total[0])
