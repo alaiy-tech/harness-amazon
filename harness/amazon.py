@@ -1,6 +1,7 @@
 import gzip
 import json
 import re
+import threading
 import time
 from urllib.parse import quote
 
@@ -12,23 +13,37 @@ from .config import env
 IN = "A21TJRUUN4KGV"
 HOST = "https://sellingpartnerapi-eu.amazon.com"
 _token = {"value": None, "expires": 0}
+_signing_in = threading.Lock()
 
 PETS = re.compile(r"\b(pets?|dogs?|cats?|puppy|puppies|kittens?|birds?|parrots?|fish|aquarium|hamsters?|rabbits?)\b", re.I)
 VEHICLES = re.compile(r"\b(cars?|bikes?|motorcycles?|motorbikes?|scooters?|vehicles?|automobiles?|automotive|auto accessor\w*)\b", re.I)
 
 
+def _signed_in():
+    with _signing_in:  # listings run side by side: one signs in, the others use its token
+        for attempt in range(4):
+            if time.time() <= _token["expires"]:
+                break
+            try:
+                reply = httpx.post("https://api.amazon.com/auth/o2/token", timeout=15, data={
+                    "grant_type": "refresh_token", "refresh_token": env("ESHWAR_REFRESH_TOKEN"),
+                    "client_id": env("ESHWAR_CLIENT_ID"), "client_secret": env("ESHWAR_CLIENT_SECRET")})
+            except httpx.TransportError:
+                if attempt == 3:
+                    raise
+                time.sleep(2 ** attempt)
+                continue
+            reply.raise_for_status()
+            _token.update(value=reply.json()["access_token"], expires=time.time() + 3000)
+        return _token["value"]
+
+
 def call(method, path, params=None, json=None):
-    if time.time() > _token["expires"]:
-        reply = httpx.post("https://api.amazon.com/auth/o2/token", timeout=30, data={
-            "grant_type": "refresh_token", "refresh_token": env("ESHWAR_REFRESH_TOKEN"),
-            "client_id": env("ESHWAR_CLIENT_ID"), "client_secret": env("ESHWAR_CLIENT_SECRET")})
-        reply.raise_for_status()
-        _token.update(value=reply.json()["access_token"], expires=time.time() + 3000)
     url = HOST + path.format(seller=env("ESHWAR_SELLER_ID"))
     for attempt in range(6):
         try:
             reply = httpx.request(method, url, params={"marketplaceIds": IN, **(params or {})}, json=json, timeout=60,
-                                  headers={"x-amz-access-token": _token["value"]})
+                                  headers={"x-amz-access-token": _signed_in()})
         except httpx.TransportError:  # connection resets happen behind the cloud proxy
             if attempt == 5:
                 raise

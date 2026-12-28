@@ -409,20 +409,33 @@ def push_nayaglobal(product_id: str, listing: dict, photos: list[str], variant_p
 @mcp.tool()
 def save_photo_verdict(variant_id: str, photos: list[str], notes: str) -> dict:
     """Record that a variant passed the photo review, with its final images in order (main first). Adds a queued bet."""
-    v = _variant(variant_id)
-    if not v:
-        return {"refused": f"{variant_id} is not in the last cheap_funnel run"}
-    if v.get("on_nayaglobal") is False:
-        return {"refused": "not on Nayaglobal yet: push_nayaglobal first, then use the id it returns"}
-    if why := claims.refusal([v["product_id"]]):
-        return {"refused": why}
-    fields = {"photos": [_keep(variant_id, i, p) for i, p in enumerate(photos)], "photo_notes": notes}
-    with bets.edit() as items:
-        if not bets.add(items, {"variant_id": v["id"], "product_id": v["product_id"], "title": v["title"], "asp": v["asp"],
-                                "kg": v["kg"], "weight_kg": v.get("weight_kg"), "category": v.get("category", {}).get("top", ""),
-                                **({"cj_id": v["cj_id"]} if v.get("cj_id") else {}), **fields}):
-            bets.update(items, v["id"], **fields)
-    return {"queued": v["id"]}
+    return save_photo_verdicts({variant_id: {"photos": photos, "notes": notes}})[variant_id]
+
+
+@mcp.tool()
+def save_photo_verdicts(verdicts: dict[str, dict]) -> dict:
+    """save_photo_verdict for many variants in one save, much faster: {variant id: {"photos": [main, ...], "notes": ...}}."""
+    out, fields, found = {}, {}, {vid: _variant(vid) for vid in verdicts}
+    taken = claims.claim({v["product_id"] for v in found.values() if v and v.get("on_nayaglobal") is not False})["taken"]
+    for vid, v in found.items():
+        if not v:
+            out[vid] = {"refused": f"{vid} is not in the last cheap_funnel run"}
+        elif v.get("on_nayaglobal") is False:
+            out[vid] = {"refused": "not on Nayaglobal yet: push_nayaglobal first, then use the id it returns"}
+        elif v["product_id"] in taken:
+            out[vid] = {"refused": claims.why(taken)}
+        else:
+            fields[vid] = {"photos": [_keep(vid, i, p) for i, p in enumerate(verdicts[vid]["photos"])], "photo_notes": verdicts[vid]["notes"]}
+    if fields:
+        with bets.edit() as items:
+            for vid, new in fields.items():
+                v = found[vid]
+                if not bets.add(items, {"variant_id": vid, "product_id": v["product_id"], "title": v["title"], "asp": v["asp"],
+                                        "kg": v["kg"], "weight_kg": v.get("weight_kg"), "category": v.get("category", {}).get("top", ""),
+                                        **({"cj_id": v["cj_id"]} if v.get("cj_id") else {}), **new}):
+                    bets.update(items, vid, **new)
+                out[vid] = {"queued": vid}
+    return out
 
 
 @mcp.tool()
@@ -480,33 +493,60 @@ def list_bet(variant_id: str, draft: dict) -> dict:
     package_cm ([l, w, h] packed: volumetric, only for placeholder weights), each with weight_source (the photo or size
     table it was read from; never an estimate), and
     extra (attribute name -> list of values, e.g. color, size, item_length_width_height), brand when the rule picks wrong. Runs Amazon's preview first."""
+    return list_bets({variant_id: draft})[variant_id]
+
+
+LIST_AT_ONCE = 5  # at 10, Nayaglobal and Amazon make us wait, and it is no faster
+
+
+@mcp.tool()
+def list_bets(drafts: dict[str, dict]) -> dict:
+    """list_bet for many bets, 5 at a time and much faster: {variant id: draft as for list_bet}. Returns each one's result."""
     if why := run.check(destination="amazon_in_eshwar"):
-        return {"refused": why}
-    items = bets.load()
-    bet = next((b for b in items if b["variant_id"] == variant_id), None)
+        return {vid: {"refused": why} for vid in drafts}
+    known = {b["variant_id"]: b for b in bets.load()}
+    taken = claims.claim({known[vid]["product_id"] for vid in drafts if vid in known})["taken"]
+    who, out, ids = usage.account(), {}, list(drafts)
+
+    def one(vid):
+        try:
+            return _list(vid, known.get(vid), drafts[vid], taken, who)
+        except Exception as e:  # one that breaks must not lose the record of the others
+            return {"error": repr(e)[:300]}, {}
+    for i in range(0, len(ids), LIST_AT_ONCE):
+        group = ids[i:i + LIST_AT_ONCE]
+        with ThreadPoolExecutor(LIST_AT_ONCE) as pool:
+            done = dict(zip(group, pool.map(one, group)))
+        out |= {vid: result for vid, (result, _) in done.items()}
+        bets.save({vid: fields for vid, (_, fields) in done.items() if fields})  # each group, so a crash loses little
+    return out
+
+
+def _list(variant_id, bet, draft, taken, who):
+    # (what to tell the caller, what to save on the bet)
+    refuse = lambda why: ({"refused": why}, {})
     if not bet or not bet.get("photos"):
-        return {"refused": "no photo verdict saved"}
+        return refuse("no photo verdict saved")
     if bet["state"] not in ("queued", "failed"):
-        return {"refused": f"bet is already {bet['state']}"}
-    if why := claims.refusal([bet["product_id"]]):
-        return {"refused": why}
+        return refuse(f"bet is already {bet['state']}")
+    if bet["product_id"] in taken:
+        return refuse(claims.why({bet["product_id"]: taken[bet["product_id"]]}))
     if not bet.get("notes"):
-        return {"refused": "no demand notes saved"}
+        return refuse("no demand notes saved")
     if not 900 <= len(draft["description"]) <= 1100:
-        return {"refused": f"description is {len(draft['description'])} characters; R51 wants 900-1,100"}
+        return refuse(f"description is {len(draft['description'])} characters; R51 wants 900-1,100")
     issues = images.qa_main(bet["photos"][0])
     if issues:
-        return {"refused": "main image: " + ", ".join(issues)}
+        return refuse("main image: " + ", ".join(issues))
     supplied = nayaglobal.current(bet["product_id"], variant_id)
     if not supplied:
-        with bets.edit() as items:
-            bets.update(items, variant_id, state="failed", reason="gone from Nayaglobal")
-        return {"state": "failed", "reason": "gone from Nayaglobal"}
+        gone = {"state": "failed", "reason": "gone from Nayaglobal"}
+        return gone, gone
     # R96: a weight read off the photos or size table (weight_g) beats Nayaglobal's, up or down; a packed size
     # (volumetric, for placeholder weights) only raises it. Either needs the image it was read from: never a guess.
     box = draft.get("package_cm")
     if (box or draft.get("weight_g")) and not draft.get("weight_source"):
-        return {"refused": "weight_g or package_cm needs weight_source: the photo or size table it was read from (no guesses)"}
+        return refuse("weight_g or package_cm needs weight_source: the photo or size table it was read from (no guesses)")
     if box:
         kg = round(max(bet["kg"], price.chargeable_kg(0, dict(zip(("length", "width", "height"), box)))), 3)
     else:
@@ -518,20 +558,17 @@ def list_bet(variant_id: str, draft: dict) -> dict:
     override = {"supplier_kg": bet["kg"], "supplier_asp": price.asp(supplied["price"]["amount"], bet["kg"]),
                 "checks": bet.get("checks", []) + [f"priced on {kg} kg ({'volumetric, packed ' + ' x '.join(map(str, box)) + ' cm' if box else 'weight'}, from {source}); Nayaglobal said {bet['kg']} kg"]} if kg != bet["kg"] else {}
     if asp >= price.MAX_ASP or kg >= price.MAX_KG:
-        return {"refused": f"Rs {asp} at {kg} kg chargeable is over the Rs {price.MAX_ASP} / {price.MAX_KG} kg caps"}
+        return refuse(f"Rs {asp} at {kg} kg chargeable is over the Rs {price.MAX_ASP} / {price.MAX_KG} kg caps")
     brand = draft.get("brand") or amazon.brand({"top": bet.get("category", "")}, bet["title"])
     attributes = amazon.listing_attributes(variant_id, draft, brand, asp, images.upload(bet["photos"]))
     errors = amazon.errors(amazon.put_listing(variant_id, draft["product_type"], attributes, preview=True))
     if errors:
-        with bets.edit() as items:
-            bets.update(items, variant_id, last_errors=errors)
-        return {"errors": errors}
+        return {"errors": errors}, {"last_errors": errors}
     errors = amazon.errors(amazon.put_listing(variant_id, draft["product_type"], attributes))
     state = "failed" if errors else "live"
-    with bets.edit() as items:
-        bets.update(items, variant_id, state=state, last_errors=errors, brand=brand, sku=variant_id, asp=asp, kg=kg, product_type=draft["product_type"], **override,
-                    listed_title=draft["title"], live_on=date.today().isoformat(), claude_account=usage.account())
-    return {"state": state, "errors": errors}
+    return {"state": state, "errors": errors}, {
+        "state": state, "last_errors": errors, "brand": brand, "sku": variant_id, "asp": asp, "kg": kg, "product_type": draft["product_type"], **override,
+        "listed_title": draft["title"], "live_on": date.today().isoformat(), "claude_account": who}
 
 
 def _reprice(n, kg, note):

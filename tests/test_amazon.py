@@ -110,3 +110,23 @@ def test_variation_theme_uses_style_when_colour_is_shared():
     kids = [{"color": [{"value": "Bronze"}], "style": [{"value": s}]} for s in ("Bee", "Dragon")]
     assert amazon.variation_theme(kids) == "STYLE"
     assert amazon.variation_theme([{"color": [{"value": c}]} for c in ("Red", "Blue")]) == "COLOR"
+
+
+def test_calls_side_by_side_share_one_sign_in_that_retries(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    asked = []
+
+    def post(url, **k):
+        asked.append(url)
+        if len(asked) == 1:
+            raise amazon.httpx.ReadTimeout("slow")
+        return amazon.httpx.Response(200, json={"access_token": "T"}, request=amazon.httpx.Request("POST", url))
+    for k in ("ESHWAR_REFRESH_TOKEN", "ESHWAR_CLIENT_ID", "ESHWAR_CLIENT_SECRET", "ESHWAR_SELLER_ID"):
+        monkeypatch.setenv(k, "x")
+    monkeypatch.setattr(amazon, "_token", {"value": None, "expires": 0})
+    monkeypatch.setattr(amazon.time, "sleep", lambda s: None)
+    monkeypatch.setattr(amazon.httpx, "post", post)
+    monkeypatch.setattr(amazon.httpx, "request", lambda *a, headers, **k: amazon.httpx.Response(200, json=headers))
+    with ThreadPoolExecutor(8) as pool:
+        got = list(pool.map(lambda i: amazon.call("GET", "/x"), range(8)))
+    assert len(asked) == 2 and all(g["x-amz-access-token"] == "T" for g in got)

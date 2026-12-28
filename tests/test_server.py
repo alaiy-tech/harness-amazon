@@ -7,7 +7,7 @@ import server
 from harness import amazon, bets, images, keepa, nayaglobal, price
 
 TOOLS = {"claims_now", "cheap_funnel", "listing_costs", "check_bet", "candidates", "variant_photos", "photo_grid", "prep_photo", "check_main", "ai_edit",
-         "save_photo_verdict", "demand", "save_demand", "rules", "product_type", "list_bet", "enhance_candidates",
+         "save_photo_verdict", "save_photo_verdicts", "list_bets", "demand", "save_demand", "rules", "product_type", "list_bet", "enhance_candidates",
          "enhance_bet", "bets_find", "bets_summary", "claude_usage", "next_batch", "size_photo", "box_photo", "features_photo",
          "required_attributes", "search_check", "revert_price", "reprice", "steps_photo", "inuse_photo", "add_photos", "make_family", "set_photos", "family_photo", "run_options", "start_run", "selection_plan", "size_chart_photo", "description_photos", "sibling_batch", "cj_variants", "push_nayaglobal"}
 
@@ -83,6 +83,37 @@ def test_list_bet_refuses_bad_main(store, monkeypatch):
     server.save_demand(["V1"], "big sales")
     assert "cut_off" in server.list_bet("V1", DRAFT)["refused"]
     assert sent == []
+
+
+def test_list_bets_lists_the_rest_when_one_breaks_and_fetches_the_bets_once(store, monkeypatch):
+    path, sent = store
+    monkeypatch.setattr(server, "_variant", lambda vid: {"id": vid, "product_id": "P1", "title": "Box", "asp": 499, "kg": 0.2, "category": {}} if vid != "V9" else None)
+    ids = [f"V{i}" for i in range(1, 8)]
+    saved_all = server.save_photo_verdicts({v: {"photos": [v + ".jpg"], "notes": "clean"} for v in [*ids, "V9"]})
+    assert saved_all["V3"] == {"queued": "V3"} and "refused" in saved_all["V9"]
+    server.save_demand(ids, "big sales")
+    good = amazon.put_listing
+
+    def put(sku, *a, **k):
+        if sku == "V3":
+            raise RuntimeError("Amazon PUT: 500")
+        return good(sku, *a, **k)
+    monkeypatch.setattr(amazon, "put_listing", put)
+    loads, load = [], bets.load
+    monkeypatch.setattr(bets, "load", lambda: loads.append(1) or load())
+    out = server.list_bets({v: DRAFT | {"title": "Box " + v} for v in ids})
+    assert len(loads) == 1 and "500" in out["V3"]["error"] and out["V7"] == {"state": "live", "errors": []}
+    rows = {b["variant_id"]: b for b in load()}
+    assert rows["V3"]["state"] == "queued" and [rows[v]["listed_title"] for v in ids if v != "V3"] == ["Box " + v for v in ids if v != "V3"]
+    assert rows["V7"]["photos"] == ["V7.jpg"] and rows["V7"]["notes"] == "big sales"
+
+
+def test_list_bets_refuses_a_product_another_laptop_holds(store):
+    path, sent = store
+    server.save_photo_verdict("V1", ["main.jpg"], "clean")
+    server.save_demand(["V1"], "big sales")
+    path.fill("claims", {"P1": {"laptop": "other", "name": "B", "account": "Ravi", "until": 9e9}})
+    assert "Ravi" in server.list_bets({"V1": DRAFT})["V1"]["refused"] and sent == []
 
 
 def test_enhance_saves_snapshot(store, monkeypatch):

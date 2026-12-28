@@ -99,7 +99,7 @@ orders, cancels and the notes saying why we bet. Don't guess numbers; they come 
      the real photos, each framing one whole detail (not a straight cut across the product), captioned only with what
      the photos or description back up. Look at each. Still fewer than 4: drop. No dimensions anywhere is never a
      reason to drop: skip the size image and list with the weight.
-     Otherwise `save_photo_verdict(variant_id, [main, ...], notes)`.
+     Otherwise `save_photo_verdict(variant_id, [main, ...], notes)`; several at once: `save_photo_verdicts`.
    - Anything Varun should look at (estimated dimensions, weight or price doubt, near-duplicate listings, unsure
      pack count): `check_bet(ids, note)`. It shows under "To check" on the tracker. Estimate missing dimensions from
      the photos and flag them; never drop for it.
@@ -113,7 +113,8 @@ orders, cancels and the notes saying why we bet. Don't guess numbers; they come 
 6. `required_attributes(product_type)` lists what Amazon needs beyond what `list_bet` fills: put each in `extra`.
    `list_bet(variant_id, draft)`: title (starts with the brand: BLUETAILS animal products, BLUEGEARS car and bike,
    BlueSailor everything else), 5 bullets, ~1,000-character description, search terms, HSN, `product_type`,
-   and `extra` for colour, size, dimensions. Fix preview errors and call again.
+   and `extra` for colour, size, dimensions. Fix preview errors and call again. More than one: `list_bets({id: draft, ...})`
+   lists 5 at a time and is far quicker; from a script, not MCP, when there are more than about 10 (MCP calls stop after 60 seconds).
    When Nayaglobal's weight looks wrong (1 g, exactly 50 g: placeholders), put the `weight_g` an image shows
    in the draft, or `package_cm` ([l, w, h] packed, as an image shows it), with `weight_source` naming that image. Never
    price on an estimate: with no figure on any image, keep Nayaglobal's weight and `check_bet` it. Volumetric

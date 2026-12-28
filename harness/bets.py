@@ -30,6 +30,11 @@ def edit():
         store.merge("bets", {v: fields for v, fields in changes.items() if fields})
 
 
+def save(changes):
+    # {variant id: {field: value}} for bets that exist: no need to fetch them all again (18 MB with 6,600 bets)
+    store.merge("bets", changes)
+
+
 def _changed(old, new):
     return {k: v for k, v in new.items() if k not in old or old[k] != v}
 

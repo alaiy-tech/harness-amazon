@@ -35,7 +35,11 @@ def taken(ids):
 def refusal(ids):
     # None when this laptop may work on them all, else why not
     if others := claim(ids)["taken"]:
-        return "another laptop is working on " + ", ".join(f"{i} ({c['account']} on {c['name']}, until {_clock(c['until'])})" for i, c in others.items())
+        return why(others)
+
+
+def why(others):
+    return "another laptop is working on " + ", ".join(f"{i} ({c['account']} on {c['name']}, until {_clock(c['until'])})" for i, c in others.items())
 
 
 def current():

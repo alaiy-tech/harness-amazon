@@ -254,5 +254,6 @@ def ai_edit(prompt, refs, out, model="google/gemini-3.1-flash-image"):
 
 def upload(paths):
     with httpx.Client(transport=httpx.HTTPTransport(retries=3), timeout=60, headers={"x-upload-key": env("UPLOAD_KEY")}) as client:
-        return [client.post(env("UPLOAD_URL"), content=Path(p).read_bytes(), headers={"content-type": "image/jpeg"})
-                .raise_for_status().text for p in paths]
+        send = lambda p: client.post(env("UPLOAD_URL"), content=Path(p).read_bytes(), headers={"content-type": "image/jpeg"}).raise_for_status().text
+        with ThreadPoolExecutor(9) as pool:
+            return list(pool.map(send, paths))

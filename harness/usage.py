@@ -89,11 +89,12 @@ def by_variant(folder=LOGS, prices=PRICES):
             out[v]["tokens"] += total / len(ids)
             out[v]["usd"] += usd / len(ids)
         for c in r["calls"]:
-            if c["name"].endswith("list_bet") and (draft := (c.get("input") or {}).get("draft")):
-                share = r["usage"].get("output_tokens", 0) / max(r["chars"], 1)
-                fields = out[c["input"]["variant_id"]]["fields"]
+            sent = c.get("input") or {}
+            drafts = {sent["variant_id"]: sent["draft"]} if c["name"].endswith("list_bet") and sent.get("draft") else sent.get("drafts") or {}
+            share = r["usage"].get("output_tokens", 0) / max(r["chars"], 1)
+            for vid, draft in drafts.items() if isinstance(drafts, dict) else ():
                 for k, v in draft.items():
-                    fields[k if k in FIELDS else "attributes"] += len(json.dumps(v)) * share
+                    out[vid]["fields"][k if k in FIELDS else "attributes"] += len(json.dumps(v)) * share
     for tokens, usd, ids in pooled.values():
         for v in ids:
             out[v]["tokens"] += tokens / len(ids)
