@@ -1,0 +1,252 @@
+"""One batch from a script: source, packet per product, build, check, send, readback.
+
+source <config.json>   config: {"terms": [...], "want": regex, "skip": regex, "variants": n, "per_product": n, "pages": n}
+photos <pid>           clean every variant's photos (Modal) and print them with one sheet per distinct set
+build <pid> <spec>     spec: {"template": as build_product's, "variants": {id: values}} -> work/<pid>/drafts.json
+check <pid>            Amazon preview of one draft per product type, plus our own gates
+send <pid>...          list the drafts (list_feed from 100 up)
+readback <pid>...      price, issues and status of what was sent
+"""
+import json
+import re
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import server
+from harness import amazon, bets, chinese, claims, funnel, images, nayaglobal, price, run, store
+
+WORK = ROOT / "runs/batch"
+# words the rules' patterns misread on vehicle gear: an e-scooter seat cover is not mains powered, a helmet bag not a helmet
+HARMLESS = re.compile(r"electric[- ]?(vehicle|car|bike|bicycle|scooter|motorcycle|motor)\w*|helmet[- ](bag|lock|hook|net|cover|liner|pad)\w*", re.I)
+
+
+def folder(pid):
+    (WORK / pid).mkdir(parents=True, exist_ok=True)
+    return WORK / pid
+
+
+def read(path):
+    return json.loads(Path(path).read_text())
+
+
+def write(path, data):
+    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1))
+
+
+def reject(v):
+    title = v["title"]
+    v["title"] = HARMLESS.sub(" ", title)
+    try:
+        return funnel.reject(v)  # also sets kg and asp on v
+    finally:
+        v["title"] = title
+
+
+def free(sku):
+    return amazon.listing(sku) is None
+
+
+def packet(pid, kept):
+    seen = {}
+    for v in kept:
+        seen.setdefault(v.get("image") or v["id"], v)
+    shown = list(seen.values())[:16]
+    firsts = [images.fetch(v)[0] for v in shown]
+    gallery = images.fetch(kept[0])[:12]
+    try:
+        desc = images.description_photos(kept[0])
+    except Exception as e:
+        print(pid, "description photos failed:", repr(e)[:100])
+        desc = []
+    out = folder(pid)
+    sheets = {"variants": images.sheet(firsts, out=out / "variants.jpg"), "gallery": images.sheet(gallery, out=out / "gallery.jpg"),
+              "description": images.sheet(desc, out=out / "description.jpg") if desc else None}
+    write(out / "packet.json", {
+        "product_id": pid, "title": kept[0]["title"], "category": kept[0]["category"], "brand_field": kept[0].get("brand"),
+        "attributes": kept[0]["attributes"], "bullet_points": kept[0]["bullet_points"], "sheets": sheets,
+        "variant_sheet_order": [v["id"] for v in shown], "description_photos": desc,
+        "variants": [{"id": v["id"], "options": v["options"], "weight_g": round((v.get("weight_kg") or 0) * 1000), "kg": v["kg"],
+                      "asp": v["asp"], "dimensions": v.get("dimensions")} for v in kept]})
+
+
+def source(config):
+    c = read(config)
+    if why := run.check(sources=run.PLATFORMS):
+        sys.exit(why)
+    want, skip = re.compile(c["want"], re.I), re.compile(c["skip"], re.I)
+    state = funnel._tried()
+    tried, done = state["variants"], set(state["products"])
+    have = {b["variant_id"] for b in bets.load()}
+    total, seen, made = 0, set(), []
+    for term in c["terms"]:
+        for page in range(1, c.get("pages", 2) + 1):
+            if total >= c["variants"]:
+                break
+            products, more = nayaglobal.search(term, page, run.platform())
+            for row in products:
+                pid = row["id"]
+                if total >= c["variants"] or pid in seen or pid in done or (WORK / pid / "packet.json").exists():
+                    continue
+                seen.add(pid)
+                if not want.search(row["title"]) or skip.search(row["title"]) or not claims.claim([pid])["mine"]:
+                    continue
+                try:
+                    found = nayaglobal.variants(pid)
+                    fresh, why = [], {}
+                    for v in found:
+                        if v["id"] in tried or v["id"] in have:
+                            why["tried"] = why.get("tried", 0) + 1
+                        elif r := reject(v):
+                            tried[v["id"]] = r
+                            why[r] = why.get(r, 0) + 1
+                        elif len(found) == 1 or any(v["options"].values()):
+                            fresh.append(v)
+                    fresh = fresh[:c.get("per_product", 60)]
+                    with ThreadPoolExecutor(4) as pool:
+                        kept = [v for v, ok in zip(fresh, pool.map(free, [v["id"] for v in fresh])) if ok]
+                    tried |= {v["id"]: "sent" if v in kept else "on Amazon" for v in fresh}
+                    if not kept:
+                        print(pid, "nothing", why, f"taken on Amazon {len(fresh) - len(kept)}", flush=True)
+                        continue
+                    for v in kept:
+                        v |= {"term": term, "weight_doubt": v["weight_kg"] == 0.05, "check_logo": funnel.supplier_brand(v)}
+                    packet(pid, kept)
+                except Exception as e:  # one broken product must not stop the sourcing
+                    print(pid, "failed:", repr(e)[:200], flush=True)
+                    continue
+                with bets.locked():
+                    known = {v["id"]: v for v in server._kept()} | {v["id"]: v for v in kept}
+                    server.LATEST.write_text(json.dumps({"kept": list(known.values())}, ensure_ascii=False))
+                total += len(kept)
+                made.append(pid)
+                store.merge("tried", {"variants": {v["id"]: tried[v["id"]] for v in fresh}})
+                print(pid, len(kept), f"Rs {min(v['asp'] for v in kept)}-{max(v['asp'] for v in kept)}", row["title"][:90], flush=True)
+            if not more:
+                break
+    print("products", len(made), "variants", total)
+
+
+def photos(pid):
+    ids = [v["id"] for v in read(WORK / pid / "packet.json")["variants"]]
+    done = server._with_photos([server._variant(i) for i in ids])
+    sheets = {}
+    for v in done:
+        if v["sheet"]:
+            key = tuple(Path(p).read_bytes() for p in v["photos"][1:])
+            sheets.setdefault(key, v["id"])
+    write(WORK / pid / "photos.json", done)
+    for v in done:
+        print(json.dumps({k: v[k] for k in ("id", "options", "photos", "already_white", "dropped", "recoloured")}, ensure_ascii=False))
+    print("sheets to look at:", [str(images.WORK / i / "sheet.jpg") for i in sheets.values()])
+    print("text read off the photos:", list(dict.fromkeys(t for v in done for t in v["text"]))[:120])
+
+
+def build(pid, spec):
+    s = read(spec)
+    drafts, failed = {}, {}
+
+    def one(vid):
+        try:
+            built = server._build(vid, s["template"], s["variants"][vid])
+            if issues := images.qa_main(built["photos"][0]):
+                return "main image: " + ", ".join(issues)
+            if len(set(built["photos"])) < server.MIN_LIST_PHOTOS:
+                return "fewer than 3 images"
+            return built
+        except Exception as e:
+            return repr(e)[:300]
+    with ThreadPoolExecutor(4) as pool:
+        for vid, built in zip(s["variants"], pool.map(one, s["variants"])):
+            (failed if isinstance(built, str) else drafts)[vid] = built
+    out = folder(pid)
+    seen = {}
+    for vid, d in drafts.items():
+        for p in d["photos"]:
+            seen.setdefault(Path(p).read_bytes(), (vid, p))
+    shown = sorted(seen.values(), key=lambda x: Path(x[1]).name != "main.jpg")
+    for old in out.glob("built*.jpg"):
+        old.unlink()
+    for i in range(0, len(shown), server.PER_SHEET):
+        part = shown[i:i + server.PER_SHEET]
+        sheet = images.sheet([p for _, p in part], out=out / f"built{i // server.PER_SHEET + 1}.jpg")
+        print(sheet, [f"{vid} {Path(p).name}" for vid, p in part])
+    write(out / "drafts.json", drafts)
+    print("built", len(drafts), "failed", json.dumps(failed, ensure_ascii=False))
+
+
+def drafts_of(pids):
+    return {v: d for p in pids for v, d in read(WORK / p / "drafts.json").items()}
+
+
+def check(pid):
+    drafts = drafts_of([pid])
+    done = set()
+    for vid, d in drafts.items():
+        problems = []
+        if not 900 <= len(d["description"]) <= 1100:
+            problems.append(f"description {len(d['description'])} characters")
+        if len(d["title"]) > 150 or len(d["keywords"].encode()) >= 250 or len(d["bullets"]) != 5 or any(len(b) > 150 for b in d["bullets"]):
+            problems.append("title over 150, search terms 250+ bytes, or bullets not 5 of up to 150")
+        if why := server._unclean(d["photos"], d):
+            problems.append(why)
+        if d["product_type"] not in done:
+            done.add(d["product_type"])
+            v = server._variant(vid)
+            attributes = amazon.listing_attributes(vid, {"weight_g": round(v["kg"] * 1000)} | d, d["brand"], v["asp"], ["u"])
+            if gaps := amazon.missing(d["product_type"], attributes):
+                problems.append(f"missing attributes: {gaps}")
+            url = images.upload(d["photos"])
+            attributes = amazon.listing_attributes(vid, {"weight_g": round(v["kg"] * 1000)} | d, d["brand"], v["asp"], url)
+            problems += [f"{e.get('code')} {e.get('message')}" for e in amazon.errors(amazon.put_listing(vid, d["product_type"], attributes, preview=True))]
+        if problems:
+            print(vid, problems)
+    print("checked", len(drafts))
+
+
+def send(pids):
+    drafts = drafts_of(pids)
+    if len(drafts) >= 100:
+        out = server.list_feed(drafts, run_name="batch 14")
+        results = out.get("results", out)
+        print("codes", out.get("codes"), "feeds", out.get("feeds"))
+    else:
+        results = server.list_bets(drafts, run_name="batch 14")
+    write(WORK / f"sent-{'-'.join(pids)[:60]}.json", results)
+    bad = {v: r for v, r in results.items() if r.get("state") != "live" or r.get("errors")}
+    print("live", len(results) - len(bad), "of", len(drafts))
+    print("not live", json.dumps(bad, ensure_ascii=False)[:4000])
+
+
+def readback(pids):
+    drafts = drafts_of(pids)
+    known = {b["variant_id"]: b for b in bets.load() if b["variant_id"] in drafts and b.get("state") == "live"}
+
+    def one(vid):
+        item = amazon.listing(vid)
+        if not item:
+            return vid, "not there yet"
+        summary = (item.get("summaries") or [{}])[0]
+        offer = (item.get("offers") or [{}])[0].get("price", {}).get("amount")
+        issues = [f"{i.get('code')} {i.get('message')[:120]}" for i in item.get("issues", []) if i.get("severity") == "ERROR"]
+        wrong = [] if offer is None or round(float(offer)) == known[vid]["asp"] else [f"price {offer} not {known[vid]['asp']}"]
+        return vid, {"asin": summary.get("asin"), "status": summary.get("status"), "type": summary.get("productType"), "problems": issues + wrong}
+    with ThreadPoolExecutor(4) as pool:
+        out = dict(pool.map(one, known))
+    held = [v for v, r in out.items() if isinstance(r, dict) and any("100521" in p for p in r["problems"])]
+    for v, r in out.items():
+        if not isinstance(r, dict) or r["problems"] or not r["asin"]:
+            print(v, r)
+    print("sent live", len(known), "with ASIN", sum(isinstance(r, dict) and bool(r["asin"]) for r in out.values()),
+          "held", len(held), "products held", len({known[v]["product_id"] for v in held}))
+
+
+if __name__ == "__main__":
+    command, *args = sys.argv[1:]
+    if command in ("send", "readback"):
+        {"send": send, "readback": readback}[command](args)
+    else:
+        {"source": source, "photos": photos, "build": build, "check": check}[command](*args)
