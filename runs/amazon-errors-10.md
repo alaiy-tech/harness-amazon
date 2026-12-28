@@ -1,6 +1,6 @@
 # Amazon errors, batch 10 (Craft supplies), 28 Dec 2026
 
-No Amazon error codes and no 100521 holds so far: 27 listed (CRAFT_MOLD), all read back DISCOVERABLE with price = ASP, MRP = 1.2 x ASP.
+No Amazon error codes and no 100521 holds so far: 40 listed (CRAFT_MOLD), all read back with price = ASP, MRP = 1.2 x ASP and no issues.
 
 ## Our own gate (not Amazon)
 - "Chinese text in the images or the listing": 3 letter moulds (D, F, J). Cause: OCR reads the drawn size image's
