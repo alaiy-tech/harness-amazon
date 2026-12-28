@@ -108,6 +108,25 @@ def test_list_bets_lists_the_rest_when_one_breaks_and_fetches_the_bets_once(stor
     assert rows["V7"]["photos"] == ["V7.jpg"] and rows["V7"]["notes"] == "big sales"
 
 
+def test_list_bets_saves_photos_and_notes_and_tries_one_per_product_first(store, monkeypatch):
+    path, sent = store
+    products = {"V1": "P1", "V2": "P1", "V3": "P1", "W1": "P2", "W2": "P2"}
+    monkeypatch.setattr(server, "_variant", lambda vid: {"id": vid, "product_id": products[vid], "title": "Box", "asp": 499, "kg": 0.2, "category": {}})
+    put, refusing = [], [True]
+    bad = {"status": "INVALID", "issues": [{"severity": "ERROR", "message": "size missing"}]}
+    monkeypatch.setattr(amazon, "put_listing", lambda sku, *a, **k: put.append(sku) or (bad if refusing and sku[0] == "V" else {"status": "ACCEPTED", "issues": []}))
+    drafts = {v: DRAFT | {"photos": [v + ".jpg"], "photo_notes": "clean", "notes": "big sales"} for v in products}
+    out = server.list_bets(drafts, "cloud-2000")
+    assert out["V1"]["errors"] and "V1" in out["V2"]["held"] and "V2" not in put and "V3" not in put
+    assert out["W1"]["state"] == out["W2"]["state"] == "live"
+    refusing.clear()
+    assert all(r["state"] == "live" for r in server.list_bets({v: drafts[v] for v in ("V1", "V2", "V3")}, "cloud-2000").values())
+    rows = {b["variant_id"]: b for b in bets.load()}
+    assert all((b["run"], b["notes"], b["photo_notes"], b["photos"]) == ("cloud-2000", "big sales", "clean", [v + ".jpg"]) for v, b in rows.items())
+    assert "already live" in server.list_bets({"W1": drafts["W1"] | {"photos": ["new.jpg"]}}, "mine")["W1"]["refused"]
+    assert {b["variant_id"]: b for b in bets.load()}["W1"] == rows["W1"]
+
+
 def test_list_bets_refuses_a_product_another_laptop_holds(store):
     path, sent = store
     server.save_photo_verdict("V1", ["main.jpg"], "clean")

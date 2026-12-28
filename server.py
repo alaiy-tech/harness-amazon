@@ -2,6 +2,8 @@ import json
 import logging
 import os
 import shutil
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from datetime import date, timedelta
@@ -156,14 +158,19 @@ def _demand_facts(r):
 
 
 def _with_photos(kept):
+    start = time.time()
+    took = lambda step: print(f"photos of {len(kept)} variants: {step} by {time.time() - start:.0f} s", file=sys.stderr, flush=True)
     with ThreadPoolExecutor(4) as pool:
         fetched = [p for ps in pool.map(images.fetch, kept) for p in ps]
+    took("downloaded")
     chinese.prefetch(fetched)  # one OCR pass on Modal for the whole batch
+    took("text read")
     by_product = {}
     for v in kept:
         by_product.setdefault(v["product_id"], []).append(v)
     with ThreadPoolExecutor(4) as pool:  # Modal calls dominate, so products overlap well
         done = {vid: r for rs in pool.map(photos.for_product, by_product.values()) for vid, r in rs.items()}
+    took("cleaned")
     out = []
     for v in kept:
         r = done[v["id"]]
@@ -457,8 +464,13 @@ def save_photo_verdicts(verdicts: dict[str, dict]) -> dict:
             fields[vid] = {"photos": [_keep(vid, i, p) for i, p in enumerate(verdicts[vid]["photos"])], "photo_notes": verdicts[vid]["notes"]}
     if fields:
         with bets.edit() as items:
+            state = {b["variant_id"]: b["state"] for b in items}
             for vid, new in fields.items():
-                v = found[vid]
+                v, more = found[vid], verdicts[vid].get("bet")  # more: what list_bets saves along with the photos
+                if more and state.get(vid, "queued") not in ("queued", "failed"):
+                    out[vid] = {"refused": f"bet is already {state[vid]}"}
+                    continue
+                new |= more or {}
                 if not bets.add(items, {"variant_id": vid, "product_id": v["product_id"], "title": v["title"], "asp": v["asp"],
                                         "kg": v["kg"], "weight_kg": v.get("weight_kg"), "category": v.get("category", {}).get("top", ""),
                                         **({"cj_id": v["cj_id"]} if v.get("cj_id") else {}), **new}):
@@ -529,25 +541,42 @@ LIST_AT_ONCE = 5  # at 10, Nayaglobal and Amazon make us wait, and it is no fast
 
 
 @mcp.tool()
-def list_bets(drafts: dict[str, dict]) -> dict:
-    """list_bet for many bets, 5 at a time and much faster: {variant id: draft as for list_bet}. Returns each one's result."""
+def list_bets(drafts: dict[str, dict], run_name: str | None = None) -> dict:
+    """list_bet for many bets, much faster: {variant id: draft as for list_bet}. Give 50 or more at once. A draft may also hold
+    photos ([main, ...]), photo_notes and notes (the demand reasons): then save_photo_verdicts and save_demand aren't needed
+    first, and run_name marks those bets. One variant per product goes first; if Amazon refuses it, that product's others are
+    held (`held`): fix the same thing in all their drafts and send them again. Returns each one's result."""
     if why := run.check(destination="amazon_in_eshwar"):
         return {vid: {"refused": why} for vid in drafts}
+    saved = save_photo_verdicts({vid: {"photos": d["photos"], "notes": d.get("photo_notes", ""),
+                                       "bet": {"notes": d.get("notes", "")} | ({"run": run_name} if run_name else {})}
+                                 for vid, d in drafts.items() if d.get("photos")})
+    refused = {vid: r for vid, r in saved.items() if "refused" in r}
+    drafts = {vid: d for vid, d in drafts.items() if vid not in refused}
     known = {b["variant_id"]: b for b in bets.load()}
     taken = claims.claim({known[vid]["product_id"] for vid in drafts if vid in known})["taken"]
-    who, out, ids = usage.account(), {}, list(drafts)
+    who, out = usage.account(), refused
+    product = {vid: known[vid]["product_id"] if vid in known else vid for vid in drafts}
+    first = list({product[vid]: vid for vid in reversed(drafts)}.values())
 
     def one(vid):
         try:
             return _list(vid, known.get(vid), drafts[vid], taken, who)
         except Exception as e:  # one that breaks must not lose the record of the others
             return {"error": repr(e)[:300]}, {}
-    for i in range(0, len(ids), LIST_AT_ONCE):
-        group = ids[i:i + LIST_AT_ONCE]
-        with ThreadPoolExecutor(LIST_AT_ONCE) as pool:
-            done = dict(zip(group, pool.map(one, group)))
-        out |= {vid: result for vid, (result, _) in done.items()}
-        bets.save({vid: fields for vid, (_, fields) in done.items() if fields})  # each group, so a crash loses little
+
+    def send(ids):
+        for i in range(0, len(ids), LIST_AT_ONCE):
+            group = ids[i:i + LIST_AT_ONCE]
+            with ThreadPoolExecutor(LIST_AT_ONCE) as pool:
+                done = dict(zip(group, pool.map(one, group)))
+            out.update({vid: result for vid, (result, _) in done.items()})
+            bets.save({vid: fields for vid, (_, fields) in done.items() if fields})  # each group, so a crash loses little
+    send(first)
+    stuck = {product[vid]: vid for vid in first if out[vid].get("errors")}
+    rest = [vid for vid in drafts if vid not in first]
+    out |= {vid: {"held": f"not sent: Amazon refused {stuck[product[vid]]} of the same product"} for vid in rest if product[vid] in stuck}
+    send([vid for vid in rest if product[vid] not in stuck])
     return out
 
 

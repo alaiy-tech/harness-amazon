@@ -143,7 +143,8 @@ orders, cancels and the notes saying why we bet. Don't guess numbers; they come 
    `list_bet(variant_id, draft)`: title (starts with the brand: BLUETAILS animal products, BLUEGEARS car and bike,
    BlueSailor everything else), 5 bullets, ~1,000-character description, search terms, HSN, `product_type`,
    and `extra` for colour, size, dimensions. Fix preview errors and call again. More than one: `list_bets({id: draft, ...})`
-   lists 5 at a time and is far quicker; from a script, not MCP, when there are more than about 10 (MCP calls stop after 60 seconds).
+   is far quicker, saves the photos, their notes and the demand reasons too when the drafts hold them, and tries one variant per product
+   before the rest; from a script, not MCP, when there are more than about 10 (MCP calls stop after 60 seconds).
    When Nayaglobal's weight looks wrong (1 g, exactly 50 g: placeholders), put the `weight_g` an image shows
    in the draft, or `package_cm` ([l, w, h] packed, as an image shows it), with `weight_source` naming that image. Never
    price on an estimate: with no figure on any image, keep Nayaglobal's weight and `check_bet` it. Volumetric

@@ -42,13 +42,17 @@ variants of product 1010000502822. Not being buyable yet within 2 hours of listi
 
 ## What to list
 Fetch in batches of 100, again and again, up to `variants` for this run. Start fetching the next batch in the background as soon as you begin
-checking one, so you never wait for it; one fetch at a time.
+checking one, so you never wait for it. `clicked_batch`:
+keep two fetches going at once, each in its own process with its own output file; they take different products by themselves. `next_batch` and
+`sibling_batch`: one at a time, as Nayaglobal's search fails under more. Each fetch's log says when its photos were downloaded, read and cleaned.
 - `products` is `clicked`: `server.clicked_batch(100)`; count its `looked_at` figures towards `variants`. It gives the products with the most
-  purchases first, then cart adds, then clicks, with all their variants: no limit per product. Clicks show interest, not that a product is allowed: every rule still applies.
+  purchases first, then cart adds, then clicks, with all their variants. **There is no limit per product here**:
+  list every variant whose own photo is good, even 60 of one product; the limit of 15 below is only for `next_batch` and `sibling_batch`.
+  Clicks show interest, not that a product is allowed: every rule still applies.
   When a batch comes back empty and `products_left` is 0 (or the rest are held by others), carry on with `next_batch(terms, 100)` on
   the kinds of product that got clicks: terms from the "Search Query" column of the CSVs in `statistics/` with the most
-  "Clicks: Brand Count", leaving out brands, our own names and anything the rules ban, after `search_check`. Here list at most 15
-  variants per product, counted over all `cloud-2000` bets.
+  "Clicks: Brand Count", leaving out brands, our own names and anything the rules ban, after `search_check`. Here (products from `next_batch`) list at
+  most 15 variants per product, counted over all `cloud-2000` bets.
 - `products` is `plan`: `sibling_batch` on live products, then `next_batch` with `focus` terms, then terms of your own after `search_check`,
   at most 15 variants per product as above. For source `cj` skip `sibling_batch` and follow "CJ Dropshipping products" in CLAUDE.md.
 - `next_batch` and `sibling_batch` don't say how many they looked at: count the size you asked for towards `variants`.
@@ -59,13 +63,15 @@ checking one, so you never wait for it; one fetch at a time.
 ## How to list
 - Every step of a selection run in CLAUDE.md applies: rules, looking at every sheet and every built image yourself (the automatic main
   check has passed cut-off products and Chinese text), `check_main` returning [], at least 4 good images, demand,
-  `save_photo_verdicts`, `save_demand`, `required_attributes`, `list_bets`. Quality before count: never lower a check to reach the
+  `required_attributes`, `list_bets`. Quality before count: never lower a check to reach the
   number.
-- Save and list many at once, from a Python script, never one variant at a time in a loop. Per group of finished variants:
-  `server.save_photo_verdicts({variant_id: {"photos": [main, ...], "notes": ...}, ...})`, then `server.save_demand([ids], notes)` once per
-  product, then the mark for all of them in one edit, `with bets.edit() as items: [bets.update(items, v, run="cloud-2000") for v in
-  variant_ids]` (only bets this task made), then `server.list_bets({variant_id: draft, ...})`. It lists 5 side by side: don't run several
-  at once. Print how many seconds each of these four calls took, and give the figures in the final message. Fix the ones with `errors`, `refused` or `error` and send only those again. For an `error`, look the SKU up on Amazon first
+- Save and list in one call, from a Python script: `server.list_bets({variant_id: draft, ...}, "cloud-2000")`, where each draft also holds
+  `photos` ([main, ...]), `photo_notes` and `notes` (the demand reasons). It saves them, marks the bets as this task's and lists them, so don't
+  call `save_photo_verdicts`, `save_demand` or `bets.edit` first: each reloads every bet. Give it 50 or more variants when that many are ready,
+  from several products if need be, but don't hold finished ones back more than about 10 minutes for it. One call at a time.
+  Print how many seconds it took for how many variants, and give the figures in the final message.
+- It sends one variant per product first. If Amazon refuses that one, the product's others come back `held`: fix the same thing in all their
+  drafts, then send them again. Fix the ones with `errors`, `refused` or `error` and send only those again. For an `error`, look the SKU up on Amazon first
   (`harness.amazon.listing(sku)`), as it may have been listed.
 - When unsure whether a product breaks a rule, carries a brand, or matches its photos, drop it. Use `check_bet` for the doubts
   CLAUDE.md says to flag. Never guess weights, dimensions or what is in the box.
