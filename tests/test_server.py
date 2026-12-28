@@ -28,6 +28,7 @@ def store(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(server, "_variant", lambda vid: {"V1": {"id": "V1", "product_id": "P1", "title": "Box", "asp": 499, "kg": 0.2, "category": {}}}.get(vid))
     monkeypatch.setattr(amazon, "put_listing", lambda sku, pt, a, preview=False: sent.append(preview) or {"status": "ACCEPTED", "issues": []})
     monkeypatch.setattr(amazon, "listing", lambda sku: None)
+    monkeypatch.setattr(amazon, "required", lambda pt, listing: [])
     return cloud, sent
 
 
@@ -324,6 +325,17 @@ def test_next_batch_skips_terms_that_sell_little(tmp_path, monkeypatch):
 def test_required_attributes_lists_what_the_draft_must_add(monkeypatch):
     monkeypatch.setattr(amazon, "required", lambda pt, listing: ["item_name", "brand", "fabric_type", "pattern"])
     assert server.required_attributes("PILLOW") == ["fabric_type", "pattern"]
+
+
+def test_nothing_is_sent_when_a_required_attribute_is_missing(store, monkeypatch):
+    _, sent = store
+    monkeypatch.setattr(amazon, "required", lambda pt, listing: ["item_name", "model_name", "merchant_shipping_group"])
+    server.save_photo_verdict("V1", ["main.jpg"], "clean")
+    server.save_demand(["V1"], "big sales")
+    assert "model_name" in server.list_bet("V1", DRAFT)["refused"]
+    half = DRAFT | {"extra": {"model_name": [{"value": "x"}], "item_dimensions": [{"length": {"value": 1}}]}}
+    assert "item_dimensions" in server.list_bet("V1", half)["refused"] and sent == []
+    assert server.list_bet("V1", DRAFT | {"extra": {"model_name": [{"value": "x"}]}})["state"] == "live"
 
 
 def test_list_bet_refuses_short_description(store):

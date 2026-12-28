@@ -750,6 +750,8 @@ def _prepare(variant_id, bet, draft, taken, who):
     if asp >= price.MAX_ASP or kg >= price.MAX_KG:
         return refuse(f"Rs {asp} at {kg} kg chargeable is over the Rs {price.MAX_ASP} / {price.MAX_KG} kg caps")
     brand = draft.get("brand") or amazon.brand({"top": bet.get("category", "")}, bet["title"])
+    if gaps := amazon.missing(draft["product_type"], amazon.listing_attributes(variant_id, draft, brand, asp, ["u"])):
+        return refuse(f"missing required attributes (90220), add to extra: {', '.join(gaps)}")
     attributes = amazon.listing_attributes(variant_id, draft, brand, asp, images.upload(bet["photos"]))
     return None, (attributes, {
         "brand": brand, "sku": variant_id, "asp": asp, "kg": kg, "product_type": draft["product_type"], **override,

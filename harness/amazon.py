@@ -1,3 +1,4 @@
+import functools
 import gzip
 import json
 import re
@@ -73,9 +74,22 @@ def product_type(keywords):
     return found[0]["name"] if found else "HOME"
 
 
-def required(ptype, listing):
+@functools.cache
+def _schema(ptype):
     found = call("GET", f"/definitions/2020-09-01/productTypes/{ptype}", {"requirements": "LISTING", "locale": "en_IN"})
-    return _required(httpx.get(found["schema"]["link"]["resource"], timeout=60).json(), listing)
+    return httpx.get(found["schema"]["link"]["resource"], timeout=60).json()
+
+
+def required(ptype, listing):
+    return _required(_schema(ptype), listing)
+
+
+def missing(ptype, attributes):
+    # 90220 caught before anything is sent; Amazon takes a listing without a shipping group
+    gaps = [a for a in required(ptype, attributes) if a not in attributes and a != "merchant_shipping_group"]
+    if any(not {"length", "width", "height"} <= d.keys() for d in attributes.get("item_dimensions", [])):
+        gaps.append("item_dimensions (length, width and height)")
+    return gaps
 
 
 def _required(schema, listing):
