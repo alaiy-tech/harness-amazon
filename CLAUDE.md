@@ -66,8 +66,8 @@ never copy it to another one.
 
 ## Only Nayaglobal
 Products, prices, ids and weights come from Nayaglobal's API and nowhere else. 1688 and CJ products are pulled through it too, with its
-`platform_code` filter: source `nayaglobal` is its 1688 products, source `cj` its CJ products (ids starting 1020). It has no Nayasource
-filter. Never call, search or scrape CJ Dropshipping, 1688, Nayasource or any other supplier site, and never add code that does. When
+`platform_code` filter: source `nayaglobal` is its 1688 products, source `cj` its CJ products (ids starting 1020). We don't source
+Nayasource products. Never call, search or scrape CJ Dropshipping, 1688, Nayasource or any other supplier site, and never add code that does. When
 Nayaglobal lacks something we need (a field, a photo, a filter, an endpoint, a fix), tell Varun what to ask Rahul for.
 
 ## Whose Claude account listed a bet
