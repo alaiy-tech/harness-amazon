@@ -155,6 +155,15 @@ def test_brand_misread_by_ocr_still_counts():
     assert not funnel.brand_on_photos("Mori", ["More warmth"])
 
 
+def test_products_with_few_variants_wait_for_a_later_batch(fake, cloud):
+    all_of_them = {v["id"] for v in funnel.next_batch(["x"], size=50, existing=[], min_variants=1)}
+    cloud.fill("tried", {})
+    assert funnel.next_batch(["x"], size=50, existing=[], min_variants=50) == []
+    state = cloud.data("tried")
+    assert state["small"] == {"P5": 1, "P4": 2} and not {"P4", "P5"} & set(state["products"]) and not state["pages"]
+    assert {v["id"] for v in funnel.next_batch(["x"], size=50, existing=[], min_variants=1)} == all_of_them
+
+
 def test_siblings_takes_untried_variants_of_bet_products(fake, cloud, monkeypatch):
     monkeypatch.setattr(funnel.bets, "load", lambda: [{"variant_id": "V4"}])
     kept = funnel.siblings(["P4"])

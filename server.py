@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import shutil
 import sys
 import time
@@ -59,7 +60,8 @@ def search_check(terms: list[str]) -> dict:
 def run_options() -> dict:
     """First call of any harness work. The sources the harness can take products from, this month's photo spend against
     its limits (Modal first, then our AWS server), and the destinations it can list to. Show Varun the sources and ask which one, then the destinations
-    and ask which one; stop if Modal is not ok. cloud_run: the scheduled task that lists in the cloud, or "missing"."""
+    and ask which one; stop if Modal is not ok. cloud_run: this account's own scheduled task that
+    lists in the cloud, or "missing"; cloud_name: its name; other_cloud_runs: those of the other accounts."""
     return run.options()
 
 
@@ -86,7 +88,7 @@ def save_lesson(text: str, replaces: str | None = None) -> dict:
 
 
 @mcp.tool()
-def next_batch(queries: list[str], size: int = 50, min_monthly: int = 1000) -> dict:
+def next_batch(queries: list[str], size: int = 50, min_monthly: int = 1000, min_variants: int = 1) -> dict:
     """Skip terms that rules/selection.json avoids or whose buyers mostly want delivery within 2 days (Amazon's search
     reports in statistics/), then check each term's Amazon.in demand with Keepa and skip terms selling under min_monthly a month; share
     size across the rest; fetch the next untried variants from the run's source, price and filter them (fewer than 3 photos
@@ -95,13 +97,14 @@ def next_batch(queries: list[str], size: int = 50, min_monthly: int = 1000) -> d
     the surviving variants (`dearer` notes an ASP well above what shoppers paid on its term). Variants without options
     among siblings are dropped, and `auto_dropped` lists those whose photos show the supplier's brand or a size that
     makes the parcel 2 kg or more by volume. `shared_photos` marks a variant whose photos all also belong to another
-    colour: look for a photo of its own colour or drop it."""
+    colour: look for a photo of its own colour or drop it. min_variants: pass over products with fewer variants left that
+    pass the price, weight and rule checks; they stay untried for a later batch with a lower min_variants."""
     if why := run.check(sources=run.PLATFORMS):
         return {"refused": why}
     checks = {q: selection.check(q) for q in queries}
     terms = {q: checks[q] if checks[q]["skip"] else checks[q] | _demand_facts(keepa.demand(q)) for q in queries}
     good = [q for q in queries if not checks[q]["skip"] and terms[q]["monthly_sold"] >= min_monthly]
-    kept = funnel.next_batch(good, size, platform=run.platform()) if good else []
+    kept = funnel.next_batch(good, size, platform=run.platform(), min_variants=min_variants) if good else []
     return {"terms": terms, "skipped": {q: checks[q]["skip"] or f"sells under {min_monthly} a month" for q in queries if q not in good}} | _survivors(kept, checks)
 
 
@@ -128,10 +131,10 @@ def clicked_batch(size: int = 50) -> dict:
 @mcp.tool()
 def save_cloud_run(trigger_id: str, source: str, destination: str, products: str = "clicked", variants: int = 3000, every_hours: int = 2,
                    goal: int = 2000) -> dict:
-    """Save the cloud scheduled task and what the person chose for it; its next run reads this, and no other laptop creates a
-    second one. source, destination: keys from run_options. products: "clicked" (products whose Amazon listings got clicks) or
+    """Save the cloud scheduled task and what the person chose for it; its next run reads this. One per Claude
+    account: saving again changes it. source, destination: keys from run_options. products: "clicked" (products whose Amazon listings got clicks) or
     "plan" (siblings, then the terms in selection_plan). variants: the most to pull in one run. every_hours: as in the task's
-    schedule. goal: stop at this many live cloud listings in all."""
+    schedule. goal: stop once this many bets are live in all, whoever listed them."""
     return run.save_cloud_run(trigger_id, source, destination, products, variants, every_hours, goal)
 
 
@@ -440,6 +443,79 @@ def push_nayaglobal(product_id: str, listing: dict, photos: list[str], variant_p
     claims.claim([sent["product"]["id"]])  # from here on it goes by Nayaglobal's id
     return {"status": sent["status"], "nayaglobal_product_id": sent["product"]["id"], "left_out": left_out,
             "variants": [{k: v[k] for k in ("id", "cj_id", "options", "asp", "kg")} for v in ready]}
+
+
+BUILDERS = {"size": size_photo, "size_chart": size_chart_photo, "box": box_photo, "features": features_photo, "steps": steps_photo, "inuse": inuse_photo}
+PER_SHEET = 12  # 400 px each: big enough to see a cut-off edge or a stray letter
+
+
+def _fill(x, values):
+    if isinstance(x, dict):
+        return {k: _fill(v, values) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_fill(v, values) for v in x]
+    if not isinstance(x, str):
+        return x
+    if whole := re.fullmatch(r"\{(\w+)\}", x):
+        return values[whole[1]]
+    return re.sub(r"\{(\w+)\}", lambda m: str(values[m[1]]), x)
+
+
+def _build(vid, template, values):
+    # one variant's images and draft from the product's template
+    main = str(images.WORK / vid / "main.jpg")
+    images.prep(values["photo"], main, **({"mode": "cutout"} | _fill(values.get("main") or template.get("main") or {}, values)))
+    built, values = [main], values | {"built_main": main}
+    for image in _fill(template["images"], values):
+        kind = image.pop("kind")
+        if image.get("shown_in") and image["shown_in"] == values.get("color"):
+            image["shown_in"] = None  # it does show the colour sold
+        built.append(BUILDERS[kind](vid, **image))
+    return _fill(template["draft"], values) | {"photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
+
+
+@mcp.tool()
+def build_product(product_id: str, template: dict, variants: dict[str, dict]) -> dict:
+    """Build the images and drafts of all variants of one product from one template, to look at before list_bets. Get one variant
+    right first, then pass the rest. variants: {variant id: {"photo": its own real photo, "color": ..., "size": ..., any other value,
+    "main": how to prepare this one's main if it differs}}. template: main (mode, crop, inpaint, fill: prep_photo), images (in order,
+    each {"kind": size, size_chart, box, features, steps or inuse, and that tool's arguments}), draft (as for list_bet), photo_notes,
+    notes (demand reasons). "{photo}", "{color}" or any other value's name in it is filled in per variant, and
+    "{built_main}" is its finished main image (use that in the box image). Returns drafts (a JSON
+    file for list_bets), failed (variants left out, and why) and sheets: look at every one, as only identical images are shown
+    once, and take out of the drafts any variant that isn't right."""
+    drafts, failed = {}, {}
+
+    def one(vid):
+        try:
+            return _build(vid, template, variants[vid])
+        except Exception as e:  # one bad photo or missing value must not lose the rest
+            return repr(e)[:300]
+    with ThreadPoolExecutor(4) as pool:
+        for vid, built in zip(variants, pool.map(one, variants)):
+            if isinstance(built, str):
+                failed[vid] = built
+            elif issues := images.qa_main(built["photos"][0]):
+                failed[vid] = "main image: " + ", ".join(issues)
+            elif len(built["photos"]) < 4:
+                failed[vid] = "fewer than 4 images"
+            else:
+                drafts[vid] = built
+    folder = images.WORK / product_id / "built"
+    folder.mkdir(parents=True, exist_ok=True)
+    seen = {}
+    for vid, d in drafts.items():
+        for p in d["photos"]:
+            seen.setdefault(Path(p).read_bytes(), (vid, p))
+    shown = sorted(seen.values(), key=lambda x: Path(x[1]).name != "main.jpg")  # the mains first, side by side
+    sheets = []
+    for i in range(0, len(shown), PER_SHEET):
+        part = shown[i:i + PER_SHEET]
+        sheets.append({"sheet": images.sheet([p for _, p in part], out=folder / f"sheet{len(sheets) + 1}.jpg"),
+                       "shows": [f"{vid} {Path(p).name}" for vid, p in part]})
+    out = folder / "drafts.json"
+    out.write_text(json.dumps(drafts, ensure_ascii=False))
+    return {"drafts": str(out), "built": len(drafts), "failed": failed, "sheets": sheets}
 
 
 @mcp.tool()

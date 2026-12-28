@@ -9,7 +9,7 @@ from harness import amazon, bets, images, keepa, nayaglobal, price
 TOOLS = {"claims_now", "cheap_funnel", "listing_costs", "check_bet", "candidates", "variant_photos", "photo_grid", "prep_photo", "check_main", "ai_edit",
          "save_photo_verdict", "save_photo_verdicts", "list_bets", "demand", "save_demand", "rules", "product_type", "list_bet", "enhance_candidates",
          "enhance_bet", "bets_find", "bets_summary", "claude_usage", "next_batch", "size_photo", "box_photo", "features_photo",
-         "required_attributes", "search_check", "revert_price", "reprice", "steps_photo", "inuse_photo", "add_photos", "make_family", "set_photos", "family_photo", "run_options", "start_run", "selection_plan", "size_chart_photo", "description_photos", "sibling_batch", "cj_variants", "push_nayaglobal", "clicked_batch", "save_cloud_run", "save_lesson"}
+         "required_attributes", "search_check", "revert_price", "reprice", "steps_photo", "inuse_photo", "add_photos", "make_family", "set_photos", "family_photo", "run_options", "start_run", "selection_plan", "size_chart_photo", "description_photos", "sibling_batch", "cj_variants", "push_nayaglobal", "clicked_batch", "save_cloud_run", "save_lesson", "build_product"}
 
 DRAFT = {"title": "BlueSailor Box", "bullets": ["a"] * 5, "description": "d" * 1000, "keywords": "k", "hsn": "1",
          "product_type": "HOME"}
@@ -127,6 +127,33 @@ def test_list_bets_saves_photos_and_notes_and_tries_one_per_product_first(store,
     assert {b["variant_id"]: b for b in bets.load()}["W1"] == rows["W1"]
 
 
+def test_build_product_fills_one_template_for_every_variant(tmp_path, monkeypatch):
+    from PIL import Image, ImageDraw
+    monkeypatch.setattr(images, "WORK", tmp_path)
+    own = {}
+    for vid, colour in {"V1": "red", "V2": "blue", "V3": "green"}.items():
+        im = Image.new("RGB", (800, 800), "white")
+        ImageDraw.Draw(im).rectangle((150, 150, 650, 650), fill=colour)
+        own[vid] = str(tmp_path / f"{vid}.jpg")
+        im.save(own[vid], quality=95)
+    template = {"main": {"mode": "pad"}, "photo_notes": "{color} from its own photo", "notes": "sells 1,000 a month",
+                "images": [{"kind": "inuse", "photo": own["V1"], "caption": "On a table", "shown_in": "Red"},
+                           {"kind": "size", "photo": "{photo}", "dims": [10, 10], "width_cm": 10},
+                           {"kind": "box", "items": [{"photo": "{built_main}", "count": 1, "name": "{color} box"}]}],
+                "draft": DRAFT | {"title": "BlueSailor Box, {color}", "weight_g": "{grams}", "extra": {"color": [{"value": "{color}"}]}}}
+    variants = {v: {"photo": own[v], "color": c, "grams": 90} for v, c in {"V1": "Red", "V2": "Blue", "V3": "Green"}.items()}
+    del variants["V3"]["grams"]
+    out = server.build_product("P1", template, variants)
+    drafts = json.loads(open(out["drafts"]).read())
+    assert set(drafts) == {"V1", "V2"} and "grams" in out["failed"]["V3"] and out["built"] == 2
+    d = drafts["V2"]
+    assert d["title"] == "BlueSailor Box, Blue" and d["weight_g"] == 90 and d["extra"] == {"color": [{"value": "Blue"}]}
+    assert d["photo_notes"] == "Blue from its own photo" and len(d["photos"]) == 4 and all("/V2/" in p for p in d["photos"])
+    assert out["sheets"][0]["shows"][:2] == ["V1 main.jpg", "V2 main.jpg"] and template["images"][0]["kind"] == "inuse"
+    pixels = lambda p: open(p, "rb").read()
+    assert pixels(drafts["V1"]["photos"][1]) != pixels(d["photos"][1])  # only V2's says "shown in Red"
+
+
 def test_list_bets_refuses_a_product_another_laptop_holds(store):
     path, sent = store
     server.save_photo_verdict("V1", ["main.jpg"], "clean")
@@ -192,7 +219,7 @@ def test_next_batch_returns_cleaned_photos_and_translated_text(tmp_path, monkeyp
     v = {"id": "v1", "product_id": "p1", "title": "Bowl", "options": "Red", "asp": 499, "kg": 0.3,
          "check_logo": "Meng", "weight_doubt": False}
     monkeypatch.setattr(server, "LATEST", tmp_path / "latest.json")
-    monkeypatch.setattr(funnel, "next_batch", lambda q, size, platform: [v])
+    monkeypatch.setattr(funnel, "next_batch", lambda q, size, platform, min_variants: [v])
     monkeypatch.setattr(keepa, "demand", lambda term: {"sellers": 20, "monthly_sold": 9000, "best_rank": 5, "prices": [99]})
     monkeypatch.setattr(images, "sheet", lambda paths, out=None: str(out))
     monkeypatch.setattr(images, "WORK", tmp_path)
@@ -242,7 +269,7 @@ def test_next_batch_skips_terms_that_sell_little(tmp_path, monkeypatch):
     monkeypatch.setattr(server, "LATEST", tmp_path / "latest.json")
     monkeypatch.setattr(keepa, "demand", lambda term: {"sellers": 20, "monthly_sold": {"brush": 52000, "mat": 600}[term],
                                                       "best_rank": 9, "prices": [100, 200, 300]})
-    monkeypatch.setattr(funnel, "next_batch", lambda q, size, platform: asked.append(q) or [])
+    monkeypatch.setattr(funnel, "next_batch", lambda q, size, platform, min_variants: asked.append(q) or [])
     r = server.next_batch(["brush", "mat"], 10)
     assert asked == [["brush"]] and r["skipped"] == {"mat": "sells under 1000 a month"}
     assert r["terms"]["mat"] == {"sqp": None, "focus": None, "skip": None, "sellers": 20, "monthly_sold": 600, "best_rank": 9, "median_price": 200}
@@ -361,7 +388,7 @@ def test_next_batch_skips_avoided_terms_without_asking_keepa(tmp_path, monkeypat
         "focus": [], "avoid": [{"kind": "Lights", "terms": ["fairy light"], "why": "fast delivery"}]}))
     monkeypatch.setattr(server, "LATEST", tmp_path / "latest.json")
     monkeypatch.setattr(keepa, "demand", lambda term: pytest.fail("Keepa asked about an avoided term"))
-    monkeypatch.setattr(funnel, "next_batch", lambda q, size, platform: [])
+    monkeypatch.setattr(funnel, "next_batch", lambda q, size, platform, min_variants: [])
     r = server.next_batch(["warm fairy lights"], 10)
     assert r["skipped"] == {"warm fairy lights": "avoid list: Lights (fast delivery)"}
 

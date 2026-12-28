@@ -33,6 +33,19 @@ def test_cloud_run_is_missing_until_saved_with_the_persons_choices():
     assert saved["id"] == "trig_1" and saved["account"] == "Asha" and choices.items() <= saved.items()
 
 
+def test_each_account_has_its_own_cloud_run(cloud, monkeypatch):
+    choices = {"source": "nayaglobal", "destination": "amazon_in_eshwar", "products": "plan", "variants": 500, "every_hours": 2, "goal": 900}
+    assert run.save_cloud_run("trig_1", **choices)["mark"] == "cloud-asha"
+    monkeypatch.setattr(run.usage, "account", lambda: {"name": "Ravi K", "email": None})
+    seen = run.options()
+    assert seen["cloud_run"].startswith("missing") and seen["cloud_name"] == "ravi-k" and [r["id"] for r in seen["other_cloud_runs"]] == ["trig_1"]
+    run.save_cloud_run("trig_2", **choices)
+    monkeypatch.setattr(run.usage, "account", lambda: {"name": "unknown", "email": None})
+    assert run.cloud_run() is None and "refused" in run.save_cloud_run("trig_3", **choices)
+    run.claims.FILE.write_text("cloud-harness-asha")  # in the cloud
+    assert run.cloud_run()["id"] == "trig_1" and set(cloud.data("tried")["cloud_runs"]) == {"asha", "ravi-k"}
+
+
 def test_cloud_run_refuses_choices_that_cannot_work():
     ok = {"source": "nayaglobal", "destination": "amazon_in_eshwar", "products": "plan", "variants": 500, "every_hours": 2, "goal": 900}
     for wrong in ({"source": "cj"}, {"source": "eshwar_listings"}, {"products": "best"}, {"variants": 0},

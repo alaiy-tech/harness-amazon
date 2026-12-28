@@ -79,7 +79,7 @@ Modal apps means the Modal account in use lacks them: tell Varun. A FAIL on UTF-
 `.env`: the person fixes it (step 3), then run the check again.
 
 ## 6. The cloud run
-One Claude scheduled task lists products in the cloud for everyone. The "Cloud run" line in step 5 says whether it exists: OK means nothing to
+Each Claude account has its own scheduled task that lists products in the cloud. The "Cloud run" line in step 5 says whether this one does: OK means nothing to
 do. FAIL with "missing": set it up with the person, following "The cloud run" in `CLAUDE.md`. It asks what a normal run asks (source, then
 destination), then how much, how often and when to stop. If they don't want one now, that is fine: setup is done without it.
 

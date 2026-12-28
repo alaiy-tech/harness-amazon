@@ -1,10 +1,11 @@
 import json
 import os
+import re
 import uuid
 from collections import defaultdict
 from datetime import UTC, datetime
 
-from harness import remote, store, usage
+from harness import claims, remote, store, usage
 from harness.config import ROOT
 
 # what the harness can already source from and list to; a run picks one of each (start_run)
@@ -21,7 +22,7 @@ DESTINATIONS = {
 MODAL_LIMIT_USD = 30  # then the AWS photo server takes over, up to its own limit (both kept in the harness-modal Lambda)
 AWS_LIMIT_USD = 30
 CURRENT = ROOT / "runs" / "current.json"
-NO_CLOUD_RUN = "missing: create it (CLAUDE.md, The cloud run)"
+NO_CLOUD_RUN = "missing for this account: create it (CLAUDE.md, The cloud run)"
 
 
 def photo_spend():
@@ -52,12 +53,24 @@ def modal_by_variant():
 
 def options():
     return {"sources": SOURCES, "modal": photo_spend(),
-            "destinations": DESTINATIONS, "cloud_run": cloud_run() or NO_CLOUD_RUN}
+            "destinations": DESTINATIONS, "cloud_run": cloud_run() or NO_CLOUD_RUN,
+            "cloud_name": cloud_name(), "other_cloud_runs": _others()}
 
 
 def cloud_run():
-    # the Claude scheduled task that lists in the cloud: one for everyone, whoever's account it is on
-    return store.read("tried").get("cloud_run")
+    # this account's own cloud run; in the cloud nobody is signed in, so there the fixed id in .laptop says which one it is
+    runs, me = store.read("tried").get("cloud_runs", {}), claims.laptop()
+    return next((r for r in runs.values() if me == r["laptop"]), None) or next(
+        (r for r in runs.values() if r["account"] == usage.account()["name"]), None)
+
+
+def _others():
+    mine = cloud_run() or {}
+    return [r for r in store.read("tried").get("cloud_runs", {}).values() if r["name"] != mine.get("name")]
+
+
+def cloud_name():
+    return (cloud_run() or {}).get("name") or re.sub(r"[^a-z0-9]+", "-", usage.account()["name"].lower()).strip("-")
 
 
 def save_cloud_run(trigger_id, source, destination, products, variants, every_hours, goal):
@@ -69,9 +82,13 @@ def save_cloud_run(trigger_id, source, destination, products, variants, every_ho
         return {"refused": "products is clicked (only with source nayaglobal) or plan"}
     if min(variants, every_hours, goal) < 1:
         return {"refused": "variants, every_hours and goal must be 1 or more"}
-    saved = {"id": trigger_id, "account": usage.account()["name"], "saved": datetime.now(UTC).date().isoformat(), "source": source,
-             "destination": destination, "products": products, "variants": variants, "every_hours": every_hours, "goal": goal}
-    store.merge("tried", {"cloud_run": saved})
+    name = cloud_name()
+    if name == "unknown":
+        return {"refused": "nobody is signed in to Claude Code here, so whose cloud run this is can't be told"}
+    saved = {"name": name, "laptop": f"cloud-harness-{name}", "mark": f"cloud-{name}", "id": trigger_id, "account": usage.account()["name"],
+             "saved": datetime.now(UTC).date().isoformat(), "source": source, "destination": destination, "products": products,
+             "variants": variants, "every_hours": every_hours, "goal": goal}
+    store.merge("tried", {"cloud_runs": {name: saved}})
     return saved
 
 
