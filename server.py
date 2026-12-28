@@ -193,10 +193,13 @@ def _with_photos(kept):
     return out
 
 
+CARTON = re.compile(r"箱|outer box|carton", re.I)  # the supplier's shipping carton, not the parcel
+
+
 def _photo_kg(v):
     # a size printed on the photos ("61*40*9cm") that makes the parcel's volumetric weight too heavy; OCR often drops the
     # unit, and a unitless side of 100 or more is usually millimetres ("180*130*110" on a paper holder), so it is left to the eye
-    sizes = [price.SIZE.search(t) for t in v["text"]]
+    sizes = [price.SIZE.search(t) for t in v["text"] if not CARTON.search(t)]
     return max([price.chargeable_kg(0, price.option_dims({"t": m[0]})) for m in sizes if m and (m[4] or float(max(m.groups()[:3], key=float)) < 100)] or [0])
 
 
