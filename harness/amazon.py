@@ -1,6 +1,7 @@
 import functools
 import gzip
 import json
+import random
 import re
 import threading
 import time
@@ -42,7 +43,7 @@ def _signed_in():
 
 def call(method, path, params=None, json=None):
     url = HOST + path.format(seller=env("ESHWAR_SELLER_ID"))
-    for attempt in range(6):
+    for attempt in range(12):
         try:
             reply = httpx.request(method, url, params={"marketplaceIds": IN, **(params or {})}, json=json, timeout=60,
                                   headers={"x-amz-access-token": _signed_in()})
@@ -53,7 +54,7 @@ def call(method, path, params=None, json=None):
             continue
         if reply.status_code != 429:
             break
-        time.sleep(2 ** attempt)
+        time.sleep(min(2 ** attempt, 30) + random.random())  # the quota is shared by every session
     if reply.status_code == 404 and method == "GET":
         return None
     if reply.status_code >= 400:

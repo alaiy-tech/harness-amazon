@@ -1,6 +1,7 @@
 """One batch from a script: source, packet per product, build, check, send, readback.
 
-source <config.json>   config: {"terms": [...], "want": regex, "skip": regex, "variants": n, "per_product": n, "pages": n}
+source <config.json>   config: {"terms": [...], "want": regex, "skip": regex, "variants": n, "per_product": n, "pages": n},
+                       or "ids": [product ids already chosen] in place of terms, want and skip
 photos <pid>           clean every variant's photos (Modal) and print them with one sheet per distinct set
 build <pid> <spec>     spec: {"template": as build_product's, "variants": {id: values}} -> work/<pid>/drafts.json
 check <pid>            Amazon preview of one draft per product type, plus our own gates
@@ -78,7 +79,7 @@ def source(config):
     c = read(config)
     if why := run.check(sources=run.PLATFORMS):
         sys.exit(why)
-    want, skip = re.compile(c["want"], re.I), re.compile(c["skip"], re.I)
+    want, skip = re.compile(c.get("want", ""), re.I), re.compile(c.get("skip", "(?!)"), re.I)
     state = funnel._tried()
     tried, done = state["variants"], set(state["products"])
     have = {b["variant_id"] for b in bets.load()}
@@ -216,12 +217,13 @@ def check(pid):
 
 def send(pids):
     drafts = drafts_of(pids)
+    name = f"batch {next(iter(drafts.values()))['batch']}"
     if len(drafts) >= 100:
-        out = server.list_feed(drafts, run_name="batch 14")
+        out = server.list_feed(drafts, run_name=name)
         results = out.get("results", out)
         print("codes", out.get("codes"), "feeds", out.get("feeds"))
     else:
-        results = server.list_bets(drafts, run_name="batch 14")
+        results = server.list_bets(drafts, run_name=name)
     write(WORK / f"sent-{'-'.join(pids)[:60]}.json", results)
     bad = {v: r for v, r in results.items() if r.get("state") != "live" or r.get("errors")}
     print("live", len(results) - len(bad), "of", len(drafts))
