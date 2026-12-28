@@ -9,3 +9,7 @@ Price 514, MRP 617, stock 1 and handling 21 days read back correct on all 10; no
 19:10 UTC: first list_feed (feed 121515020815, 13 listings: 7 A5 notebooks, 6 index tab sets) read back clean: all with ASINs,
 price, MRP, stock and handling right, no errors or holds. The call took over 10 minutes to return.
 Families accepted: 1010000007168-P514 (10), 1010000513128-P831 (7), 1010000585911-P371 (6). Live: 23.
+20:25 UTC: 100521 on 2 new listings: 101000051312800265 (Blush Pink A5 loose-leaf notebook) and 101000080884200001 (Blush Pink
+metal feather bookmark). 2 products held, under the stop limit of 3. The first hold was also a pink ("Baby Pink"). Not sending more
+of either product. Preflight: Nayaglobal RATE_LIMITED refused 9 drafts (not Amazon); retried later.
+Our own gate: the size image's arrowhead reads as "中" on two bookmarks; listed without that image.
