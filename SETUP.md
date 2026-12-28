@@ -59,6 +59,11 @@ email, chat or git. It is git-ignored. It holds:
 | `MODAL_URL`, `MODAL_KEY` | Endpoint that runs the harness's photo work on Modal, and its secret key (a Lambda that holds the Modal token, `modal_lambda/`; `scripts/setup_modal.py` made it, once for all laptops: don't run it in setup) |
 | `OPENROUTER_API_KEY` | Optional: only for `ai_edit`, not set up yet |
 
+## Photo work without Modal (an EC2)
+Add `PHOTO_WORK=local` to `.env`: text reading, background removal and translation then run on this machine, and photos
+are upscaled by a plain resize. Translation downloads its model from huggingface.co once. Don't run `gpu_server/worker.py`
+on a machine you keep: it shuts the machine down when idle.
+
 ## 4. Open it in Claude Code
 ```sh
 cd ~/base/harness-amazon && claude

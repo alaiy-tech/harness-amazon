@@ -1,3 +1,4 @@
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
@@ -33,7 +34,13 @@ def _job(app, cls, method, items):
         return unpack(client.get(done["get"]).raise_for_status().content)
 
 
+def local():
+    return os.environ.get("PHOTO_WORK") == "local"  # an EC2 or laptop does the photo work itself, without Modal
+
+
 def grouped(app, cls, method, items, size=8):
+    if local():
+        raise RuntimeError("PHOTO_WORK=local")  # every caller then runs its local model (upscaling: a plain resize)
     # one Modal call per group, not per item: container start-up and idle time cost more than the work itself
     groups = [items[i:i + size] for i in range(0, len(items), size)]
     with ThreadPoolExecutor(8) as pool:

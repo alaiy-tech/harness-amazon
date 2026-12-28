@@ -25,6 +25,8 @@ NO_CLOUD_RUN = "missing for this account: create it (CLAUDE.md, The cloud run)"
 
 
 def photo_spend():
+    if remote.local():
+        return {"spend_usd": 0.0, "aws_usd": 0.0, "ok": True, "local": True}
     return remote.ask("spend")
 
 
