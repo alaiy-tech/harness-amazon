@@ -146,6 +146,7 @@ def test_build_product_fills_one_template_for_every_variant(tmp_path, monkeypatc
     template = {"main": {"mode": "pad"}, "photo_notes": "{color} from its own photo", "notes": "sells 1,000 a month",
                 "images": [{"kind": "inuse", "photo": own["V1"], "caption": "On a table", "shown_in": "Red"},
                            {"kind": "size", "photo": "{photo}", "dims": [10, 10], "width_cm": 10},
+                           {"kind": "size", "photo": "{photo}", "dims": "{dims}", "width_cm": "{wide}"},  # V1 and V2 give none: skipped
                            {"kind": "box", "photo": "{photo}", "items": [{"photo": "{built_main}", "count": 1, "name": "{color} box"}]}],
                 "draft": DRAFT | {"title": "BlueSailor Box, {color}", "weight_g": "{grams}", "extra": {"color": [{"value": "{color}"}]}}}
     variants = {v: {"photo": own[v], "color": c, "grams": 90} for v, c in {"V1": "Red", "V2": "Blue", "V3": "Green"}.items()}

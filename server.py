@@ -441,7 +441,9 @@ def _build(vid, template, values):
     if (n := price.unit_of(vid)[1]) > 1:
         drawn.pack_image(main, n, main)  # the main shows exactly what ships
     built, values = [main], values | {"built_main": main}
-    for image in _fill(template["images"], values):
+    # no size known for this variant: no size image, the rest still goes
+    known = lambda i: i["kind"] != "size" or not isinstance(i["dims"], str) or values.get(i["dims"].strip("{}"))
+    for image in _fill([i for i in template["images"] if known(i)], values):
         kind = image.pop("kind")
         if "items" in image or "steps" in image:
             image.pop("photo", None)  # each item names its own; reviewers often add one here too
