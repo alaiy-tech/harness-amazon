@@ -657,7 +657,8 @@ def run(batches, reviewer="both", workers=3, group=100):
     if why := steps.run.check(sources=steps.run.PLATFORMS, destination="amazon_in_eshwar"):
         sys.exit(why)
     quick_variant()
-    pool, jobs = ThreadPoolExecutor(workers), ThreadPoolExecutor(3)
+    # photo cleaning waits minutes on Modal: it has its own workers, so reviewed products are built at once
+    pool, later, jobs = ThreadPoolExecutor(workers), ThreadPoolExecutor(2), ThreadPoolExecutor(3)
     busy = {}
 
     def start(key, where, fn, *args):
@@ -675,7 +676,7 @@ def run(batches, reviewer="both", workers=3, group=100):
             if not m["stopped"]:
                 open_ = [s for s in all_ if s["stage"] in OPEN]
                 for s in open_:
-                    start(s["pid"], pool, advance, s["pid"], reviewer)
+                    start(s["pid"], pool if s["stage"] == "sourced" else later, advance, s["pid"], reviewer)
                 listed = sum(count(s, "sent", "live", "held", "ok") for s in all_)
                 idle = not any(s["stage"] in ("sourced", "specced") for s in open_)
                 start((b, "send"), jobs, send, b, group, idle and not open_)
