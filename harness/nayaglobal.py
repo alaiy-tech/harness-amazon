@@ -57,7 +57,7 @@ def current(product_id, variant_id):
     try:
         # listing checks every variant: one read per product, or Nayaglobal rate limits us
         at, p = _recent.get(product_id, (0, None))
-        if time.monotonic() - at > 300:
+        if p is None or time.monotonic() - at > 300:
             p = product(product_id)
             _recent[product_id] = time.monotonic(), p
         return next((v for v in p["variants"] if v["id"] == variant_id), None)
