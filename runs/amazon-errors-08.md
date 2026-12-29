@@ -17,3 +17,6 @@ that hits it returns an error and is sent again. Nothing goes live half-saved.
 
 29 Dec, paused at 139 live listings (33 products): the 100521 hold on 101000003354600003 has cleared on read-back.
 No Amazon error codes and no ERROR issues. 133 with ASIN, 45 buyable, 6 still without ASIN.
+Lessons (shared store was full at 60): sewn slogan/brand labels are the main drop on corduroy and canvas totes (one
+MUMEI label dropped 60 variants); HANDBAG preview needs handbag_silhouette and structured capacity, inner, outer and
+size_info; OCR reads a size image's height arrowhead as Chinese (draw width only, or resample).
