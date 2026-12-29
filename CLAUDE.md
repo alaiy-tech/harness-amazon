@@ -65,6 +65,8 @@ A session can't read the percentage, so the parent session paces the day by how 
 - The goal is the final listing count, so spend Claude usage carefully: Haiku subagents do first-pass review and
   mechanical work, Sonnet takes only doubtful cases (brand, character, what ships) and checks a sample of 20 per batch;
   review once per product; send with list_feed; keep each subagent's context to its own products.
+- Tell every subagent in its brief: review only; never call claude-code-remote tools (no archive_session, no
+  send_message); return the result to the session that asked.
 
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
