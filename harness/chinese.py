@@ -1,6 +1,7 @@
 import hashlib
 import re
-from functools import cache
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -12,10 +13,16 @@ HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 _raw = {}  # md5 of the photo -> [[text, score, box], ...]
 
 
-@cache
+_model, _loading = None, threading.Lock()
+
+
 def _ocr():
-    from rapidocr import RapidOCR
-    return RapidOCR(params={"Global.log_level": "error", "EngineConfig.onnxruntime.intra_op_num_threads": 2})
+    global _model
+    with _loading:  # once per process, whichever thread asks first
+        if not _model:
+            from rapidocr import RapidOCR
+            _model = RapidOCR(params={"Global.log_level": "error", "EngineConfig.onnxruntime.intra_op_num_threads": 2})
+    return _model
 
 
 def _key(path):
@@ -23,7 +30,9 @@ def _key(path):
 
 
 def _local(path):
-    out = _ocr()(str(path))
+    ocr = _ocr()
+    with remote.gate():
+        out = ocr(str(path))
     boxes = np.asarray(out.boxes).tolist() if out.boxes is not None else []
     return [[t, float(s), b] for t, s, b in zip(out.txts or (), out.scores or (), boxes)]
 
@@ -32,6 +41,10 @@ def prefetch(paths):
     todo = {_key(p): p for p in paths}
     todo = {k: p for k, p in todo.items() if k not in _raw}
     if not todo:
+        return
+    if remote.reads_here():
+        with ThreadPoolExecutor(remote.workers()) as pool:
+            _raw.update(zip(todo, pool.map(_local, todo.values())))
         return
     try:
         out = remote.grouped("harness-ocr", "Reader", "read_many", [Path(p).read_bytes() for p in todo.values()])

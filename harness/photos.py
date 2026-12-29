@@ -3,7 +3,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from . import chinese, drawn, images, recolour, remote, run, translate
 
@@ -15,21 +15,32 @@ def _remote_upscale(jpgs):
     return remote.grouped("harness-upscale", "Upscaler", "upscale_many", jpgs)
 
 
-def upscale(paths):
+def _resize(p, sharpen=False):
+    im = Image.open(p).convert("RGB")
+    scale = SIZE / max(im.size)
+    im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+    (im.filter(ImageFilter.UnsharpMask(2, 60, 2)) if sharpen else im).save(p, quality=95)
+
+
+def upscale(paths, mains=()):
+    # PHOTO_UPSCALE: gpu (every photo, today), main (GPU for main images, a resize for the rest), resize or sharpen (no GPU)
+    how = remote.choice("PHOTO_UPSCALE", "gpu", "resize")
     small = [p for p in paths if max(Image.open(p).size) < SIZE]
-    if not small:
+    gpu = [p for p in small if how == "gpu" or (how == "main" and p in mains)]
+    for p in small:
+        if p not in gpu:
+            _resize(p, how == "sharpen")
+    if not gpu:
         return
     try:
-        for p, jpg in zip(small, _remote_upscale([Path(p).read_bytes() for p in small])):
+        for p, jpg in zip(gpu, _remote_upscale([Path(p).read_bytes() for p in gpu])):
             Path(p).write_bytes(jpg)
     except remote.OverLimit:
         raise
     except Exception as e:
         print("Modal upscaler failed, resizing instead:", e)
-        for p in small:
-            im = Image.open(p).convert("RGB")
-            scale = SIZE / max(im.size)
-            im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS).save(p, quality=95)
+        for p in gpu:
+            _resize(p)
 
 
 def _ink(before, after):
@@ -80,7 +91,7 @@ def _clean_one(path, out):
     return {"out": str(out), "why": None, "text": text, "plain": plain}
 
 
-def clean(paths, folder):
+def clean(paths, folder, mains=()):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     chinese.prefetch(paths)
@@ -93,13 +104,15 @@ def clean(paths, folder):
         if key not in by_hash:
             by_hash[key] = _clean_one(p, folder / f"{key}.jpg")
         done[p] = by_hash[key]
-    upscale([x for r in by_hash.values() for x in (r["out"], r.get("plain")) if x])
+    upscale([x for r in by_hash.values() for x in (r["out"], r.get("plain")) if x],
+            {done[p].get("plain") or done[p]["out"] for p in mains})
     return done
 
 
 def for_product(variants):
     paths = {v["id"]: images.fetch(v) for v in variants}
-    done = clean([p for ps in paths.values() for p in ps], images.WORK / variants[0]["product_id"] / "clean")
+    done = clean([p for ps in paths.values() for p in ps], images.WORK / variants[0]["product_id"] / "clean",
+                 [ps[0] for ps in paths.values() if ps])
     run.log_modal_work({vid: len(ps) for vid, ps in paths.items()})
     images.prefetch_masks([ps[0] for ps in paths.values()] + [r["out"] for r in done.values() if r["out"]])
     colours = recolour.carriers({vid: ps[0] for vid, ps in paths.items()})

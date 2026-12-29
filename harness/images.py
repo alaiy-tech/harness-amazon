@@ -6,6 +6,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -20,7 +21,7 @@ from .config import ROOT, env
 
 WORK = ROOT / "work"
 AI_LOG = ROOT / "logs" / "ai_image.jsonl"
-_session = None
+_session, _loading = None, threading.Lock()
 
 
 def fetch(variant):
@@ -100,11 +101,13 @@ def _remove(im):
     global _session
     import onnxruntime
     from rembg import new_session, remove
-    if not _session:
-        opts = onnxruntime.SessionOptions()
-        opts.intra_op_num_threads = 2  # parallel batches oversubscribed the Mac with one thread per core each
-        _session = new_session("isnet-general-use", sess_opts=opts)
-    return np.array(remove(im, session=_session, post_process_mask=True))
+    with _loading:  # once per process
+        if not _session:
+            opts = onnxruntime.SessionOptions()
+            opts.intra_op_num_threads = 2  # parallel batches oversubscribed the Mac with one thread per core each
+            _session = new_session("isnet-general-use", sess_opts=opts)
+    with remote.gate():
+        return np.array(remove(im, session=_session, post_process_mask=True))
 
 
 _masks = {}  # md5 of the RGB pixels -> product mask
@@ -118,6 +121,10 @@ def prefetch_masks(paths):
     todo = {_mask_key(_rgb(p)): p for p in dict.fromkeys(paths)}
     todo = {k: p for k, p in todo.items() if k not in _masks}
     if not todo:
+        return
+    if remote.reads_here():
+        with ThreadPoolExecutor(remote.workers()) as pool:
+            list(pool.map(lambda p: product_mask(_rgb(p)), todo.values()))
         return
     try:
         out = remote.grouped("harness-ocr", "Masker", "mask_many", [Path(p).read_bytes() for p in todo.values()])

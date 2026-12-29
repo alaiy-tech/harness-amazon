@@ -45,6 +45,11 @@ def gateway(monkeypatch):
             files[Key] = Body
 
     class Cls:
+        @classmethod
+        def with_options(cls, scaledown_window):
+            seen.append(("scaledown", scaledown_window))
+            return cls
+
         def __getattr__(self, method):
             def call(items):
                 seen.append((method, len(items)))
@@ -72,6 +77,12 @@ def test_photos_come_back_in_order_in_groups_of_8(gateway):
     jpgs = [bytes([0xFF, n]) for n in range(20)]
     assert remote.grouped("harness-upscale", "Upscaler", "upscale_many", jpgs) == [j + b"!" for j in jpgs]
     assert sorted(n for _, n in gateway.seen) == [4, 8, 8]
+
+
+def test_a_batch_can_keep_its_containers_warm_longer(gateway, monkeypatch):
+    monkeypatch.setenv("PHOTO_SCALEDOWN", "9999")
+    remote.grouped("harness-upscale", "Upscaler", "upscale_many", [b"a"])
+    assert gateway.seen == [("scaledown", 300), ("upscale_many", 1)]
 
 
 def test_modals_bill_is_asked_once_a_minute_and_kept_while_it_refuses(gateway, monkeypatch):
