@@ -20,8 +20,7 @@ def test_reading_here_leaves_the_other_work_on_modal(monkeypatch, tmp_path):
     from PIL import Image
 
     from harness import chinese, images
-    monkeypatch.setenv("PHOTO_READ", "local")
-    _no_modal(monkeypatch)
+    _no_modal(monkeypatch)  # reading here is the default
     monkeypatch.setattr(chinese, "_local", lambda p: [["hi", 0.9, [[0, 0], [9, 0], [9, 9], [0, 9]]]])
     monkeypatch.setattr(chinese, "_raw", {})
     monkeypatch.setattr(images, "_masks", {})

@@ -60,7 +60,7 @@ _done = {}
 def english(texts):
     new = [t for t in dict.fromkeys(texts) if t not in _done]
     if new:
-        way = choice("PHOTO_TRANSLATE", "modal", "local")
+        way = choice("PHOTO_TRANSLATE", "openrouter", "local")  # rare now (image ladder): no GPU kept for it
         try:
             out = globals()[WAYS[way]](new)
         except OverLimit:

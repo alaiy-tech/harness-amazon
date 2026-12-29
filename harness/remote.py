@@ -52,7 +52,7 @@ def choice(name, modal, own):
 
 
 def reads_here():
-    return choice("PHOTO_READ", "modal", "local") == "local"  # text reading and masks need no GPU
+    return choice("PHOTO_READ", "local", "local") == "local"  # no GPU needed; same results as Modal on 183 photos (29 Dec 2026)
 
 
 def workers():
