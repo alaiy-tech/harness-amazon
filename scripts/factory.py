@@ -213,13 +213,14 @@ def answer(s, kind, reviewer):
     got = read(folder / f"{kind}.json")
     waiting = read(task)
     alone = reviewer == "both" and not (waiting or {}).get("doubt") and time.time() - asked() > NOBODY and time.time() - s["at"][s["stage"]] > NOBODY
-    if got is None and (alone or (reviewer == "openrouter" and not waiting)):
+    if got is None and (alone or (reviewer == "openrouter" and not (waiting or {}).get("doubt"))):  # a doubt waits for Claude
         try:
             from harness import review
         except ImportError:  # no OpenRouter reviewer here: Claude's queue is all there is
             if not waiting:
                 ticket(s, kind)
             return None
+        ticket(s, kind, via="openrouter")  # writes the hints the reviewer reads; `queue` leaves these alone
         got = getattr(review, kind)(s["pid"]) or read(folder / f"{kind}.json")
         if not isinstance(got, dict):
             raise RuntimeError(f"review.{kind} gave nothing")
@@ -271,7 +272,7 @@ def advance(pid, reviewer):
     except remote.OverLimit as e:
         stop(s["batch"], f"photo spend limit: {e}")
     except Exception as e:
-        if "Bets store failed" in str(e):
+        if "Bets store failed" in str(e) or "review spend cap" in str(e):
             return stop(s["batch"], str(e)[:300])
         s["errors"] = s.get("errors", 0) + 1
         log(s["batch"], pid, s["stage"], "failed:", repr(e)[:300])
@@ -923,7 +924,7 @@ def queue(batch=None, n=None):
     india = time.gmtime(now + 5.5 * 3600).tm_hour
     tasks = {p: t for p in QUEUE.glob("*-*.json") if (t := read(p)) and (not batch or t["batch"] == batch)}
     # answered, waiting for the factory to pick it up: its subagent is no longer out
-    tasks = {p: t for p, t in tasks.items() if not Path(t["write"]).exists()}
+    tasks = {p: t for p, t in tasks.items() if not Path(t["write"]).exists() and not t.get("via")}
     busy = {t.get("handed") for t in tasks.values() if now - t.get("handed", 0) < HANDED}
     n = claude["day" if 9 <= india < 19 else "night"] - len(busy) if n is None else n
     groups = {}
