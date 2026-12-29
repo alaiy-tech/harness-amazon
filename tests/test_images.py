@@ -107,3 +107,14 @@ def test_holes_eaten_into_a_product_are_filled_but_a_real_opening_stays():
     rgba = np.dstack([np.where(alpha[..., None] > 0, photo, 0), alpha])  # the cutter blanks what it cuts
     out = images._fill_holes(photo, rgba)
     assert (out[60:80, 60:80] == (30, 30, 30, 255)).all() and (out[110:140, 110:140, 3] == 0).all() and (out[:40, :, 3] == 0).all()
+
+
+def test_a_product_running_out_of_the_photo_is_seen():
+    strip = np.eye(200, dtype=bool)
+    for i in range(1, 30):
+        strip |= np.eye(200, k=i, dtype=bool)
+    whole = np.zeros((200, 200), bool)
+    whole[40:160, 40:160] = True
+    panel = np.zeros((200, 200), bool)
+    panel[10:190] = True
+    assert images.cut_by_photo(strip) and not images.cut_by_photo(whole) and not images.cut_by_photo(panel)

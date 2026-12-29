@@ -436,7 +436,9 @@ def _fill(x, values):
 def _build(vid, template, values):
     # one variant's images and draft from the product's template
     main = str(images.WORK / vid / "main.jpg")
-    images.prep(values["photo"], main, **({"mode": "cutout"} | _fill(values.get("main") or template.get("main") or {}, values)))
+    made = images.prep(values["photo"], main, **({"mode": "cutout"} | _fill(values.get("main") or template.get("main") or {}, values)))
+    if made and made.get("cut_by_photo"):
+        raise ValueError("main image: the product runs out of the photo's edge, so part of it is cut off: use another photo that shows all of it, or leave the variant out")
     if (n := price.unit_of(vid)[1]) > 1:
         drawn.pack_image(main, n, main)  # the main shows exactly what ships
     built, values = [main], values | {"built_main": main}

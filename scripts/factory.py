@@ -630,7 +630,9 @@ def unpark(batch, log_file):
         elif m := re.search(rf" {batch} sourced (.+?) \d+ of \d+ products", line):
             back |= {pid: m[1] for pid in waiting}
             waiting = []
-    back = {p: t for p, t in back.items() if not (WORK / p / "state.json").exists()}
+    # batches log side by side: only what this batch itself passed over
+    mine = set(meta(batch)["skip"])
+    back = {p: t for p, t in back.items() if p in mine and not (WORK / p / "state.json").exists()}
     edit_meta(batch, lambda m: m.update(skip=[p for p in m["skip"] if p not in back], retry=(m.get("retry") or {}) | back,
                                         supply="" if back else m["supply"]))
     print(json.dumps({"batch": batch, "unparked": len(back)}))

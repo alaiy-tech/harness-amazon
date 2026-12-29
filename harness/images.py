@@ -168,7 +168,19 @@ def _fill_holes(photo, rgba):
     return out
 
 
+def cut_by_photo(mask):
+    # the product runs out of the picture (a strip corner to corner): it covers part of an edge. All of an edge, or most of two
+    # opposite ones alike, is a panel that fills its photo.
+    top, bottom, left, right = [float(side.mean()) for side in (mask[0], mask[-1], mask[:, 0], mask[:, -1])]
+    part = lambda x, other: 0.03 < x < 0.9 and not (min(x, other) > 0.5 and abs(x - other) < 0.05)
+    return part(top, bottom) or part(bottom, top) or part(left, right) or part(right, left)
+
+
 def _cutout(im):
+    return _on_white(_cut_rgba(im))
+
+
+def _cut_rgba(im):
     rgba = _fill_holes(np.array(im.convert("RGB")), _remove(im))
     solid = (rgba[:, :, 3] > 20).astype(np.uint8)
     n, labels, stats, _ = cv2.connectedComponentsWithStats(solid, 8)
@@ -182,6 +194,10 @@ def _cutout(im):
             inside = cv2.pointPolygonTest(hull, (float(cx), float(cy)), False) >= 0
             if i != largest and areas[i - 1] < 0.15 * areas.max() and not inside:
                 rgba[labels == i, 3] = 0
+    return rgba
+
+
+def _on_white(rgba):
     ys, xs = np.where(rgba[:, :, 3] > 20)
     if not len(xs):
         raise ValueError("empty cutout")
@@ -218,7 +234,9 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
     if crop:
         x0, y0, x1, y1 = _px(crop, w, h)
         a = a[y0:y1, x0:x1]
-    product = _cutout(Image.fromarray(a)) if mode == "cutout" else _trim_white(a)
+    rgba = _cut_rgba(Image.fromarray(a)) if mode == "cutout" else None
+    cut = cut_by_photo(rgba[:, :, 3] > 128 if mode == "cutout" else a.min(axis=2) < 235)
+    product = _on_white(rgba) if mode == "cutout" else _trim_white(a)
     scale = size * fill / max(product.size)
     product = product.resize((max(1, round(product.width * scale)), max(1, round(product.height * scale))), Image.LANCZOS)
     canvas = Image.new("RGB", (size, size), "white")
@@ -227,7 +245,7 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
     canvas.save(out, quality=92, subsampling=0)
     c = np.array(canvas)
     border = np.concatenate([c[0], c[-1], c[:, 0], c[:, -1]])
-    return {"out": out, "upscale": round(scale, 2), "border_pure_white": bool((border == 255).all()),
+    return {"out": out, "cut_by_photo": cut, "upscale": round(scale, 2), "border_pure_white": bool((border == 255).all()),
             "warn": "enlarged over 2.5x: lower fill or crop less (R69)" if scale > 2.5 else ""}
 
 

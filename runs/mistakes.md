@@ -14,7 +14,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Main showed a stack of sheets, one ships | Nobody compared the main with the unit count; the factory's own check counts separate items, not a stack | brief |
 | 29 Dec 2026 | White patches inside dark and pale products; a black tile came out with empty panels | Background removal cut holes inside the product (19% of one panel) | code: `_fill_holes` puts back what the product encloses from the photo; a real opening (a handle) stays |
 | 29 Dec 2026 | Skirting strip mains showed only a plant leaf from the room photo | Background removal keeps what it thinks is the subject in a room scene | brief; open in code: a main should come from a photo already on white |
-| 29 Dec 2026 | Strips and rolls cut off straight by the photo's edge | The supplier's own photo is cropped there | brief; Haiku caught a gold roll and passed a pink strip, so the look before sending stays on |
+| 29 Dec 2026 | Strips and rolls cut off straight by the photo's edge; Haiku passed one twice | The supplier's own photo is cropped there | code: `cut_by_photo` refuses such a main (right on 8 of 8 real photos) |
 | 29 Dec 2026 | Size image mixed product and parcel size (film 100 x 45 x 2.5 cm) | The packet's `dimensions` are the packed parcel | brief |
 | 29 Dec 2026 | No size image for hanging plants though the length is stated | The size drawing needed a width | code: a length alone is enough |
 | 29 Dec 2026 | Fine-leaved plant refused as `ragged_edge` | The edge check reads thin leaves as a bad cutout | open: use another variant; never switch the check off |
@@ -44,6 +44,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Haiku passed images that were not fit to send | Its image check is weaker than its text work | code: `"look": true` in `rules/factory.json` holds every product until `factory.py seen <product>` |
 | 29 Dec 2026 | "Live" was reported for listings Amazon had only accepted | Our store sets `live` on acceptance | code: `scripts/done.py` counts buyable, clean at 48 hours, clean at 7 days |
 | 29 Dec 2026 | A rule of ours (900 characters, R51) was about to be loosened to save a review | Took the quick way out | rule: fix the output, never the rule; near misses are finished in code |
+| 29 Dec 2026 | `unpark` gave the same products to two themes | Batches log side by side in one file | code: only what that batch itself passed over |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 
