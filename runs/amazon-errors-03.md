@@ -8,6 +8,7 @@ No Amazon error codes or 100521 holds so far.
 drawstring fleece nests 1010000065890 (35).
 
 29 Dec 02:30 UTC: 72 live (+18 cat caves 1010000839653, cat in main with disclaimer image). No holds, no errors.
+29 Dec 02:50 UTC: 132 live (+60 pet blanket mats 1010000600730). Read-back: 0 held, no errors.
 
 ## Held or dropped by us (not Amazon)
 - 1010000067437: sewn leather logo patch on the product.
