@@ -17,6 +17,7 @@ def world(tmp_path, monkeypatch, cloud):
     w = types.SimpleNamespace(sent=[], problems={}, listings={}, feed={})
     for name in ("WORK", "META", "QUEUE", "CONFIG", "LEDGERS"):
         monkeypatch.setattr(factory, name, tmp_path / name.lower())
+    monkeypatch.setattr(factory, "HOLD_SENDS", tmp_path / "hold_sends")
     factory.LEDGERS.mkdir()
     factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"], "wide": ["basket"]}}))
     photo = tmp_path / "p.jpg"
@@ -357,3 +358,13 @@ def test_price_line(tmp_path, monkeypatch):
     monkeypatch.setattr(factory.server, "demand", lambda term: {"prices": [100, 200, 900]})
     assert factory.line("29", "box") == factory.price.MAX_ASP
     assert factory.line("10", "box") == 400
+
+
+def test_nothing_is_sent_while_sending_is_on_hold(world):
+    factory.HOLD_SENDS.write_text("")
+    factory.save({"pid": "p1", "batch": "29", "term": "box", "stage": "ready", "at": {}, "variants": {"p1a": {"s": "ok"}}})
+    factory.write(factory.WORK / "p1/drafts.json", {"p1a": {"product_type": "STORAGE_BOX"}})
+    assert factory.send("29", force=True) == 0 and not world.sent
+    factory.HOLD_SENDS.unlink()
+    factory.send("29", force=True)
+    assert world.sent == [["p1a"]]

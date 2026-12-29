@@ -42,6 +42,7 @@ from harness import amazon, bets, chinese, images, nayaglobal, price, remote
 WORK = steps.WORK
 META = WORK / "_factory"
 QUEUE = WORK / "_queue"
+HOLD_SENDS = META / "hold_sends"  # while this file is there nothing is sent to Amazon
 CONFIG = ROOT / "rules/factory.json"
 BRIEF = ROOT / "scripts/factory_brief.md"
 LEDGERS = ROOT / "runs"
@@ -624,6 +625,8 @@ def send(batch, group=100, force=False):
 
 
 def to_send(batch, group, force):
+    if HOLD_SENDS.exists():  # a person looks first: everything up to sending goes on
+        return [], {}
     held = held_terms(batch)
     ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["term"] not in held and s["pid"] not in _sending]
     drafts = {}
