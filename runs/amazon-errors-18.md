@@ -33,6 +33,6 @@ Also not sent: 14 butterfly drafts (need the user's approval in the session).
 <!-- factory -->
 | code | message | product type | cause | fix | count |
 |---|---|---|---|---|---|
-| 100521 | We are reviewing this listing to determine if any additional information is required. Please allow up to 48 hours for this process to complete. You will be notified here if your action is needed, otherwise the listing will be published. | PRODUCT | first on 101000047564900012 (read-back, 29 Dec 20:40) | held for review: no more of this product or its search term until it clears | 1 |
+| 100521 | We are reviewing this listing to determine if any additional information is required. Please allow up to 48 hours for this process to complete. You will be notified here if your action is needed, otherwise the listing will be published. | PRODUCT | first on 101000047564900012 (read-back, 29 Dec 20:40) | held for review: no more of this product or its search term until it clears | 6 |
 | 18146 | Trademark misuse | PRODUCT | first on 101000047564900012 (read-back, 29 Dec 21:02) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
 <!-- /factory -->

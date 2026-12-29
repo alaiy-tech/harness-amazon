@@ -48,7 +48,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Variants with the same photo whose options are only a maker's model name ("Feilong", "EF1") are one listing: keep the cheapest, drop the rest as "same as <id>".
 - A photo with a frame, hanger or stand that does not ship is no main: crop inside it, or use another photo; otherwise drop the variant.
 - Size arrows or colour labels printed beside the product don't drop a variant: `"main": {"mode": "cutout", "crop": [...]}` takes them off. That same photo, cropped to
-  the product and its arrows, is also the best size image: use it as an `inuse` with a caption ("Bag size: 25.5 x 14 cm") instead of drawing one.
+  the product and its arrows, is also the best size image: use it as an `inuse` with a caption ("Bag size: 25.5 x 14 cm") instead of drawing one. The frame is 8 wide by 7 high: a crop of another shape loses its sides.
 - A product photographed at an angle, or with a strap sticking out, gets no drawn arrow: the figure would be wrong. Give `dims` without `width_cm`.
 - Flat stickers on a white sheet (stars, dots, letters): never `cutout`, it eats them: `"main": {"mode": "pad", "crop": [...]}` just inside the sheet's outline.
 - A rectangular panel, tile or sheet seen straight on, on any background: `"main": {"mode": "crop", "crop": [x0, y0, x1, y1]}` exactly along its own edges. It keeps

@@ -351,7 +351,7 @@ def corrected(s):
     if s["stage"] not in ("photographed", "specced", "checked") or not (mine := read(folder / "mine.json")):
         return
     mine["template"] = {"photo_notes": "built by the factory from the supplier's own photos", "notes": f"Batch {s['batch']} {THEMES.get(s['batch'])}"} | mine["template"]
-    write(folder / "spec.json", merged(mine))
+    write(folder / "spec.json", merged(mine, {p for v in read(folder / "photos.json") or [] for p in v["photos"]}))
     for name in ("mine.json", "fix.json", "verdict.json"):
         (folder / name).unlink(missing_ok=True)
     for vid in mine["variants"]:  # what only failed to build gets another try; what a reviewer dropped stays out
