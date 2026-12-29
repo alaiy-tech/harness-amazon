@@ -459,3 +459,9 @@ def test_a_part_must_be_sold_as_a_part(world):
     problems = factory.read(factory.WORK / "box2/fix.json")["problems"]
     assert "part only" in json.dumps(problems["box2a"]) and "box2b" not in problems
     assert factory.part_only("Pearl feather replacement head") and not factory.part_only("Wand + 5 replacement heads")
+
+
+def test_no_word_three_times_in_a_title():
+    assert factory.no_thrice("BLUETAILS Cat Feather Wand | Feather Head | Purple Feather") == "BLUETAILS Cat Feather Wand | Feather Head | Purple"
+    assert factory.no_thrice("A Cat Toy | Cat Ball | Cat | 30 x 30 cm") == "A Cat Toy | Cat Ball | 30 x 30 cm"
+    assert factory.no_thrice("Cat Mat for Sofa for Wall for Door | 60 x 60 cm") == "Cat Mat for Sofa for Wall for Door | 60 x 60 cm"

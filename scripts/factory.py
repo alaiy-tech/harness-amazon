@@ -425,6 +425,23 @@ def topped_up(text):
     return text
 
 
+SMALL = set("a an and at by cm for from g in kg ml mm of on or pcs the to with x".split())
+
+
+def no_thrice(title):
+    # Amazon refuses a title with one word more than twice (100470): the later repeats go
+    seen = Counter()
+
+    def keep(m):
+        word = m[0].lower()
+        if word in SMALL or not word.isalpha():
+            return m[0]
+        seen[word] += 1
+        return m[0] if seen[word] <= 2 else ""
+    parts = [re.sub(r"\s+", " ", re.sub(r"\w+", keep, p)).strip(" -,") for p in title.split("|")]
+    return " | ".join(p for p in parts if p)
+
+
 def no_kitty(d):
     # the brand check reads "kitty" as Hello Kitty and refuses the listing
     swap = lambda text: re.sub(r"\bkitty\b", lambda m: "Kitten" if m[0][0] == "K" else "kitten", text, flags=re.I)
@@ -441,6 +458,7 @@ def build(s, reviewer):
         drafts, failed = steps.build(s["pid"], folder / "spec.json")
     for d in drafts.values():  # too long is cut at a sentence or a word; a little short gets a line that holds for any listing, shorter goes back
         no_kitty(d)
+        d["title"] = no_thrice(d["title"])
         d["description"] = topped_up(d["description"])
         if len(d["description"]) > 1100:
             d["description"] = d["description"][:1100].rsplit(". ", 1)[0] + "."
