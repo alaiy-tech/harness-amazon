@@ -37,6 +37,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   alone, and keep the hand photo for `inuse`; if there is none, leave the variant out. Other things in the photo (a book, a phone, flowers, a branded box): always give `"main": {"mode":
   "cutout", "crop": [l, t, r, b]}` around the product alone. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
   Options that are different things (feather, fish and rope heads; box, bag): the shared title, bullets and box name must be true for every one, so put the differing words in a per-variant field.
+  Never write "supplier" or "listed as" in the text: state the fact plainly or leave it out.
   Children's sizes of an adult product (hats, clothes, bags) are left out: every theme here is for adults or pets.
   A white or clear rod, cord or part that joins two others vanishes on the white main and leaves them floating apart: drop that variant.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product

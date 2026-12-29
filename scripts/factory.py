@@ -420,6 +420,8 @@ def text_problems(d):
     out += [f"bullet {i} is {len(b)} characters, at most 150" for i, b in enumerate(d["bullets"], 1) if len(b) > 150]
     if len(d["description"]) < 900:
         out.append(f"description is {len(d['description'])} characters, add about {(1000 - len(d['description'])) // 6} words to reach 900 to 1,100")
+    if "supplier" in " ".join([d["title"], *d["bullets"], d["description"]]).lower():
+        out.append("the text mentions the supplier: state the fact plainly or leave it out")
     return out
 
 

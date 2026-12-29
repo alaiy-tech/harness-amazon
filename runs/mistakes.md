@@ -30,6 +30,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Every hat came back from the build for the missing field special_size_type, one paid fix round each | The build fills in "Standard" itself |
 | 30 Dec | Hat size one_size, alone or as a range: refused by Amazon's preview (90248, 90004205); two rounds lost by guessing | The build writes free_size. Guard for any refused value: read what a live listing of that product type carries (`amazon.listing(sku)`) before trying another |
 | 30 Dec | "Feather wand" text on options with a fish or a rope head: 6 of 9 dropped at the check | Brief: shared text must be true for every option |
+| 30 Dec | Bullets and description told the shopper "the supplier lists it as windproof" (one hat, caught at the check) | The build refuses any text with "supplier"; brief says so |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
