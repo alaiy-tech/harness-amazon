@@ -60,6 +60,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | A 75,000-token review ended in dropping all 16 variants | No option names, and their own photos had been dropped for Chinese text | code: such variants are dropped before the review |
 | 29 Dec 2026 | 4 good plants dropped for a "ragged edge" | The outline check was made for hard products | code: not applied to artificial plants |
 | 29 Dec 2026 | "Green Radish Leaf", "Black Basin" in plant titles | The supplier's machine-translated names copied | brief: use the name shoppers use (pothos, pot), read off the photo |
+| 29 Dec 2026 | 35 films rebuilt for nothing: a verdict had the height removed, Amazon requires it | The brief forbade the parcel's thickness without saying what to give instead | brief: a sheet's height is its own thickness |
+| 29 Dec 2026 | A fern (3 variants) dropped for a missing `included_components` | Two fix rounds did not add it | code: filled in for artificial plants |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

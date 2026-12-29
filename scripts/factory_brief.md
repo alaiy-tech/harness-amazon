@@ -44,6 +44,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - A rectangular panel, tile or sheet seen straight on, on any background: `"main": {"mode": "crop", "crop": [x0, y0, x1, y1]}` exactly along its own edges. It keeps
   the photo as it is: no holes, and size text or banners beside it stay out. Never `inpaint` text that touches the product: it smears into it.
 - Option names are machine translations: write the name an Indian shopper would type ("green radish" is pothos, "basin" is a pot, "wathet" light blue), checked against the photo.
+- `item_dimensions` needs all three of length, width and height (Amazon refuses it without): for a film, sticker or sheet the height is its own thickness
+  (0.1 cm when none is stated, with a `check`), never the thickness of the roll or parcel. A verdict never asks to remove one of the three.
 - A photo taken in the dark (glowing dots or stars on black) is never a main: use one in daylight, or leave the variant out. It may be the in-use image.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
