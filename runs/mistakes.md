@@ -101,6 +101,9 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Main cut flat at the bottom: a crop meant to leave out a colour label sliced the product | When the label does not touch the product, paint it out with an `inpaint` box and leave `crop` alone |
 | 30 Dec | `scripts/try_mains.py <pid>` cuts out every variant's own photo onto one numbered sheet before any reviewer starts | Shows in 30 seconds, for about 1,500 tokens, which mains work; the reviewer names options from that sheet instead of opening 20 photos |
 | 30 Dec | 'Shown on a hand' products filled the cleaning queue and two themes got no photos done for an hour | Order the themes so a stuck one is last, and put search terms whose photos can't be used at the end of its list |
+| 30 Dec | Simple products (one design in several colours) don't need a reviewer: look at the `try_mains.py` sheet and write the text with `scripts/hand_spec.py` | About 2,000 tokens against 120,000 to 200,000 for a Haiku reviewer; `preflight.py` then checks it with Amazon |
+| 30 Dec | A strap's flowers were read as printed figures and the whole strap was painted out | `factory.py` `figures()` now ignores a box over a quarter of the photo |
+| 30 Dec | A size image put '2 cm' across a loop 5 cm wide; a features image called a flower photo 'clasp' | Reviewers wrote captions for photos they had not opened. Check that the arrow spans what the figure means; crop close-ups from the option's own main |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
