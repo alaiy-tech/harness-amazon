@@ -42,7 +42,15 @@ def description_photos(variant, limit=12):
             if "310x310" not in u and "gview" not in u][:limit]
     folder = WORK / variant["id"] / "description"
     folder.mkdir(parents=True, exist_ok=True)
-    return fetch({"id": f"{variant['id']}/description", "images": urls})
+    return [p for p in fetch({"id": f"{variant['id']}/description", "images": urls}) if _opens(p)]
+
+
+def _opens(path):
+    try:
+        Image.open(path).size
+        return True
+    except OSError:  # the shop's image is gone and an error page was saved in its place
+        return False
 
 
 def _rgb(path):
