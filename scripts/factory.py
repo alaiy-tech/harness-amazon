@@ -320,8 +320,9 @@ def spec(s, reviewer):
     # size figures printed on a main are painted out from the text reading: a reviewer's guessed boxes smear the product
     for v in got["variants"].values():
         main = {**(t.get("main") or {}), **(v.get("main") or {})}
-        if printed := figures(v["photo"]):
-            v["main"] = {**main, "inpaint": printed}
+        if printed := figures(v["photo"]):  # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
+            small = [b for b in main.get("inpaint") or [] if len(b) == 4 and (b[2] - b[0]) * (b[3] - b[1]) < .02]
+            v["main"] = {**main, "inpaint": [*small, *printed]}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
