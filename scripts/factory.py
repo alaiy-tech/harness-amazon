@@ -54,6 +54,7 @@ READBACK_AFTER = 5 * 60
 READBACK_EVERY = 10 * 60
 HELD_EVERY = 3600
 NOT_BUYABLE_AFTER = 24 * 3600
+SENDS = 4  # feeds waiting for Amazon's report at once
 MISSING_AFTER = 3 * 3600
 MAX_WAIT = 15 * 60  # ready drafts go even when the group is not full
 TEXT_PROBLEM = re.compile(r"^(description|title over|missing attributes|\d{3,})")
@@ -506,9 +507,23 @@ def held_terms(batch):
 
 # ---- sending, reading back, the ledger and the stops
 
+_sending, _choosing = set(), threading.Lock()
+
+
 def send(batch, group=100, force=False):
+    # several sends run side by side (Amazon's feed report can take half an hour): each takes its own products
+    with _choosing:
+        ready, drafts = to_send(batch, group, force)
+        _sending.update(s["pid"] for s in ready)
+    try:
+        return deliver(batch, ready, drafts) if drafts else 0
+    finally:
+        _sending.difference_update(s["pid"] for s in ready)
+
+
+def to_send(batch, group, force):
     held = held_terms(batch)
-    ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["term"] not in held]
+    ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["term"] not in held and s["pid"] not in _sending]
     drafts = {}
     for s in ready:
         mine = {vid: d for vid, d in (read(WORK / s["pid"] / "drafts.json") or {}).items() if s["variants"][vid]["s"] == "ok"}
@@ -522,9 +537,13 @@ def send(batch, group=100, force=False):
     ready = [s for s in ready if s["stage"] == "ready"]
     waited = time.time() - min([s["at"].get("ready", time.time()) for s in ready] or [time.time()])
     if not drafts or (len(drafts) < group and waited < MAX_WAIT and not force):
-        return 0
+        return [], {}
     for s in ready:
         move(s, "sending")
+    return ready, drafts
+
+
+def deliver(batch, ready, drafts):
     out = server.list_feed(drafts, run_name=f"batch {batch}")
     if "refused" in out:
         stop(batch, "list_feed refused: " + out["refused"])
@@ -702,7 +721,7 @@ def run(batches, reviewer="both", workers=3, group=100):
         sys.exit(why)
     quick_variant()
     # photo cleaning waits minutes on Modal: it has its own workers, so reviewed products are built at once
-    pool, later, jobs = ThreadPoolExecutor(workers), ThreadPoolExecutor(2), ThreadPoolExecutor(3)
+    pool, later, jobs, senders = ThreadPoolExecutor(workers), ThreadPoolExecutor(2), ThreadPoolExecutor(3), ThreadPoolExecutor(SENDS)
     busy = {}
 
     def start(key, where, fn, *args):
@@ -723,7 +742,8 @@ def run(batches, reviewer="both", workers=3, group=100):
                     start(s["pid"], pool if s["stage"] == "sourced" else later, advance, s["pid"], reviewer)
                 listed = sum(count(s, "sent", "live", "held", "ok") for s in all_)
                 idle = not any(s["stage"] in ("sourced", "specced") for s in open_)
-                start((b, "send"), jobs, send, b, group, idle and not open_)
+                for slot in range(SENDS):
+                    start((b, "send", slot), senders, send, b, group, idle and not open_)
                 if len(open_) < AHEAD and listed < config(b)["target"] and not m["supply"].startswith("exhausted"):
                     start(("all", "source"), jobs, source, b)
         write(META / "run.json", {"pid": os.getpid(), "at": int(time.time()), "batches": batches, "reviewer": reviewer,

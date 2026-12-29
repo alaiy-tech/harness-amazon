@@ -263,3 +263,15 @@ def test_a_listing_nobody_can_buy_yet_is_not_live(world):
     factory.save(s | {"read_at": 0})
     factory.readback("29")
     assert factory.state("box2")["stage"] == "done"
+
+
+def test_two_sends_at_once_take_different_products(world, monkeypatch):
+    monkeypatch.setattr(factory.nayaglobal, "search", lambda term, page, platform: ([{"id": f"p{n}", "title": "x"} for n in (2, 3)] if page == 1 else [], False))
+    factory.source("29")
+    to_ready("p2", world)
+    ready, drafts = factory.to_send("29", 1, True)
+    factory._sending.update(s["pid"] for s in ready)  # the first send is waiting for Amazon's report
+    to_ready("p3", world)
+    assert factory.send("29", force=True) == 2 and world.sent == [["p3a", "p3b"]]
+    assert factory.state("p2")["stage"] == "sending"
+    factory._sending.clear()
