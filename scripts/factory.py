@@ -386,6 +386,9 @@ def advance(pid, reviewer):
 
 def photograph(s, reviewer):
     folder = WORK / s["pid"]
+    # the theme's skip words may have grown since it was sourced: cleaning is the slow step
+    if hit := re.search(config(s["batch"])["skip"], (read(folder / "packet.json") or {}).get("title") or "", re.I):
+        return move(s, "dropped", why=f"theme leaves out: {hit.group()}")
     steps.photos(s["pid"])
     short = [v["id"] for v in read(folder / "photos.json") if not v["photos"]]  # 1 or 2 list with our drawn images
     drop(s, short, "no photo left after cleaning")
@@ -963,6 +966,8 @@ def readback(batch):
             family(s, asp)
             move(s, "done")
             tidy(s)
+        elif s["stage"] == "held":  # the hold is over, the rest just isn't buyable yet: its term must not stay paused
+            move(s, "sent")
         else:
             save(s)
     stops(batch)

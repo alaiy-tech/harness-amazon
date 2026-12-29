@@ -239,6 +239,19 @@ def test_held_products_get_no_more_and_three_stop_the_batch(world, monkeypatch):
     assert (factory.LEDGERS / "amazon-errors-29.md").read_text().count("| 100521 |") == 1
 
 
+def test_a_hold_that_ended_in_a_removal_frees_its_term(world):
+    factory.source("29")
+    s = factory.state("box2")
+    ids = list(s["variants"])
+    factory.save(s | {"stage": "held", "sent_at": 1, "read_at": 0, "variants": {ids[0]: {"s": "held"}, ids[1]: {"s": "sent", "at": factory.time.time()}}})
+    world.listings = {ids[0]: {"summaries": [{"asin": "B1", "productType": "STORAGE_BOX"}], "issues": [{"code": "18146", "severity": "ERROR", "message": "Trademark misuse"}]},
+                      ids[1]: {"summaries": [{"asin": "B2", "productType": "STORAGE_BOX", "status": ["DISCOVERABLE"]}], "issues": []}}
+    factory.readback("29")
+    s = factory.state("box2")
+    assert s["stage"] == "sent" and s["variants"][ids[0]]["s"] == "failed" and s["variants"][ids[1]]["s"] == "sent"
+    assert not factory.held_terms("29")
+
+
 def test_a_redo_keeps_what_passed(world):
     factory.source("29")
     factory.advance("box2", "claude")
