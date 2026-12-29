@@ -49,7 +49,7 @@ def _save(canvas, out):
 
 
 def dims_text(dims):
-    return " x ".join(f"{d:g}" for d in dims) + " cm"
+    return " x ".join(f"{float(d):g}" for d in dims) + " cm"
 
 
 def size_image(photo, out, dims, width_cm, height_cm=None, crop=None):
@@ -62,10 +62,10 @@ def size_image(photo, out, dims, width_cm, height_cm=None, crop=None):
     canvas.paste(product, (x0, y0))
     x1, y1 = x0 + product.width, y0 + product.height
     _arrow(draw, (x0, y1 + 70), (x1, y1 + 70), colour)
-    draw.text(((x0 + x1) / 2, y1 + 150), f"{width_cm:g} cm", fill=colour, font=_font(64), anchor="mm")
+    draw.text(((x0 + x1) / 2, y1 + 150), f"{float(width_cm):g} cm", fill=colour, font=_font(64), anchor="mm")
     if height_cm:
         _arrow(draw, (x1 + 70, y0), (x1 + 70, y1), colour)
-        draw.text((x1 + 110, (y0 + y1) / 2), f"{height_cm:g} cm", fill=colour, font=_font(64), anchor="lm")
+        draw.text((x1 + 110, (y0 + y1) / 2), f"{float(height_cm):g} cm", fill=colour, font=_font(64), anchor="lm")
     return _save(canvas, out)
 
 
