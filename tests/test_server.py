@@ -529,7 +529,7 @@ def test_pack_main_passes_the_main_checks(tmp_path, n):
 
 
 def test_a_variant_without_a_size_only_loses_its_size_image(monkeypatch):
-    monkeypatch.setattr(server.images, "prep", lambda *a, **k: {})
+    monkeypatch.setattr(server.images, "prep_once", lambda *a, **k: {})
     for kind in ("size", "box"):
         monkeypatch.setitem(server.BUILDERS, kind, lambda vid, kind=kind, **k: kind)
     template = {"images": [{"kind": "size", "photo": "{built_main}", "dims": "{dims}"}, {"kind": "box", "items": []}],

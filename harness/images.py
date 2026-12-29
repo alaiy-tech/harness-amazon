@@ -2,10 +2,12 @@
 # qa_mains and ai_image.
 import re
 import base64
+import collections
 import hashlib
 import json
 import mimetypes
 import os
+import shutil
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -238,6 +240,24 @@ def _trim_white(a):
     if not len(xs):
         raise ValueError("nothing left after trim")
     return Image.fromarray(flood[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+
+
+_made, _making = {}, collections.defaultdict(threading.Lock)
+
+
+def prep_once(src, out, **how):
+    # the sizes of one product share a photo: its main is made once and copied
+    key = (str(src), Path(src).stat().st_mtime_ns, json.dumps(how, sort_keys=True))
+    with _making[key]:
+        first, made = _made.get(key, (None, None))
+        if first and first.exists() and first.stat().st_mtime_ns == made["mtime"]:
+            if Path(out) != first:
+                Path(out).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(first, out)
+            return made["result"] | {"out": out}
+        result = prep(src, out, **how)
+        _made[key] = Path(out), {"mtime": Path(out).stat().st_mtime_ns, "result": result}
+        return result
 
 
 def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):

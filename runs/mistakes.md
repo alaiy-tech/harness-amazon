@@ -53,6 +53,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Variants thrown away as `KeyError('dims')` | One variant without a stated size failed its whole build on the size image | code: only its size image is skipped |
 | 29 Dec 2026 | A Miffy lamp in a room photo, a panda set missing half its pandas, "raised 3D" on flat decals; Haiku refused the photo as another design and the "3D", but saw neither the lamp nor the missing pandas | Reviewers looked at the product, not around it; decals stuck on a wall can't be cut out | brief: look around the product; decals need a photo on a plain background |
 | 29 Dec 2026 | A star sheet's main came out as two green scraps | Background removal can't tell flat stickers on white from the background | code: a cutout that loses most of the product is refused; brief: crop and pad |
+| 29 Dec 2026 | Builds of many sizes took minutes, and each restart began them again | The same photo was cut out once per size (35 times for one film) | code: `prep_once` makes a photo's main once and copies it |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

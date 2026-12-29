@@ -130,3 +130,20 @@ def test_a_cutout_that_loses_part_of_a_product_on_black_is_seen():
     assert images.lost(255 - photo, without_moon) == 0 and images.lost(255 - photo, whole * 0) == 1
     photo[[0, -1]] = photo[:, [0, -1]] = 255  # a white frame line
     assert images.lost(photo, without_moon) > 0.03
+
+
+def test_one_photo_for_many_sizes_is_prepared_once(tmp_path, monkeypatch):
+    calls, real = [], images.prep
+    monkeypatch.setattr(images, "prep", lambda *a, **k: calls.append(a) or real(*a, **k))
+    src = tmp_path / "s.jpg"
+    photo = np.full((200, 200, 3), 255, np.uint8)
+    photo[60:140, 60:140] = (200, 30, 30)
+    Image.fromarray(photo).save(src)
+    outs = [str(tmp_path / v / "main.jpg") for v in "abc"]
+    for out in outs:
+        assert images.prep_once(str(src), out, mode="pad")["out"] == out
+    assert len(calls) == 1 and len({open(o, "rb").read() for o in outs}) == 1
+    Image.new("RGB", (10, 10)).save(outs[0])  # turned into a pack picture: it is not copied on
+    images.prep_once(str(src), outs[1], mode="pad")
+    images.prep_once(str(src), outs[2], mode="pad", fill=0.5)
+    assert len(calls) == 3
