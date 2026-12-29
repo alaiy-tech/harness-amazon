@@ -59,5 +59,37 @@
   "per_product": 40,
   "pages": 6,
   "target": 1500
+ },
+ "06": {
+  "terms": [
+   "scrapbook paper",
+   "washi tape",
+   "journal stickers",
+   "magnetic bookmark",
+   "sealing wax stamp set",
+   "photo album self adhesive",
+   "loose leaf binder rings",
+   "a5 diary notebook",
+   "sketchbook",
+   "planner notebook",
+   "bookmark tassel",
+   "rubber stamp set",
+   "sticky notes set",
+   "leather journal"
+  ],
+  "wide": [
+   "pen case pouch",
+   "correction tape decorative",
+   "refill paper a5",
+   "index tabs",
+   "gift journal set",
+   "card making kit",
+   "glitter gel pen set",
+   "craft punch"
+  ],
+  "skip": "electric|toy|battery|bluetooth|printer|laptop|anti-collision|waterproof tape|kitchen",
+  "per_product": 40,
+  "pages": 6,
+  "target": 1500
  }
 }
