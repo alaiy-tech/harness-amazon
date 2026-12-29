@@ -9,6 +9,7 @@ from harness import images
 for pid in sys.argv[1:]:
     spec = json.loads((batch.WORK / pid / "spec.json").read_text())
     vid = max(spec["variants"], key=lambda v: len(json.dumps(spec["variants"][v])))  # the longest text: a title over 150 shows here
+    spec["template"] = {"notes": "", "photo_notes": ""} | spec["template"]  # the factory fills these in
     try:
         d = server._build(vid, spec["template"], spec["variants"][vid])
     except Exception as e:

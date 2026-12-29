@@ -99,6 +99,8 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Clothes sizes refused (90004205, 90248) | Amazon's codes are x_s, s, m, l, x_l, 2x_l, 3x_l, 4x_l (not xs, xl, 2x), with no `size_to`; jackets need `closure` and `item_dimensions`; kimonos `care_instructions` and `size` |
 | 30 Dec | Amazon 100730: identical title, colour and brand already being processed | Text reused from a sister product needs its own title (name what differs). Reuse saved a 150,000-token reviewer on 3 gloves |
 | 30 Dec | Main cut flat at the bottom: a crop meant to leave out a colour label sliced the product | When the label does not touch the product, paint it out with an `inpaint` box and leave `crop` alone |
+| 30 Dec | `scripts/try_mains.py <pid>` cuts out every variant's own photo onto one numbered sheet before any reviewer starts | Shows in 30 seconds, for about 1,500 tokens, which mains work; the reviewer names options from that sheet instead of opening 20 photos |
+| 30 Dec | 'Shown on a hand' products filled the cleaning queue and two themes got no photos done for an hour | Order the themes so a stuck one is last, and put search terms whose photos can't be used at the end of its list |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
