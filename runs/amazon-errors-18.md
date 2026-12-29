@@ -28,3 +28,4 @@ rose vines (P1634). Third hold: 3 picture hook packs (101000033823800010-20PK, 0
 1 flower base hook 2-pack (101000032232600023-2PK; product 1010000322326): 2 of 12 products held, under the stop limit, no
 other errors. No more of those or like them: 15 screw pad 2-packs (1010000581267) reviewed but not sent.
 Also not sent: 14 butterfly drafts (need the user's approval in the session).
+- 18448 (warning: material, recommended_uses_for_product missing) on foam tiles and stickers: added to the live ones; the factory now fills in the use, reviewers the material.

@@ -53,6 +53,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Never write "the supplier", "listed as" or "as in the main photo" in shopper text: state the fact itself.
 - A variant photo that is a collage (a room on top, close-ups below) is not a reason to drop: crop it. Main: the largest clean close-up of the material (`crop` mode,
   inside its own edges, away from smudges); `inuse`: the room part with `crop`. Per-variant crops go in the variant's values, e.g. `"crop": "{room_crop}"`.
+- Put `material` in `extra` whenever the supplier states a believable one (PVC, polyethylene, foam): Amazon marks a listing down without it (18448).
 - A photo taken in the dark (glowing dots or stars on black) is never a main: use one in daylight, or leave the variant out. It may be the in-use image.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
