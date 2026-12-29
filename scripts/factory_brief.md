@@ -32,7 +32,9 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
   out by the factory from its text reading: write no `inpaint` for them. Other printed words: use the `_plain` copy if
-  listed. Arrows or dimension lines that cross the product: choose another photo of this variant if there is one. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
+  listed. Arrows or dimension lines that cross the product: choose another photo of this variant if there is one. A photo with a hand, fingers, a person or a second
+  item touching the product is never the main (the cutout keeps the fingers): use another photo or a `crop` of a group photo where this colour stands
+  alone, and keep the hand photo for `inuse`; if there is none, leave the variant out. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product
   shows and the cutout is clean; never count the animal as an item or name it as sold. Whenever an image shows an animal,
   make the last image `inuse` captioned "Pet shown for illustration only. Not included.". A sewn label or tag you cannot
