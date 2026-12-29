@@ -284,6 +284,10 @@ def photograph(s, reviewer):
     steps.photos(s["pid"])
     short = [v["id"] for v in read(folder / "photos.json") if len(v["photos"]) < server.MIN_LIST_PHOTOS]
     drop(s, short, "fewer than 3 photos left after cleaning")
+    # variants the supplier's data can't tell apart (same options, other price): what ships is unknown, so none is listed
+    options = Counter(json.dumps(v.get("options"), sort_keys=True) for v in read(folder / "photos.json"))
+    drop(s, [v["id"] for v in read(folder / "photos.json") if v.get("options") and options[json.dumps(v["options"], sort_keys=True)] > 1],
+         "same options as another variant: Nayaglobal does not say how they differ")
     if not left(s):
         return move(s, "dropped", why="no variant with 3 clean photos")
     move(s, "photographed")
