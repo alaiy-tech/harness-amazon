@@ -23,6 +23,13 @@ SNAPSHOTS = ROOT / "snapshots"
 LATEST = funnel.RUNS / "latest-cheap.json"
 
 
+def _save_latest(result):
+    # whole or not at all: another process may be reading it
+    part = LATEST.with_suffix(f".{os.getpid()}")
+    part.write_text(json.dumps(result, ensure_ascii=False))
+    part.replace(LATEST)
+
+
 def _kept():
     return json.loads(LATEST.read_text())["kept"] if LATEST.exists() else []
 
@@ -41,7 +48,7 @@ def _variant(variant_id):
 def cheap_funnel(queries: list[str], target: int = 5000) -> dict:
     """Pull variants from the run's source for search terms and drop those failing price, weight, banned kinds, brands or already bet."""
     result = funnel.cheap(queries, target, per_query=max(50, 2 * target // len(queries)), platform=run.platform())
-    LATEST.write_text(json.dumps(result, ensure_ascii=False))
+    _save_latest(result)
     return {"kept": len(result["kept"]), "dropped": result["dropped"], "file": str(LATEST)}
 
 
@@ -153,7 +160,7 @@ def claims_now() -> list[dict]:
 def _survivors(kept, checks):
     with bets.locked():
         known = {v["id"]: v for v in _kept()} | {v["id"]: v for v in kept}
-        LATEST.write_text(json.dumps({"kept": list(known.values())}, ensure_ascii=False))
+        _save_latest({"kept": list(known.values())})
     variants, auto_dropped = _drop_branded(_with_photos(kept))
     shared = funnel.shared_photos(variants)
     variants = [v | {"dearer": selection.dearer(v["asp"], checks.get(v["term"])), "shared_photos": v["id"] in shared} for v in variants]
