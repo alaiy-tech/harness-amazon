@@ -13,6 +13,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | The same wallet from two suppliers (1010000530393, 1010000575523) went through as two products, on photos that look the same | Compare each product's main photo with those already listed or in work, before review |
 | 30 Dec | The package's size taken for the product's in one colour (28 x 21 cm for a 12 x 8 cm pouch) | Flag a variant whose size differs widely from its siblings |
 | 30 Dec | Mains passed the build with printed text or lines from the backdrop stuck to the product's edge (7 of 14 in two products) | Paint out thin boxes along the edge before the cutout (done by hand); refuse small dark bits outside the product automatically |
+| 30 Dec | 31 prints of one wristlet were written and built although 30 had only hand-held photos (removing the hand by script leaves ragged straps, tried on 6) | The brief now says to leave such a variant out in the first review; no automatic check yet |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
