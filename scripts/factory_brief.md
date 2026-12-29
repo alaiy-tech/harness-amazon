@@ -47,8 +47,9 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   a photo showing only another variant except as `inuse` with `shown_in`.
 - No size stated anywhere: estimate length, width, height from the photos for the attributes, skip the `size` image and
   add `"check": "dimensions estimated from the photos"`. An estimated size is never drawn: that variant gets no size image, so give the
-  template a features or in-use image as well, or it falls under 3 images. Weight is never estimated: leave it out unless a photo states it
-  (then `"weight_g": n, "weight_source": "<file name>"` in the draft).
+  template a features or in-use image as well, or it falls under 3 images. A weight a photo states wins (`"weight_g": n, "weight_source": "<file name>"` in the draft).
+  When the supplier's weight (packet) is missing, a placeholder (1 g, 50 g) or plainly wrong, estimate the shipping weight from
+  photos, size and material, packaging included, rounded up: `"weight_g": n, "weight_source": "estimate: <how>"`, and add a `check`.
 
 Text (the `draft`; `{name}` is filled from each variant's values):
 - `brand`: BLUETAILS for animal products, BLUEGEARS for car and bike items, BlueSailor for everything else. The title
