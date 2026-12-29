@@ -380,8 +380,12 @@ def corrected(s):
     if s["stage"] not in ("photographed", "specced", "checked") or not (mine := read(folder / "mine.json")):
         return
     revive = mine.pop("revive", [])  # dropped by mistake: only ids named here come back
+    mine = merged(mine, {p for v in read(folder / "photos.json") or [] for p in v["photos"]})
+    if lacking := [vid for vid, v in mine["variants"].items() if not v.get("photo")]:  # e.g. `shared` taken out before it was merged
+        (folder / "mine.json").rename(folder / "mine.bad.json")
+        return log(s["batch"], s["pid"], "mine.json ignored, variants without a photo:", lacking[:3])
     mine["template"] = {"photo_notes": "built by the factory from the supplier's own photos", "notes": f"Batch {s['batch']} {THEMES.get(s['batch'])}"} | mine["template"]
-    write(folder / "spec.json", merged(mine, {p for v in read(folder / "photos.json") or [] for p in v["photos"]}))
+    write(folder / "spec.json", mine)
     for name in ("mine.json", "fix.json", "verdict.json"):
         (folder / name).unlink(missing_ok=True)
     for vid in mine["variants"]:  # what only failed to build gets another try; what a reviewer dropped stays out

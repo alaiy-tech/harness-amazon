@@ -24,6 +24,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 ## Text and what ships
 | Date | What went wrong | Cause | Prevented by |
 |---|---|---|---|
+| 29 Dec 2026 | A hand-corrected spec lost every variant's photo and size, the build failed | `shared` was removed before it was merged into the variants | code: `corrected` refuses a mine.json with a variant that has no photo |
 | 29 Dec 2026 | Amazon refused a gold motif patch (100730, 13013): another design of the product had the same title and colour | The spec named both "Gold Ornate Motif" | code: `twins` sends variants with one title, colour and size back |
 | 29 Dec 2026 | Cycling cap listed as 24 x 16 cm; the supplier's diagram says 24 long, 14 high, 16 is the peak. The size image was then dropped as a guess and the caps with it | Haiku read the wrong line of the diagram and called the height an estimate | brief: which line is which; look at the diagram before approving a size |
 | 29 Dec 2026 | "Dark Coffee" on a red-brown brick, "Cultural Brick White" on beige stone | The supplier's option name was copied | brief: name what the photo shows |

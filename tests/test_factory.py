@@ -555,3 +555,12 @@ def test_two_variants_with_one_title_colour_and_size_go_back():
     red, blue = {"color": [{"value": "Red"}]}, {"color": [{"value": "Blue"}]}
     d = {"1": {"title": "Patch", "extra": red}, "2": {"title": "patch", "extra": red}, "3": {"title": "Patch", "extra": blue}}
     assert factory.twins(d) == ["1", "2"]
+
+
+def test_a_hand_correction_without_photos_is_not_used(monkeypatch, tmp_path):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    (tmp_path / "9").mkdir()
+    (tmp_path / "9" / "mine.json").write_text(json.dumps({"template": {"images": [], "draft": {}}, "variants": {"1": {}}}))
+    s = {"pid": "9", "batch": "18", "stage": "checked", "at": {}, "variants": {"1": {"s": "ok"}}}
+    factory.corrected(s)
+    assert s["stage"] == "checked" and (tmp_path / "9" / "mine.bad.json").exists()
