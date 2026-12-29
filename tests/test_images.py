@@ -80,3 +80,10 @@ def test_size_image_with_only_a_height(tmp_path):
     out = str(tmp_path / "size.jpg")
     drawn.size_image(picture(tmp_path / "a.png", (100, 50, 200, 550), (300, 600)), out, [72], height_cm=72)
     assert Image.open(out).size == (1600, 1600)
+
+
+def test_a_pale_product_on_pure_white_keeps_its_surface():
+    a = np.full((200, 200, 3), 255, np.uint8)
+    a[50:150, 50:150] = 247
+    out = np.array(images._trim_white(a))
+    assert out.shape[:2] == (100, 100) and (out == 247).all()

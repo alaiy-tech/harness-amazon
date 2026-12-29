@@ -168,9 +168,11 @@ def _trim_white(a):
     h, w = a.shape[:2]
     mask = np.zeros((h + 2, w + 2), np.uint8)
     flood = a.copy()
+    # on a pure white background only white goes: a wider reach eats into a white or clear product
+    reach = 3 if min(a[0].min(), a[-1].min(), a[:, 0].min(), a[:, -1].min()) >= 254 else 12
     for x, y in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
         if a[y, x].min() >= 235:
-            cv2.floodFill(flood, mask, (x, y), (255, 255, 255), (12,) * 3, (12,) * 3, 4 | cv2.FLOODFILL_FIXED_RANGE)
+            cv2.floodFill(flood, mask, (x, y), (255, 255, 255), (reach,) * 3, (reach,) * 3, 4 | cv2.FLOODFILL_FIXED_RANGE)
     background = mask[1:-1, 1:-1] > 0
     flood[background] = 255
     ys, xs = np.where(~background)
