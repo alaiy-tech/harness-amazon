@@ -52,8 +52,24 @@ def dims_text(dims):
     return " x ".join(f"{float(d):g}" for d in dims) + " cm"
 
 
+def body_box(photo):
+    # the product without straps, chains and rings (anything much thinner than the product itself), as fractions of a white photo
+    a = (np.array(images._rgb(photo).resize((400, 400))).min(2) < 235).astype(np.uint8)
+    outline, _ = cv2.findContours(cv2.morphologyEx(a, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    small = [c for c in outline if cv2.contourArea(c) < 400]  # light spots in a print; the gap inside a strap stays open
+    cv2.drawContours(a, small, -1, 1, -1)
+    # a disc of a bit over half the biggest one that fits in the product: it reaches the tips of an oval, no strap holds it
+    size = int(cv2.distanceTransform(a, cv2.DIST_L2, 5).max() * 1.1) | 1
+    y, x = np.where(cv2.morphologyEx(a, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))))
+    if not len(x):
+        raise ValueError("no product body found for the size arrows")
+    return [float(v) / 400 for v in (x.min(), y.min(), x.max() + 1, y.max() + 1)]
+
+
 def size_image(photo, out, dims, width_cm, height_cm=None, crop=None, body=None):
-    # body: the measured part as fractions of the photo, for a bag whose straps stick out: the arrows span only that
+    # body: the measured part as fractions of the photo, or "auto", for a bag whose straps stick out: the arrows span only that
+    if body == "auto":
+        body = body_box(photo)
     colour = accent(photo)
     product = _fit(images._rgb(photo) if body else _cut(photo, crop), SIZE * (0.68 if body else 0.6), SIZE * (0.68 if body else 0.55))
     canvas = Image.new("RGB", (SIZE, SIZE), "white")

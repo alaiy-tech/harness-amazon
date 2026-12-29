@@ -239,10 +239,10 @@ def prep_photo(src: str, out: str, mode: str = "cutout", crop: list[float] | Non
 
 @mcp.tool()
 def size_photo(variant_id: str, photo: str, dims: list[float], width_cm: float, height_cm: float | None = None,
-               crop: list[float] | None = None, body: list[float] | None = None) -> str:
+               crop: list[float] | None = None, body: list[float] | str | None = None) -> str:
     """Draw a size image from a real photo: all dims (cm) on top, a width arrow under the product, and a height arrow
-    beside it only when the photo is side-on. body: [left, top, right, bottom] fractions of the measured part when straps or
-    a chain stick out, so the arrows span only that. Use dimensions you checked (description, a photo's figures), not a guess."""
+    beside it only when the photo is side-on. body="auto" (on a white main) when a thin chain or
+    loop sticks out, so the arrows span only the product; with wide straps, its [left, top, right, bottom] as fractions. Use dimensions you checked (description, a photo's figures), not a guess."""
     (images.WORK / variant_id).mkdir(parents=True, exist_ok=True)
     return drawn.size_image(photo, images.WORK / variant_id / "size.jpg", dims, width_cm, height_cm, crop, body)
 
