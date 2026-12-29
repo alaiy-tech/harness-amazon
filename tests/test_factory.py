@@ -405,3 +405,12 @@ def test_a_slightly_short_description_is_topped_up():
     assert 900 <= len(factory.topped_up("d" * 865)) <= 1100
     assert factory.topped_up("d" * 950) == "d" * 950
     assert factory.topped_up("d" * 400) == "d" * 400
+
+
+def test_variants_written_inside_the_template_are_moved_out(world):
+    factory.source("29")
+    factory.advance("box2", "claude")
+    given = spec("box2", world)
+    review("box2", "spec", {"template": given["template"] | {"variants": given["variants"]}})
+    factory.advance("box2", "claude")
+    assert not (factory.WORK / "box2/fix.json").exists() and factory.read(factory.WORK / "box2/spec.json")["variants"]

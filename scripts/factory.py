@@ -314,6 +314,9 @@ def spec(s, reviewer):
         return False
     if got.get("drop"):
         return move(s, "dropped", why="reviewer: " + str(got["drop"])[:200])
+    for key in ("variants", "dropped"):  # written inside the template by mistake: moved, not sent back
+        if isinstance(got.get("template"), dict) and key in got["template"] and key not in got:
+            got[key] = got["template"].pop(key)
     wrong = shape(got, left(s), {p for v in read(folder / "photos.json") for p in v["photos"]})
     if wrong:
         if not again(s, {"spec": [wrong]}):
