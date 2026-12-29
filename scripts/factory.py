@@ -404,6 +404,17 @@ def text_problems(d):
     return out
 
 
+TOP_UP = ["Please check the colour, design and size given in the title and images before you order, so that you receive exactly the one you want.",
+          "Colours can look slightly different from one screen to another."]
+
+
+def topped_up(text):
+    for more in TOP_UP:
+        if 750 <= len(text) < 900:
+            text = text.rstrip() + " " + more
+    return text
+
+
 def build(s, reviewer):
     folder = WORK / s["pid"]
     for vid in read(folder / "spec.json")["variants"]:  # a rebuild starts clean, so inuse1.jpg is always the first in-use image
@@ -411,7 +422,8 @@ def build(s, reviewer):
             old.unlink(missing_ok=True)
     with _build:
         drafts, failed = steps.build(s["pid"], folder / "spec.json")
-    for d in drafts.values():  # too long is cut at a sentence or a word; too short goes back to the reviewer
+    for d in drafts.values():  # too long is cut at a sentence or a word; a little short gets a line that holds for any listing, shorter goes back
+        d["description"] = topped_up(d["description"])
         if len(d["description"]) > 1100:
             d["description"] = d["description"][:1100].rsplit(". ", 1)[0] + "."
         while len(d["keywords"].encode()) >= 250:

@@ -399,3 +399,9 @@ def test_only_an_estimated_size_costs_the_size_image():
     assert factory.GUESSED.search("Estimated size, check it")
     assert not factory.GUESSED.search("weight placeholder 50 g replaced by estimate; dimensions 12 x 9 cm from the supplier's photo")
     assert not factory.GUESSED.search("weight estimated from the photos and size")
+
+
+def test_a_slightly_short_description_is_topped_up():
+    assert 900 <= len(factory.topped_up("d" * 865)) <= 1100
+    assert factory.topped_up("d" * 950) == "d" * 950
+    assert factory.topped_up("d" * 400) == "d" * 400

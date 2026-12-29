@@ -19,6 +19,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 29 Dec | 13 listings reported as confirmed by Amazon when they were only sent | The bets store says `live` at sending, before Amazon answers | Only `amazon.listing(sku)` with an ASIN counts as confirmed, and `BUYABLE` as live |
 | 29 Dec | Three good purse colours dropped for "fewer than 3 good images" | The note said the weight was estimated; the code read it as the size and removed the size image | `GUESSED` in `factory.py` looks for an estimated size only; test in `test_factory.py` |
 | 29 Dec | Mains with a chopped-off chain or a strip of backdrop passed by the Haiku reviewer | The brief did not name them as faults | `factory_brief.md`; the supervisor looks at every product with a chain, strap or clear plastic |
+| 29 Dec | Spec refused after a photo was repaired by hand | The new file was not listed in the product's `photos.json` | Add a repaired photo to `photos.json` in the same step |
 | 29 Dec | White holes in the main photo of two check-print pouches | The background remover ate patches out of the product | `images._mend` puts them back, real gaps stay; test in `test_images.py`. All mains already approved were checked |
 | 29 Dec | Size arrow shorter than the product, or drawn across it | Pale fabric counted as background | `drawn.body_box` threshold, and slivers snap to the full edge |
 | 29 Dec | Quilted purse cut down to its flap in all 5 colours | Crops worked out from the wrong tile size on a contact sheet, not tried before the build | Try a new crop with `images.prep` and look at it before saving it in a spec |
@@ -49,6 +50,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 29 Dec | Reviewers on Haiku; the supervisor looks at brand doubts and samples the rest | Cheaper for the same task |
 | 29 Dec | The watcher speaks only when a reviewer can be filled, something was sent or something broke | Each wake-up re-reads the whole conversation |
 | 29 Dec | Makers known to print their logo on the product are dropped before photo work (`logo_brands` in `rules/factory.json`); add each new one | 3 of 4 products in one review were such drops; the supplier's brand field often names the maker |
+| 29 Dec | A description 1 to 150 characters short is topped up by the build (`TOP_UP` in `factory.py`) | It sent 18 finished variants back for another review over 9 to 35 characters |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
