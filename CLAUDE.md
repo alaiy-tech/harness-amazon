@@ -56,6 +56,16 @@ Night (7 PM to 9 AM India time): use the whole 5-hour limit; reaching it is not 
 Day (9 AM to 7 PM India time): use at most 75% of each 5-hour limit, including a window that began before 9 AM.
 A session can't read the percentage, so the parent session paces the day by how many batches run.
 
+## Animals in photos, and cost per listing (the user, 29 Dec 2026)
+- Exception to R44 and "only what ships": a pet bed, garment or accessory may show an animal using it or wearing it, main
+  image included, wherever that makes the product or its use clearer (dog clothes especially). The animal is not sold:
+  no animal in the title, bullets or unit count as an item, and add a later image captioned "Pet shown for illustration
+  only. Not included." White background, no brand, logo or Chinese text still apply. Send 5 first and check holds and issues.
+- Bike and car items: BLUEGEARS. Where Amazon's preview refuses BLUEGEARS (8560), keep the draft, don't switch brand.
+- The goal is the final listing count, so spend Claude usage carefully: Haiku subagents do first-pass review and
+  mechanical work, Sonnet takes only doubtful cases (brand, character, what ships) and checks a sample of 20 per batch;
+  review once per product; send with list_feed; keep each subagent's context to its own products.
+
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
 (e.g. "01"). `bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.

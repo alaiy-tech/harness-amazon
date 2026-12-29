@@ -74,6 +74,7 @@ R29 (supplier questions). Where Varun decided otherwise for this harness, his de
 ## Images
 - R44 Main: pure white (RGB 255), product about 85% of the frame, centred, nothing cropped; no text, logos,
   watermarks, badges, borders, insets or props not in the box; the real product; 1600 x 1600 JPEG.
+  Branch Pradyun exception: an animal using a pet product may be in the main (CLAUDE.md, "Animals in photos").
 - R82 A photo already on white is the main as it is (mode pad). Never cut out a busier photo while a white one exists.
 - R1/R38 Never cut off any part of the product; no straight crop line through it, no ragged fringe.
 - R2/R3 Only the main must be white. Images 2-6 may keep a plain background or be lifestyle shots, no logos.
