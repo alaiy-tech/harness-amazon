@@ -339,7 +339,7 @@ def figures(photo):
         print("no text read from", photo, e, flush=True)
         return []
     return [[round(max(0, b[0] - .015), 3), round(max(0, b[1] - .015), 3), round(min(1, b[2] + .015), 3), round(min(1, b[3] + .015), 3)]
-            for b in (p["box"] for p in found if re.search(r"\d", p["text"]))]
+            for b in (p["box"] for p in found if re.search(r"\d", p["text"]) and len(p["text"].strip()) > 1 and p.get("score", 1) >= .6)]  # a hook or a zip is read as a lone digit
 
 
 def shape(got, vids, clean=()):
