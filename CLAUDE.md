@@ -68,6 +68,17 @@ A session can't read the percentage, so the parent session paces the day by how 
 - Tell every subagent in its brief: review only; never call claude-code-remote tools (no archive_session, no
   send_message); return the result to the session that asked.
 
+## Image ladder and reviewer (the user, 29 Dec 2026)
+Build each listing's images in this order and stop as soon as there are 3 to 4 good ones:
+1. Photos with no Chinese on them: white background (cutout) for the main, upscaled if small; all done locally where possible.
+2. Our own drawn images in English: size and dimensions, then features or what's in the box, stating only attributes we
+   know are true (from the supplier's data or measured), never a guess.
+3. Only if still under 3: a photo whose Chinese is translated and written back.
+4. Only if that fails too: image generation (OpenRouter), as already ruled.
+A photo with Chinese text is not used while steps 1 and 2 give 3 images. Chinese on the product itself drops the photo.
+Reviewer: Haiku subagents while Claude usage allows, OpenRouter automatically when the limit is hit, so a run never
+stops on a limit. The daytime 75% cap stays. Upscaling stays on the GPU until the user has seen the comparison samples.
+
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
 (e.g. "01"). `bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.
