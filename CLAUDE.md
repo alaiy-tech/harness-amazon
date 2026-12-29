@@ -100,7 +100,12 @@ Every step is saved in `runs/batch/<product>/state.json`: after a kill or restar
   default: a subagent's fixed cost is about 105,000 tokens, so several products share one). For each line start one
   subagent with the line's `model` and exactly its `prompt`, nothing added. When `queue` has not been called for 10 minutes
   (the usage limit), the factory sends waiting tasks to `harness.review` (OpenRouter) by itself, and comes back to Claude
-  when `queue` is called again.
+  when `queue` is called again. That needs `harness/review.py` on the branch: while it is missing (29 Dec, being written),
+  tasks simply wait for a subagent, and a batch stalls at the usage limit.
+- The build step itself refuses a main that is not on white, a main with three or more separate items for a listing of
+  one, claims the supplier's data does not state (waterproof, dustproof...) and a fixed in-use photo with no "Shown in".
+- A product with no supplier weight is priced on the reviewer's estimate (`est_weight` in status counts those listed).
+  `factory.py unpark <batch> <log file>`, with the factory stopped, brings back products skipped earlier for no weight.
 - Photos: text reading and masks run on this machine and translation is one small OpenRouter call per product (the
   defaults, `PHOTO_READ=local PHOTO_TRANSLATE=openrouter`: SETUP.md "Photo work without Modal"); upscaling stays on the GPU.
   One factory process per container.
