@@ -201,6 +201,11 @@ def already_sold(title, n=25):
     return [t for score, t in near if score >= 2]
 
 
+def size_guessed(check):
+    # "weight estimated" says nothing about the size drawn
+    return any("estimat" in part and "weight" not in part for part in re.split(r"[;.]", str(check or "").lower()))
+
+
 def short_list(variants, ids):
     """photos.json without its repeats: what all variants share is written once. A 40-variant product went from 97 KB to a few."""
     variants = [v for v in variants if v["id"] in ids]
@@ -579,7 +584,7 @@ def verdict(s, reviewer):
     made = read(folder / "spec.json") or {}
     stated = any(i.get("kind") == "size" and i.get("height_cm") and not i.get("width_cm") for i in (made.get("template") or {}).get("images") or [])  # its length alone
     for vid, v in (made.get("variants") or {}).items():
-        if not stated and "estimat" in str(v.get("check", "")).lower():
+        if not stated and size_guessed(v.get("check")):
             bad[vid] = [*bad.get(vid, []), *[Path(p).name for p in (drafts.get(vid) or {}).get("photos", [])[1:] if Path(p).name.startswith("size")]]
     for vid, names in {v: [*bad.get("*", []), *bad.get(v, [])] for v in drafts if v not in redo}.items():
         if names:

@@ -69,6 +69,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Two dropped plants came back when an earlier spec was put back | The build took every variant in the spec | code: dropped variants are left out of a build |
 | 29 Dec 2026 | A 40-variant wallpaper dropped as "room scenes only"; 20 were good once the collage was cropped | The brief never said a collage can be cropped | brief: crop the close-up for the main, the room for in use |
 | 29 Dec 2026 | The supplier's 10 g for a 3 m wallpaper roll would have priced it at Rs 672 instead of Rs 2,061 | Placeholder weight | weight estimated by area from a sister product's real weight (about 260 g per square metre); 10 m rolls pass Rs 3,000 and are left out |
+| 29 Dec 2026 | 2 films dropped and 20 wallpapers stripped of a true size image | "weight estimated" in the check was read as "size estimated" | code: only an estimated size removes the size image |
+| 29 Dec 2026 | 135,000 to 160,000 tokens for a review of one or two products | The reviewer read a 97 KB photo list that repeats shared photos and text for all 40 variants | code: `photos_short.json`, 13 KB for the same product |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

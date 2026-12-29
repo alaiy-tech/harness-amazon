@@ -463,3 +463,8 @@ def test_the_reviewers_photo_list_says_shared_things_once():
     out = factory.short_list([v("a"), v("b"), v("c")], ["a", "b"])
     assert out["photos_every_variant_has"] == ["room.jpg"] and out["text_on_every_variant"] == ["hello"] and out["translated"] == ["room.jpg"]
     assert [x["own_photos"] for x in out["variants"]] == [["a.jpg"], ["b.jpg"]] and [x["own_photo_dropped"] for x in out["variants"]] == [None, "Chinese"]
+
+
+def test_an_estimated_weight_keeps_the_size_image():
+    assert not factory.size_guessed("weight estimated: the supplier's 10 g is a placeholder; film thickness assumed") and not factory.size_guessed(None)
+    assert factory.size_guessed("weight estimated; dimensions estimated from the photos")
