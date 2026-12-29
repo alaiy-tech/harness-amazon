@@ -282,7 +282,9 @@ def qa_main(path):
     contours, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     m = cv2.drawContours(np.zeros(m.shape, np.uint8), contours, -1, 1, cv2.FILLED).astype(bool)
     opened = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
-    if (m & ~opened).sum() > 0.012 * m.sum():
+    n, _, stats, _ = cv2.connectedComponentsWithStats((m & ~opened).astype(np.uint8), connectivity=8)
+    frayed = sum(s[4] for s in stats[1:n] if max(s[2], s[3]) < 40)  # a rod or cord is one long piece, fraying is many short ones
+    if frayed > max(0.012 * m.sum(), 40):
         issues.append("ragged_edge")
     return issues
 

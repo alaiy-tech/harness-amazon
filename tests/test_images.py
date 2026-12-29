@@ -97,3 +97,14 @@ def test_key_keeps_a_thin_stick_on_a_plain_backdrop(tmp_path):
     images.prep(tmp_path / "a.png", str(tmp_path / "b.jpg"), mode="key")
     b = np.asarray(Image.open(tmp_path / "b.jpg")).astype(int)
     assert b[150:1450, 794:806].sum(2).max() < 500 and b[5, 5].min() == 255 and b[300, 300].min() > 250
+
+
+def test_a_thin_rod_is_not_a_ragged_edge_but_fraying_is(tmp_path):
+    a = np.full((400, 400, 3), 255, np.uint8)  # the size the check works at
+    a[275:350, 150:250] = 60
+    a[60:275, 200] = 20
+    Image.fromarray(a).save(tmp_path / "rod.png")
+    assert images.qa_main(tmp_path / "rod.png") == []
+    a[260:275, 150:250:5] = 60
+    Image.fromarray(a).save(tmp_path / "frayed.png")
+    assert images.qa_main(tmp_path / "frayed.png") == ["ragged_edge"]
