@@ -19,3 +19,4 @@ drawstring fleece nests 1010000065890 (35).
 - Held for a placeholder weight (no figure on any image): 1010000069148, 069937, 839840, 067491, 067768, 075538, 839395, 074395.
 - 1010000840859: three stacked blankets in the main. Licensed Snow White (839395), AI-watermark photos (840754), replacement pads (072152) dropped.
 - Also held for placeholder weight: 1010000840791 (10 mats), 1010000840820 (3 blankets).
+29 Dec 04:30 UTC: estimated weights (CLAUDE.md "No real weight") priced 28 drafts under the caps; sending them was blocked by the auto mode permission check, so none were sent. Awaiting the user's approval.
