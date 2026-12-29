@@ -913,6 +913,11 @@ def family(s, asp):
     log(s["batch"], s["pid"], "families", s["families"])
 
 
+def dry(batch, m):  # out of supply, unless terms were added since
+    c = config(batch)
+    return m["supply"].startswith("exhausted") and all(t in m["terms"] for t in c["terms"] + c["wide"])
+
+
 def stops(batch):
     all_ = products(batch)
     held = [s for s in all_ if s["stage"] == "held"]
@@ -979,7 +984,7 @@ def run(batches, reviewer="both", workers=3, group=100):
                 idle = not any(s["stage"] in ("sourced", "specced") for s in open_)
                 for slot in range(SENDS):
                     start((b, "send", slot), senders, send, b, group, idle and not open_)
-                if len(open_) < AHEAD and listed < config(b)["target"] and not m["supply"].startswith("exhausted"):
+                if len(open_) < AHEAD and listed < config(b)["target"] and not dry(b, m):
                     start(("all", "source"), jobs, source, b)
         write(META / "run.json", {"pid": os.getpid(), "at": int(time.time()), "batches": batches, "reviewer": reviewer,
                                   "peak_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024})

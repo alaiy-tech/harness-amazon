@@ -110,6 +110,8 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | A listing's text was written before its cut-outs were looked at: one daisy had lost half its petals, and the ring and wings were described wrongly | Look at `try.jpg` first, then write; `preflight.py` builds one option only, so it can't show the others |
 | 30 Dec | Specks on the table top and clear or white products spoil a cut-out | `scripts/whiten.py`: `despeckle` for specks, `whiten` for clear resin on a nearly white table |
 | 30 Dec | Amazon's CHARM type (craft pendants) asks for jewellery fields: 99022, 90244 | `jewelry_material_categorization` [{"value": "fashion"}], `gem_type` "No Gemstone", and `stones` with id, type, treatment_method and creation_method |
+| 30 Dec | New search terms were added after a theme was marked exhausted, and the factory went on ignoring it | `factory.py` `dry()` now reopens a theme when a term it has not searched is in `rules/factory.json` |
+| 30 Dec | A word fixed in `spec.json` after the factory had read it: the old text was built and Amazon refused it (5561) | Write `spec.try.json` and let `preflight.py` promote it; never correct a `spec.json` in place |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
