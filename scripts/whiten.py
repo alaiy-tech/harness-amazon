@@ -1,5 +1,6 @@
 # Clear resin or glass on a nearly white background: a cut-out eats the see-through parts, so brighten the background to white instead.
-# whiten(photo, out, crop, wipe): crop and wipe boxes are shares of the whole photo; use the result as the main with mode "pad".
+# whiten(photo, out, crop, wipe): crop and wipe boxes are shares of the whole photo; use the result as the main with mode "pad",
+# and add its path to that variant's `photos` in photos.json, or the factory refuses it.
 import numpy as np
 from PIL import Image
 
