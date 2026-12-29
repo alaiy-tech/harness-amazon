@@ -15,7 +15,7 @@ read the draft, look at the photos it doubts, drop what really shows a brand or 
 with no `doubt`.
 Then Read every image in `hints.sheets`: tiles are numbered "n file name"; a variant's own photo is the first of its list.
 
-Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character or Chinese text printed on the
+Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character, smiley face print or Chinese text printed on the
 product itself or its packaging; needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
 worn; a copy of a famous design; fewer than 3 usable photos; not a kind of the theme or a neighbouring kind. Never for low
 demand, price or a missing size. A suspicion you can't settle from the photos (is that mark a brand? what exactly ships? a
