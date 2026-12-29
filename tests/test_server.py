@@ -177,6 +177,9 @@ def test_list_gate_refuses_few_images_chinese_and_brands(monkeypatch):
     assert "at least 3" in server._unclean(["a", "b", "b"], DRAFT)
     assert "Chinese" in server._unclean(["a", "b", "d"], DRAFT)
     assert "brand" in server._unclean(["a", "b", "e"], DRAFT)
+    for text, score, refused in [("一", 0.76, False), ("米", 0.9, True), ("羊皮", 0.6, True)]:  # a zip read as one stroke is not Chinese
+        monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [{"text": text, "score": score}])
+        assert bool(server._unclean(["a", "b", "c"], DRAFT)) is refused
 
 
 def test_listings_carry_their_approved_batch(store):
