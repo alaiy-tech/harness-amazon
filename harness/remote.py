@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from harness.config import env
+from harness.config import env, retrying
 from harness.wire import pack, unpack
 
 
@@ -13,7 +13,7 @@ class OverLimit(Exception):
 
 def _client():
     # Modal can take minutes when a container starts cold
-    return httpx.Client(transport=httpx.HTTPTransport(retries=3), timeout=900)
+    return httpx.Client(transport=retrying(3), timeout=900)
 
 
 def ask(action, **args):

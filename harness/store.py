@@ -5,7 +5,7 @@ import time
 
 import httpx
 
-from harness.config import env
+from harness.config import env, retrying
 
 
 def _post(body):
@@ -35,7 +35,7 @@ def read(name):
 
 
 def _download(link):
-    with httpx.Client(timeout=120, transport=httpx.HTTPTransport(retries=3)) as client:
+    with httpx.Client(timeout=120, transport=retrying(3)) as client:
         return json.loads(gzip.decompress(client.get(link).raise_for_status().content))
 
 
