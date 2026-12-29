@@ -460,10 +460,11 @@ def build(s, reviewer):
         if meta(s["batch"])["stopped"]:
             return False
     for_all = len(problems) == len(drafts) or any(TEXT_PROBLEM.match(p) for ps in problems.values() for p in ps)
-    if problems and for_all:
+    if problems and for_all and (s["fixes"] < FIXES or len(problems) == len(drafts)):
         if not again(s, problems):
             move(s, "dropped", why="still wrong after fixes: " + json.dumps(problems, ensure_ascii=False)[:200])
         return s["stage"] in OPEN
+    # fixes used up: only the variants still wrong go, not the good ones beside them
     for vid, ps in problems.items():  # this variant's own images
         drop(s, [vid], "gate: " + "; ".join(ps)[:150])
         drafts.pop(vid)
