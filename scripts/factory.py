@@ -311,10 +311,11 @@ def spec(s, reviewer):
     uses = lambda image: bool(translated & set(re.findall(r'"photo": "([^"]+)"', json.dumps(image))))
     clean_ones = [i for i in t["images"] if not uses(i)]
     t["images"] = (clean_ones + [i for i in t["images"] if uses(i)][:max(0, 2 - len(clean_ones))])[:3]
-    for v in got["variants"].values():  # size figures printed on a main are painted out here, not left to a reviewer's guess
+    # size figures printed on a main are painted out from the text reading: a reviewer's guessed boxes smear the product
+    for v in got["variants"].values():
         main = {**(t.get("main") or {}), **(v.get("main") or {})}
         if printed := figures(v["photo"]):
-            v["main"] = {**main, "inpaint": [*(main.get("inpaint") or []), *printed]}
+            v["main"] = {**main, "inpaint": printed}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
