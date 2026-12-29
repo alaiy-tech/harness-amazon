@@ -749,7 +749,7 @@ def run(batches, reviewer="both", workers=3, group=100):
     quick_variant()
     # photo cleaning waits minutes on Modal: it has its own workers, so reviewed products are built at once
     pool, later, jobs, senders = ThreadPoolExecutor(workers), ThreadPoolExecutor(workers), ThreadPoolExecutor(3), ThreadPoolExecutor(SENDS)
-    busy = {}
+    quick, busy = ThreadPoolExecutor(2), {}
 
     def start(key, where, fn, *args):
         if key not in busy or busy[key].done():
@@ -766,7 +766,9 @@ def run(batches, reviewer="both", workers=3, group=100):
             if not m["stopped"]:
                 open_ = [s for s in all_ if s["stage"] in OPEN]
                 for s in open_:
-                    start(s["pid"], pool if s["stage"] == "sourced" else later, advance, s["pid"], reviewer)
+                    # reading a verdict is quick: it never waits behind a build
+                    where = {"sourced": pool, "checked": quick}.get(s["stage"], later)
+                    start(s["pid"], where, advance, s["pid"], reviewer)
                 listed = sum(count(s, "sent", "live", "held", "ok") for s in all_)
                 idle = not any(s["stage"] in ("sourced", "specced") for s in open_)
                 for slot in range(SENDS):
