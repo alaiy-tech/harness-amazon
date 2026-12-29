@@ -54,7 +54,7 @@ def dims_text(dims):
 
 def body_box(photo):
     # the product without straps, chains and rings (anything much thinner than the product itself), as fractions of a white photo
-    a = (np.array(images._rgb(photo).resize((400, 400))).min(2) < 235).astype(np.uint8)
+    a = (np.array(images._rgb(photo).resize((400, 400))).min(2) < 250).astype(np.uint8)
     outline, _ = cv2.findContours(cv2.morphologyEx(a, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
     small = [c for c in outline if cv2.contourArea(c) < 400]  # light spots in a print; the gap inside a strap stays open
     cv2.drawContours(a, small, -1, 1, -1)
@@ -63,7 +63,13 @@ def body_box(photo):
     y, x = np.where(cv2.morphologyEx(a, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))))
     if not len(x):
         raise ValueError("no product body found for the size arrows")
-    return [float(v) / 400 for v in (x.min(), y.min(), x.max() + 1, y.max() + 1)]
+    ay, ax = np.where(a)
+    edges = []
+    for part, whole in ((x, ax), (y, ay)):  # a sliver off one side is the product's own rounded edge or pale fabric, not a strap
+        lo, hi, near = part.min(), part.max() + 1, 0.12 * np.ptp(whole)
+        edges.append((whole.min() if lo - whole.min() < near else lo, whole.max() + 1 if whole.max() + 1 - hi < near else hi))
+    (l, r), (t, b) = edges
+    return [float(v) / 400 for v in (l, t, r, b)]
 
 
 def size_image(photo, out, dims, width_cm, height_cm=None, crop=None, body=None):
