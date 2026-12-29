@@ -60,7 +60,7 @@ def _write(im, box, text, ink):
     draw.multiline_text(((x0 + x1) / 2, (y0 + y1) / 2), "\n".join(lines), fill=ink, font=font, anchor="mm", align="center")
 
 
-def _clean_one(path, out):
+def _clean_one(path, out, write=True):
     pieces = chinese.read(path)
     text = [x["text"] for x in pieces]
     han = [p for p in pieces if p["han"]]
@@ -79,16 +79,20 @@ def _clean_one(path, out):
     for x0, y0, x1, y1 in boxes:
         mask[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad] = 255
     clean = cv2.inpaint(a, mask, 7, cv2.INPAINT_TELEA)
-    english = translate.english([p["text"] for p in han])
+    english = translate.english([p["text"] for p in han]) if write else {}
     plain = str(out).replace(".jpg", "_plain.jpg")  # for main images, which carry no text (R44)
     Image.fromarray(clean).save(plain, quality=95)
     im = Image.fromarray(clean)
     for p, (x0, y0, x1, y1) in zip(han, boxes):
-        words = english[p["text"]].strip().rstrip("。.")
+        words = english.get(p["text"], "").strip().rstrip("。.")
         if words:
             _write(im, (x0, y0, x1, y1), words[:1].upper() + words[1:], _ink(a[y0:y1, x0:x1], clean[y0:y1, x0:x1]))
     im.save(out, quality=95)
     return {"out": str(out), "why": None, "text": text, "plain": plain}
+
+
+def _md5(path):
+    return hashlib.md5(Path(path).read_bytes()).hexdigest()[:12]
 
 
 def clean(paths, folder, mains=()):
@@ -96,13 +100,16 @@ def clean(paths, folder, mains=()):
     folder.mkdir(parents=True, exist_ok=True)
     chinese.prefetch(paths)
     han = {p: [x["text"] for x in chinese.read(p) if x["han"]] for p in paths}
-    translate.english([t for ts in han.values() for t in ts])
+    # with 3 photos free of Chinese no translated one is used, so the Chinese is only painted out
+    write = len({_md5(p) for p, ts in han.items() if not ts}) < 3
+    if write:
+        translate.english([t for ts in han.values() for t in ts])
     images.prefetch_masks([p for p, ts in han.items() if ts])
     done, by_hash = {}, {}
     for p in paths:
-        key = hashlib.md5(Path(p).read_bytes()).hexdigest()[:12]
+        key = _md5(p)
         if key not in by_hash:
-            by_hash[key] = _clean_one(p, folder / f"{key}.jpg")
+            by_hash[key] = _clean_one(p, folder / f"{key}.jpg", write)
         done[p] = by_hash[key]
     upscale([x for r in by_hash.values() for x in (r["out"], r.get("plain")) if x],
             {done[p].get("plain") or done[p]["out"] for p in mains})

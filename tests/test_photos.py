@@ -1,6 +1,7 @@
 import shutil
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from harness import chinese, images, photos, recolour, translate
@@ -43,6 +44,16 @@ def test_main_photo_gets_no_english(tmp_path, monkeypatch):
     assert r["kept"][0].endswith("_plain.jpg") and r["translated"] == [r["kept"][1]]
 
 
+def test_nothing_is_translated_with_three_clean_photos(tmp_path, monkeypatch):
+    _setup(monkeypatch, [])
+    chinese_one = _photo(tmp_path, "c.jpg", (205, 30, 30))
+    monkeypatch.setattr(chinese, "read", lambda p: [{"text": "包邮", "han": True, "box": [0.05, 0.05, 0.3, 0.1]}] if p == chinese_one else [])
+    clean = [_photo(tmp_path, f"{i}.jpg", (180 + 20 * i, 30, 30)) for i in range(3)]
+    monkeypatch.setattr(translate, "english", lambda texts: pytest.fail("translated"))
+    r = photos.clean([*clean, chinese_one], tmp_path / "out")[chinese_one]
+    assert np.asarray(Image.open(r["out"]))[20:40, 20:120].mean() > 200  # painted out, nothing written
+
+
 def test_chinese_on_the_product_drops_the_photo(tmp_path, monkeypatch):
     _setup(monkeypatch, [{"text": "防水", "han": True, "box": [0.4, 0.4, 0.6, 0.6]}])
     p = _photo(tmp_path)
@@ -53,7 +64,7 @@ def test_same_photo_is_cleaned_once(tmp_path, monkeypatch):
     calls = []
     _setup(monkeypatch, [])
     real = photos._clean_one
-    monkeypatch.setattr(photos, "_clean_one", lambda p, out: calls.append(p) or real(p, out))
+    monkeypatch.setattr(photos, "_clean_one", lambda p, out, *a: calls.append(p) or real(p, out, *a))
     a = _photo(tmp_path, "a.jpg")
     b = str(tmp_path / "b.jpg")
     shutil.copy(a, b)
