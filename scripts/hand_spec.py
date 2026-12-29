@@ -26,6 +26,7 @@ def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, d
     fill = lambda text, v: re.sub(r"\{(\w+)\}", lambda m: str(v.get(m[1], m[0])), text)
     long = {v["color"]: [len(fill(t, v)) for t in (title, *bullets)] for v in variants.values()}
     long = {c: n for c, n in long.items() if max(n) > 150}
-    assert not long and 900 <= len(description) + 20 and len(keywords.encode()) < 250, f"over 150 characters (title, bullets): {long}, description {len(description)}, keywords {len(keywords)}"
+    if long or len(description) < 880 or len(keywords.encode()) > 249:
+        raise SystemExit(f"over 150 characters (title, bullets): {long}, description {len(description)}, keywords {len(keywords)}")
     (folder / "spec.try.json").write_text(json.dumps({"template": {"images": images, "draft": draft}, "variants": variants, "dropped": dropped}, ensure_ascii=False))
     print(pid, len(variants), "variants, description", len(description), "keywords", len(keywords.encode()))
