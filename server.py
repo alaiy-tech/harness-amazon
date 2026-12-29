@@ -444,7 +444,13 @@ def _build(vid, template, values):
     if (n := price.unit_of(vid)[1]) > 1:
         drawn.pack_image(main, n, main)  # the main shows exactly what ships
     built, values = [main], values | {"built_main": main}
-    for image in _fill(template["images"], values):
+    for image in template["images"]:
+        try:
+            image = _fill(image, values)
+        except KeyError:
+            if image["kind"] != "size":
+                raise
+            continue  # no size stated for this variant: no size image, the variant stays
         kind = image.pop("kind")
         if image.get("shown_in") and image["shown_in"] == values.get("color"):
             image["shown_in"] = None  # it does show the colour sold

@@ -526,3 +526,13 @@ def test_pack_main_passes_the_main_checks(tmp_path, n):
     im.save(photo)
     out = server.drawn.pack_image(str(photo), n, photo)
     assert images.qa_main(out) == []
+
+
+def test_a_variant_without_a_size_only_loses_its_size_image(monkeypatch):
+    monkeypatch.setattr(server.images, "prep", lambda *a, **k: {})
+    for kind in ("size", "box"):
+        monkeypatch.setitem(server.BUILDERS, kind, lambda vid, kind=kind, **k: kind)
+    template = {"images": [{"kind": "size", "photo": "{built_main}", "dims": "{dims}"}, {"kind": "box", "items": []}],
+                "draft": {"title": "x"}, "photo_notes": "", "notes": ""}
+    assert server._build("1", template, {"photo": "p", "dims": [1, 2]})["photos"][1:] == ["size", "box"]
+    assert server._build("1", template, {"photo": "p"})["photos"][1:] == ["box"]
