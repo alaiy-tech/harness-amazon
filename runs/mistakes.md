@@ -76,6 +76,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 29 Dec | Makers known to print their logo on the product are dropped before photo work (`logo_brands` in `rules/factory.json`); add each new one | 3 of 4 products in one review were such drops; the supplier's brand field often names the maker |
 | 29 Dec | A description 1 to 150 characters short is topped up by the build (`TOP_UP` in `factory.py`) | It sent 15 finished variants back for another review over 9 to 35 characters |
 | 30 Dec | Tried and rejected: reading the drawn box and size images at half size for the last Chinese check | 3 times faster, but it missed small Chinese text in 4 of 9 tests: keep full size |
+| 30 Dec | Before starting a reviewer, look at one sheet of the waiting products' own photos and drop those with a printed brand or only worn-by-a-model shots | 2 of the first 3 hats failed that way at about 60,000 tokens each; the sheet costs about 1,500 |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
