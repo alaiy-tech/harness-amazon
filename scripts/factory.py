@@ -91,6 +91,12 @@ def save(s):
 
 
 def move(s, stage, **more):
+    if stage == "dropped" and (passed := read(WORK / s["pid"] / "passed.json")):  # the rebuild failed: what had passed still goes
+        (WORK / s["pid"] / "passed.json").unlink()
+        write(WORK / s["pid"] / "drafts.json", passed)
+        for vid in passed:
+            s["variants"][vid] = {"s": "ok"}
+        stage, more = "ready", {}
     s.update(stage=stage, **more)
     s["at"][stage] = int(time.time())
     save(s)
@@ -395,17 +401,16 @@ def verdict(s, reviewer):
     got = answer(s, "verdict", reviewer)
     if got is None:
         return False
-    if got.get("redo") and again(s, {"reviewer of the built images": got["redo"]}):
-        return True  # a main that another mode or photo would put right is rebuilt, not lost
     drafts = read(folder / "drafts.json")
+    redo = {vid: why for vid, why in (got.get("redo") or {}).items() if vid in drafts} if s["fixes"] < FIXES else {}
     for vid, why in {**(got.get("redo") or {}), **(got.get("drop") or {})}.items():
-        if drafts.pop(vid, None):
+        if vid not in redo and drafts.pop(vid, None):
             drop(s, [vid], "reviewer: " + str(why)[:150])
-    for vid in [v for v in drafts if v not in (got.get("ok") or [])]:
+    for vid in [v for v in drafts if v not in (got.get("ok") or []) and v not in redo]:
         drafts.pop(vid)
         drop(s, [vid], "reviewer: not passed")
     bad = got.get("drop_images") or {}
-    for vid, names in {v: [*bad.get("*", []), *bad.get(v, [])] for v in drafts}.items():
+    for vid, names in {v: [*bad.get("*", []), *bad.get(v, [])] for v in drafts if v not in redo}.items():
         if names:
             keep = [p for p in drafts[vid]["photos"] if Path(p).name not in names]
             if len(keep) < server.MIN_LIST_PHOTOS or Path(drafts[vid]["photos"][0]).name in names:
@@ -413,9 +418,18 @@ def verdict(s, reviewer):
                 drop(s, [vid], "reviewer: fewer than 3 good images, or the main is bad")
             else:
                 drafts[vid]["photos"] = keep
-    if not drafts:
+    passed = (read(folder / "passed.json") or {}) | {vid: d for vid, d in drafts.items() if vid not in redo}
+    if redo:  # a main that another mode or photo would put right is rebuilt, not lost; the passed ones are kept as they are
+        write(folder / "passed.json", passed)
+        for vid in passed:
+            s["variants"][vid] = {"s": "passed"}
+        return again(s, {"reviewer of the built images": redo})
+    if not passed:
         return move(s, "dropped", why="reviewer passed no variant: " + json.dumps(got.get("drop") or got, ensure_ascii=False)[:200])
-    write(folder / "drafts.json", drafts)
+    for vid in passed:
+        s["variants"][vid] = {"s": "ok"}
+    write(folder / "drafts.json", passed)
+    (folder / "passed.json").unlink(missing_ok=True)
     move(s, "ready")
     return True
 
@@ -708,7 +722,7 @@ def status(batches):
             "batch": b, "theme": THEMES.get(b), "running": running and b in alive.get("batches", []), "stopped": m["stopped"], "supply": m["supply"],
             "products": len(all_), "sourced": sum(len(s["variants"]) for s in all_),
             "waiting_spec": stages["photographed"], "waiting_verdict": stages["checked"], "in_work": stages["sourced"] + stages["specced"],
-            "built": sum(x["s"] in ("ok", "sent", "live", "held", "failed") for s in all_ for x in s["variants"].values()),
+            "built": sum(x["s"] in ("ok", "passed", "sent", "live", "held", "failed") for s in all_ for x in s["variants"].values()),
             "ready": v["ok"], "sent": v["sent"] + v["live"] + v["held"] + v["failed"], "live": v["live"], "failed": v["failed"],
             "held_products": stages["held"], "held": v["held"], "dropped_products": stages["dropped"], "dropped": dict(why.most_common(12)),
             "codes": {k: c["count"] for k, c in m["codes"].items()}, "model_usd": round(sum(s.get("usd", 0) for s in all_), 3),

@@ -230,3 +230,20 @@ def test_held_products_get_no_more_and_three_stop_the_batch(world, monkeypatch):
     factory.readback("29")
     assert "3 products held" in factory.meta("29")["stopped"]
     assert (factory.LEDGERS / "amazon-errors-29.md").read_text().count("| 100521 |") == 1
+
+
+def test_a_redo_keeps_what_passed(world):
+    factory.source("29")
+    factory.advance("box2", "claude")
+    review("box2", "spec", spec("box2", world))
+    factory.advance("box2", "claude")
+    review("box2", "verdict", {"ok": ["box2a"], "redo": {"box2b": "use pad for the main"}})
+    factory.advance("box2", "claude")
+    s = factory.state("box2")
+    fix = factory.read(factory.WORK / "box2/fix.json")
+    assert s["stage"] == "photographed" and s["variants"]["box2a"]["s"] == "passed" and fix["only_variants"] == ["box2b"]
+    review("box2", "spec", SPEC | {"variants": {"box2b": {"photo": world.photo}}})
+    factory.advance("box2", "claude")
+    review("box2", "verdict", {"ok": ["box2b"]})
+    factory.advance("box2", "claude")
+    assert factory.state("box2")["stage"] == "ready" and set(factory.read(factory.WORK / "box2/drafts.json")) == {"box2a", "box2b"}
