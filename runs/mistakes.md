@@ -22,6 +22,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Wands with a white rod built, then dropped: on a white main the head and handle float apart | Brief: drop such a variant at the first review |
 | 30 Dec | Moved a BLUETAILS film to STICKER_DECAL on Amazon's title match; the preview refused it (8560, barcode) | Exemption goes by brand and type: read `runs/amazon-errors-*.md` before changing a type; refused types go in `avoid_types` in rules/factory.json |
 | 30 Dec | After Amazon cleared a hold, listings not yet buyable kept the mark "held" and were never read again | The read-back puts them back to "sent" until they are buyable; test added |
+| 30 Dec | A toy sent in a random colour was described as "Pink and Red" | Brief: say Assorted Colours; caught at the last check. Same brief line: with bag and without bag are one listing |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |

@@ -61,6 +61,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   Variants of clearly different size never share one weight: give each its own in its values (a sheet, mat or roll by its area).
 
 Text (the `draft`; `{name}` is filled from each variant's values). It must sell, not only pass: write it for the shopper searching for this product.
+- An option that says random or assorted colour: `color` is "Assorted Colours", a bullet says the colour is picked at random, and no text or caption names the pictured colour.
+- Options that differ only in packaging (with or without a bag) are one product: list one of them.
 - `brand`: BLUETAILS for animal products, BLUEGEARS for car and bike items, BlueSailor for everything else. The title
   starts with it.
 - `title`: at most 150 characters, pieces joined by " | ": brand + product type (the words a shopper would type) + key spec + key feature + this variant's
