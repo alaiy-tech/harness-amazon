@@ -188,7 +188,8 @@ def product_types(batch, term, title=""):
     if known is None:
         known = {name: attributes_of(name) for name in ask(keywords=term)[:3] or ["HOME"]}
         edit_meta(batch, lambda m: m.setdefault("types", {}).update({term: known}))
-    best = ask(itemName=title[:150])[:1] if title else []
+    refused = (read(CONFIG) or {}).get("avoid_types", [])  # types that asked for a barcode
+    best = [n for n in ask(itemName=title[:150]) if n not in refused][:1] if title else []
     return {name: known.get(name) or attributes_of(name) for name in best} | known
 
 

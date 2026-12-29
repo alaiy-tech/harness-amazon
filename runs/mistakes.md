@@ -20,6 +20,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Weights the reviewer wrote per variant were ignored unless the template named them: 5 coin purses went live priced at 50 g instead of 60 to 70 g (flagged with check_bet) | The builder now always carries a variant's own `weight_g` into its draft; test added |
 | 30 Dec | One weight for every size of a film sold from 15 x 40 to 45 x 500 cm | For sheets and rolls, weigh by area; look at any product with sizes that differ and one weight |
 | 30 Dec | Wands with a white rod built, then dropped: on a white main the head and handle float apart | Brief: drop such a variant at the first review |
+| 30 Dec | Moved a BLUETAILS film to STICKER_DECAL on Amazon's title match; the preview refused it (8560, barcode) | Exemption goes by brand and type: read `runs/amazon-errors-*.md` before changing a type; refused types go in `avoid_types` in rules/factory.json |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |

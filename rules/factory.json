@@ -1,4 +1,5 @@
 {
+  "avoid_types": ["STICKER_DECAL"],
  "logo_brands": ["baellerry", "Baborry", "smiggle", "JAFON", "baobaohui", "deerbanni", "beiweisi", "JINBAOLAI", "HANJU Korean", "HANJU", "Pieru", "Myka artists"],
  "claude": {
   "day": 5,
