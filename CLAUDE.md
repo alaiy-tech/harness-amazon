@@ -109,6 +109,12 @@ Every step is saved in `runs/batch/<product>/state.json`: after a kill or restar
   its fix, the bets store or photo spend failing): report it to the user; `factory.py resume <batch>` only after a person decides.
   `supply: exhausted`: add terms. A held product's search term is paused until the hold clears.
 - `factory.py sample <batch>` lists 20 sent products for the Sonnet check. Commit the ledger after each session.
+## One-call review (tested 29 Dec 2026, used only when asked for)
+`scripts/review_one.py review <product id>`: the script cleans the photos, one OpenRouter call (`harness/onecall.py`, Haiku 5.5,
+about $0.003 a product) returns the product and variant decisions, image picks and draft text as JSON. It lists nothing. Results on
+50 decided products: `runs/onecall-test/RESULTS.md`. Good as the first-pass brand, character and Chinese check; its image picks
+still need a look, and a variant whose own photo the cleaning dropped needs a hand repair.
+
 
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
