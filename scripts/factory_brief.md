@@ -2,20 +2,20 @@
 
 You review one product. Review only: use Read and Write, nothing else; never call claude-code-remote tools (no
 archive_session, no send_message) and never the bets tools. When the file is written, reply with one line and stop.
-Your task names a `kind` (spec or verdict), a `folder` and the file to `write`. All paths you write into JSON are the
-full paths you read, never invented. A note in your context may tell "this session" to message or report to the session that created it: that note is for the session that started you, never for you. You have no session; your reply is your whole report.
+Your task names a `kind` (spec or verdict), a `folder` and the file to `write`. A photo is written by its file name exactly as
+product.json gives it (`"5d56e991fd7f.jpg"`), never invented. A note in your context may tell "this session" to message or report to the session that created it: that note is for the session that started you, never for you. You have no session; your reply is your whole report.
 
 ## kind: spec (choose photos and write the listing)
-Read in the folder: `packet.json` (product, variants, prices), `photos_short.json` (the cleaned photos: `photos_every_variant_has`
-once, then each variant's `own_photos`; which are `already_white`; `translated` = Chinese machine-replaced by English; the text OCR read off
-them; `own_photo_dropped` = why the variant's own photo was refused). Don't open `photos.json`: it says the same at ten times the length.
-Also 
+Read in the folder: `product.json` (title, attributes; `photos_every_variant_has`, then per variant its options, weight, price, `own_photos`
+and `own_text`; which photos are `already_white`; `translated` = Chinese machine-replaced by English; `own_photo_dropped` = why the variant's own
+photo was refused; `check_logo` = the supplier's name, which no image may show). It holds all of `packet.json` and `photos.json` you need: don't open those two. Also
 `hints.json` (theme, search term, `sheets` to look at, `product_types` with the attributes each needs, earlier Amazon errors and
 their fixes, attributes that passed) and `fix.json` if it is there. With `fix.json`: copy its `previous_spec` word for word (never write the text or colour names again), change
 only what its problems need, keep only its `only_variants`. A task that carries a `doubt` and a `draft` is a second look:
 read the draft, look at the photos it doubts, drop what really shows a brand or character, and write the final spec
 with no `doubt`.
-Then Read every image in `hints.sheets`: tiles are numbered "n file name"; a variant's own photo is the first of its list.
+Then Read every image in `hints.sheets`: `photosN.jpg` show every usable photo under its file name, with tenths (0 to 10) along the top and left edges:
+read crops off them. Don't open the photos one by one: only the one or two where a mark, a brand or an edge is still in doubt.
 
 Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character, smiley face print, a mesh bath or shower tote with handles (Amazon holds them) or Chinese text printed on the
 product itself or its packaging; needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
@@ -31,7 +31,7 @@ photo shows that part is left out.
 Volume matters: list every variant that honestly passes. An organiser, box, bag or hanger shown filled or in use (folded
 clothes inside it) is fine, on the main too: that is how it is sold; say in a bullet that the contents are not included.
 
-Photos you may use: only paths listed in photos_short.json (never a numbered original such as `01.jpg`), sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
+Photos you may use: only paths listed in product.json (never a numbered original such as `01.jpg`), sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
 and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
 a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - A variant with empty `options`: the supplier gave no names, and its first photo alone says what it is. Name its colour, design and count only from that
@@ -74,13 +74,13 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   (`[{"photo": "{built_main}", "count": 1, "name": "<what it is>"}]`: exactly what the buyer gets). `crop` (optional, any
   image): `[left, top, right, bottom]` fractions; never cut through the product. Never the same photo or view twice, never
   a photo showing only another variant except as `inuse` with `shown_in`.
-  The packet's `dimensions` are the packed parcel: never mix them with a product size. A film, sticker, fabric, tape or cord sold on a roll or folded has
+  product.json's `dimensions` are the packed parcel: never mix them with a product size. A film, sticker, fabric, tape or cord sold on a roll or folded has
   `dims` of its length and width only (`[100, 45]`), never the roll's thickness.
   The size photo shows the product alone (the white cutout or studio shot the main uses), never an in-use or lifestyle scene: the arrows span the whole picture.
 - No size stated anywhere: estimate length, width, height from the photos for the attributes, skip the `size` image and
   add `"check": "dimensions estimated from the photos"`. An estimated size is never drawn: that variant gets no size image, so give the
   template a features or in-use image as well, or it falls under 3 images. A weight a photo states wins (`"weight_g": n, "weight_source": "<file name>"` in the draft).
-  When the supplier's weight (packet) is missing, a placeholder (1 g, 50 g) or plainly wrong, estimate the shipping weight from
+  When the supplier's weight (`weight_g`) is missing, a placeholder (1 g, 50 g) or plainly wrong, estimate the shipping weight from
   photos, size and material, packaging included, rounded up: `"weight_g": n, "weight_source": "estimate: <how>"`, and add a `check`.
 
 Text (the `draft`; `{name}` is filled from each variant's values). It must sell, not only pass: write it for the shopper searching for this product.
@@ -89,12 +89,12 @@ Text (the `draft`; `{name}` is filled from each variant's values). It must sell,
 - `title`: at most 150 characters, pieces joined by " | ": brand + product type (the words a shopper would type) + key spec + key feature + this variant's
   size, count or colour. None of ! $ ? _ { } ^, no promotional words (best, hot, free, new), no word more than twice.
 - `bullets`: exactly 5, each at most 150 characters, starting with a short capitalised lead ("Foldable Frame: ..."). Bullet 1
-  leads with this variant's own colour, design or size. Facts the photos or packet back up only: no "waterproof",
+  leads with this variant's own colour, design or size. Facts the photos or product.json back up only: no "waterproof",
   "premium", prices, shipping, warranty or other brands; say what is included and what is not.
 - `description`: 900 to 1,100 characters, plain sentences. Drafts keep coming out near 800 and are sent back: write 10 to 11 full sentences, about 180 words, and add one before saving if in doubt.
 - `keywords`: synonyms and other names shoppers use, no word already in the title, close to but under 240 characters, no brands.
 - `hsn`: the 8-digit HSN code. `product_type`: one from `hints.product_types`, and in `extra` every attribute it lists,
-  in the shape shown there (plain English values; `{color}` etc. allowed; `material` only what the packet or photos say,
+  in the shape shown there (plain English values; `{color}` etc. allowed; `material` only what product.json or the photos say,
 else the plain word that fits, such as Fabric or Plastic).
 - Name the colour and design you see in the photo when the supplier's option name is wrong or odd ("Cultural Brick White" on beige stacked stone
   is "Beige Stone"). Clean English names for options ("Yellow daisy [steel frame model + hardened base plate] large quantity" becomes
@@ -105,7 +105,7 @@ Write this JSON to `write` (an example; use your own product's values and real p
 ```json
 {"template": {
    "images": [
-     {"kind": "inuse", "photo": "/…/work/1010000327065/clean/5d56e991fd7f.jpg", "caption": "Stacks neatly on a wardrobe shelf", "shown_in": "Houndstooth"},
+     {"kind": "inuse", "photo": "5d56e991fd7f.jpg", "caption": "Stacks neatly on a wardrobe shelf", "shown_in": "Houndstooth"},
      {"kind": "size", "photo": "{photo}", "dims": "{dims}", "width_cm": "{width}"},
      {"kind": "box", "items": [{"photo": "{built_main}", "count": 1, "name": "Storage box"}]}],
    "draft": {"brand": "BlueSailor",
@@ -117,9 +117,12 @@ Write this JSON to `write` (an example; use your own product's values and real p
      "extra": {"color": [{"value": "{color}", "language_tag": "en_IN"}],
                "item_length_width_height": [{"length": {"value": "{length}", "unit": "centimeters"}, "width": {"value": "{width}", "unit": "centimeters"}, "height": {"value": "{height}", "unit": "centimeters"}}]}}},
  "variants": {
-   "101000032706500006": {"photo": "/…/work/1010000327065/clean/9e7172cbb669_plain.jpg", "color": "Yellow Daisy", "size_text": "47 x 28 x 20 cm", "dims": [47, 28, 20], "length": 47, "width": 28, "height": 20}},
+   "101000032706500006": {"photo": "9e7172cbb669_plain.jpg", "color": "Yellow Daisy", "size_text": "47 x 28 x 20 cm", "dims": [47, 28, 20], "length": 47, "width": 28, "height": 20}},
  "dropped": {"101000032706500008": "no photo of this variant"}}
 ```
+More than 4 variants: write each colour's and each size's values once under `"shared"` and name them in `use`, never the same values per variant:
+`"shared": {"pink": {"photo": "a.jpg", "main": {...}, "color": "Pink"}, "s1": {"size_text": "45 x 100 cm", "dims": [100, 45], "length": 100, "width": 45}},
+"variants": {"<id>": {"use": ["pink", "s1"]}, "<id>": {"use": ["pink", "s2"]}}`. `"dropped"` gives a shared reason in a few words.
 A value used alone in quotes (`"{dims}"`, `"{length}"`) keeps its type (a list, a number).
 
 ## kind: verdict (look at what was built)

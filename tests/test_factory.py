@@ -3,6 +3,7 @@ import sys
 import types
 
 import pytest
+from PIL import Image
 
 sys.path.insert(0, "scripts")
 import factory
@@ -20,7 +21,7 @@ def world(tmp_path, monkeypatch, cloud):
     factory.LEDGERS.mkdir()
     factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"], "wide": ["basket"]}}))
     photo = tmp_path / "p.jpg"
-    photo.write_text("x")
+    Image.new("RGB", (40, 40), "red").save(photo)
     w.photo = str(photo)
     monkeypatch.setattr(factory.nayaglobal, "search", lambda term, page, platform: (
         [{"id": f"{term}{n}", "title": term, "variant_count": n + 1} for n in (1, 2)] if page == 1 else [], False))
@@ -462,9 +463,14 @@ def test_the_reviewers_photo_list_says_shared_things_once():
                    "dropped": [{"photo": f"/w/{i}/01.jpg", "why": "Chinese"}] if i == "b" else []}
     out = factory.short_list([v("a"), v("b"), v("c")], ["a", "b"])
     assert out["photos_every_variant_has"] == ["room.jpg"] and out["text_on_every_variant"] == ["hello"] and out["translated"] == ["room.jpg"]
-    assert [x["own_photos"] for x in out["variants"]] == [["a.jpg"], ["b.jpg"]] and [x["own_photo_dropped"] for x in out["variants"]] == [None, "Chinese"]
+    assert [x["own_photos"] for x in out["variants"]] == [["a.jpg"], ["b.jpg"]] and [x.get("own_photo_dropped") for x in out["variants"]] == [None, "Chinese"]
 
 
 def test_an_estimated_weight_keeps_the_size_image():
     assert not factory.size_guessed("weight estimated: the supplier's 10 g is a placeholder; film thickness assumed") and not factory.size_guessed(None)
     assert factory.size_guessed("weight estimated; dimensions estimated from the photos")
+
+
+def test_values_several_variants_share_are_filled_in():
+    got = factory.merged({"shared": {"pink": {"photo": "a", "color": "Pink"}, "s1": {"length": 100}}, "variants": {"1": {"use": ["pink", "s1"], "check": "x"}, "2": {"use": "pink", "color": "Rose"}, "3": {"photo": "b"}}}, ["/w/a", "/w/z"])
+    assert got["variants"] == {"1": {"photo": "/w/a", "color": "Pink", "length": 100, "check": "x"}, "2": {"photo": "/w/a", "color": "Rose"}, "3": {"photo": "b"}}

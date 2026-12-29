@@ -36,7 +36,7 @@ import batch as steps
 import cv2
 import numpy as np
 import server
-from PIL import Image
+from PIL import Image, ImageDraw
 from harness import amazon, bets, chinese, claims, images, nayaglobal, price, remote
 
 WORK = steps.WORK
@@ -206,22 +206,63 @@ def size_guessed(check):
     return any("estimat" in part and "weight" not in part for part in re.split(r"[;.]", str(check or "").lower()))
 
 
-def short_list(variants, ids):
-    """photos.json without its repeats: what all variants share is written once. A 40-variant product went from 97 KB to a few."""
+def ruled_sheets(photos, folder, per=9, tile=520):
+    # the usable photos big enough to judge, with tenths marked on the edges so a crop can be read off: 9 photos for one image's tokens
+    out = []
+    for start in range(0, min(len(photos), 45), per):
+        part = photos[start:start + per]
+        page = Image.new("RGB", (3 * tile, (len(part) + 2) // 3 * tile), "white")
+        draw = ImageDraw.Draw(page)
+        for n, p in enumerate(part):
+            x, y = n % 3 * tile, n // 3 * tile
+            im = Image.open(p).convert("RGB")
+            im.thumbnail((tile - 34, tile - 34))
+            page.paste(im, (x + 26, y + 26))
+            draw.text((x + 26, y + 1), Path(p).name, fill="red")
+            for k in range(11):
+                draw.text((x + 22 + k * im.width // 10, y + 13), str(k), fill="blue")
+                draw.text((x + 10, y + 20 + k * im.height // 10), str(k), fill="blue")
+        out.append(str(folder / f"photos{start // per + 1}.jpg"))
+        page.save(out[-1], quality=88)
+    return out
+
+
+def full_paths(x, names):
+    if isinstance(x, dict):
+        return {k: full_paths(v, names) for k, v in x.items()}
+    return [full_paths(v, names) for v in x] if isinstance(x, list) else names.get(x, x) if isinstance(x, str) else x
+
+
+def merged(spec, photos=()):
+    """Values several variants share are written once under `shared` and named in a variant's `use`; photos may go by file name."""
+    spec = full_paths(spec, {Path(p).name: p for p in photos})
+    shared = (spec or {}).get("shared") or {}
+    for vid, v in ((spec or {}).get("variants") or {}).items():
+        names = v.pop("use", [])
+        base = {k: x for name in ([names] if isinstance(names, str) else names) for k, x in (shared.get(name) or {}).items()}
+        spec["variants"][vid] = base | v
+    return spec
+
+
+def short_list(variants, ids, facts=()):
+    """photos.json without its repeats: what all variants share is written once. facts: the packet's variants, for weight and price."""
+    facts = {v["id"]: {k: v[k] for k in ("weight_g", "asp", "dimensions") if v.get(k) is not None} for v in facts}
     variants = [v for v in variants if v["id"] in ids]
     shared = {}
     for k in ("photos", "text"):
         lists = [v.get(k) or [] for v in variants]
         shared[k] = [x for x in dict.fromkeys(lists[0] if lists else []) if len(lists) > 1 and all(x in l for l in lists)]
+    name = lambda paths: [Path(p).name for p in paths]
     used = {p for v in variants for p in v["photos"]}
-    return {"photos_every_variant_has": shared["photos"], "text_on_every_variant": shared["text"],
-            "already_white": sorted({p for v in variants for p in v.get("already_white") or []} & used),
-            "translated": sorted({p for v in variants for p in v.get("translated") or []} & used),
-            "recoloured": sorted({str(p) for v in variants for p in v.get("recoloured") or []}),
-            "variants": [{"id": v["id"], "options": v.get("options"), "own_photos": [p for p in dict.fromkeys(v["photos"]) if p not in shared["photos"]],
-                          "own_text": [t for t in v.get("text") or [] if t not in shared["text"]],
-                          "own_photo_dropped": next((d["why"] for d in v.get("dropped") or [] if Path(d["photo"]).name == "01.jpg"), None)}
-                         | ({"check_logo": v["check_logo"]} if v.get("check_logo") else {}) for v in variants]}
+    marked = lambda k: sorted(name({str(p) for v in variants for p in v.get(k) or []} & used))
+    logos = sorted({v["check_logo"] for v in variants if v.get("check_logo")})  # the supplier's name: a photo showing it can't be used
+    return {"photos_every_variant_has": name(shared["photos"]), "text_on_every_variant": shared["text"], "check_logo": logos,
+            "already_white": marked("already_white"), "translated": marked("translated"), "recoloured": marked("recoloured"),
+            "variants": [{k: x for k, x in ({
+                "id": v["id"], "options": v.get("options"), "own_photos": name(p for p in dict.fromkeys(v["photos"]) if p not in shared["photos"]),
+                "own_text": [t for t in v.get("text") or [] if t not in shared["text"]],
+                "own_photo_dropped": next((d["why"] for d in v.get("dropped") or [] if Path(d["photo"]).name == "01.jpg"), None)}
+                | facts.get(v["id"], {})).items() if x or k == "options"} for v in variants]}
 
 
 def ticket(s, kind, **more):
@@ -229,16 +270,16 @@ def ticket(s, kind, **more):
     m = meta(s["batch"])
     folder = WORK / s["pid"]
     if kind == "spec":
-        sheets = {}
-        for v in read(folder / "photos.json"):
-            if v["sheet"] and v["id"] in left(s):
-                sheets.setdefault(tuple(v["photos"][1:]), v["sheet"])
-        write(folder / "photos_short.json", short_list(read(folder / "photos.json"), left(s)))
-        packet = read(folder / "packet.json")["sheets"]
+        packet = read(folder / "packet.json")
+        short = short_list(read(folder / "photos.json"), left(s), packet["variants"])
+        write(folder / "product.json", {k: packet.get(k) for k in ("title", "category", "attributes", "bullet_points")} | short)
+        path = {Path(p).name: p for v in read(folder / "photos.json") for p in v["photos"]}
+        usable = dict.fromkeys([*[p for v in short["variants"] for p in v.get("own_photos", [])], *short["photos_every_variant_has"]])
+        sheets = ruled_sheets([path[p] for p in usable if Path(path[p]).exists()], folder)
         write(folder / "hints.json", {
             "batch": s["batch"], "theme": THEMES[s["batch"]], "term": s["term"], "variants_to_list": left(s),
-            "we_already_sell": already_sold((read(folder / "packet.json").get("title") or "") + " " + s["term"]),
-            "sheets": [*sheets.values(), *[packet[k] for k in ("variants", "description") if packet.get(k)]],
+            "we_already_sell": already_sold((packet.get("title") or "") + " " + s["term"]),
+            "sheets": [*sheets, *[x for x in [packet["sheets"].get("description")] if x]],
             "product_types": product_types(s["batch"], s["term"]), "attributes_that_passed": m["examples"],
             "amazon_fixes": [{"code": k.split(" ")[0], "product_type": k.split(" ")[-1], "message": c["message"]}
                              for k, c in m["codes"].items() if not k.startswith(HOLD)]})
@@ -308,7 +349,7 @@ def corrected(s):
     folder = WORK / s["pid"]
     if s["stage"] not in ("photographed", "specced", "checked") or not (mine := read(folder / "mine.json")):
         return
-    write(folder / "spec.json", mine)
+    write(folder / "spec.json", merged(mine))
     for name in ("mine.json", "fix.json", "verdict.json"):
         (folder / name).unlink(missing_ok=True)
     for vid in mine["variants"]:  # what only failed to build gets another try; what a reviewer dropped stays out
@@ -373,7 +414,9 @@ def spec(s, reviewer):
         return False
     if got.get("drop"):
         return move(s, "dropped", why="reviewer: " + str(got["drop"])[:200])
-    wrong = shape(got, left(s), {p for v in read(folder / "photos.json") for p in v["photos"]})
+    photos = {p for v in read(folder / "photos.json") for p in v["photos"]}
+    got = merged(got, photos)
+    wrong = shape(got, left(s), photos)
     if wrong:
         if not again(s, {"spec": [wrong]}):
             move(s, "dropped", why="spec not usable: " + wrong)
