@@ -353,6 +353,9 @@ def spec(s, reviewer):
             v["main"] = {**main, "mode": "key" if main.get("mode") == "key" else "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
+    if t["draft"].get("product_type") and '"Standard"' in json.dumps(amazon._schema(t["draft"]["product_type"])["properties"].get("special_size_type")):
+        # hats and clothes: Amazon asks for it depending on the other fields
+        t["draft"]["extra"].setdefault("special_size_type", [{"value": "Standard", "language_tag": "en_IN"}])
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
     write(folder / "spec.json", got)

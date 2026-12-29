@@ -27,6 +27,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Building was slow: the same photo was cut out once per variant (40 times for one mat) | Each photo is cut out once and reused; test added |
 | 30 Dec | Title with "feather" three times: refused by Amazon's preview (100470) | The build takes out the third use of a word; test added |
 | 30 Dec | 17 variants refused for fewer than 3 images: a size image with a range ("37-45") is skipped, and one spec had only a box image | Brief: count the images; `size` takes plain numbers only |
+| 30 Dec | Every hat came back from the build for the missing field special_size_type, one paid fix round each | The build fills in "Standard" itself |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
