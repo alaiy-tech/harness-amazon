@@ -578,6 +578,13 @@ def text_problems(d):
     return out
 
 
+def twins(drafts):
+    # Amazon refuses the second of two listings with the same title, colour and size (100730)
+    key = lambda d: json.dumps([d["title"].lower(), *[(d.get("extra") or {}).get(k) for k in ("color", "size")]], sort_keys=True)
+    seen = Counter(map(key, drafts.values()))
+    return [vid for vid, d in drafts.items() if seen[key(d)] > 1]
+
+
 def clean_size_photo(made):
     # the supplier's photo keeps its banners and dimension lines, which the arrows then measure: draw on the finished main
     for i in made["template"]["images"]:
@@ -609,6 +616,8 @@ def build(s, reviewer):
             d["keywords"] = d["keywords"].rsplit(" ", 1)[0]
     write(folder / "drafts.json", drafts)
     exact = {vid: ps for vid, d in drafts.items() if (ps := text_problems(d))}
+    for vid in twins(drafts):
+        exact.setdefault(vid, []).append("another variant has the same title, colour and size: name what differs (the design) in the title")
     # what a quick reviewer misses, checked here: unbacked claims, an in-use photo of another variant unlabelled, a group photo as main
     made = read(folder / "spec.json")
     backed = json.dumps([read(folder / "packet.json"), [v.get("text") for v in read(folder / "photos.json")]], ensure_ascii=False).lower()

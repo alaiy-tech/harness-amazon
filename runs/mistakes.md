@@ -9,6 +9,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 ## Images
 | Date | What went wrong | Cause | Prevented by |
 |---|---|---|---|
+| 29 Dec 2026 | Amazon flagged a mudguard's in-use photo as "explicit or a child" (100232): a hand twisting a dark, glossy, curved part | Amazon's image check misread it | image removed; brief: no close-up of a hand gripping a curved dark part |
 | 29 Dec 2026 | Size image kept the supplier's teal banner and its arrow measured the banner; Haiku called it clean | Size images were drawn on the supplier's marked-up photo | code: drawn on the finished main (`clean_size_photo`); brief |
 | 29 Dec 2026 | White film lost patches of its surface in the main | The background whitening reached into near-white products | code: narrow reach when the background is already pure white (`_trim_white`) |
 | 29 Dec 2026 | Main showed a stack of sheets, one ships | Nobody compared the main with the unit count; the factory's own check counts separate items, not a stack | brief |
@@ -23,6 +24,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 ## Text and what ships
 | Date | What went wrong | Cause | Prevented by |
 |---|---|---|---|
+| 29 Dec 2026 | Amazon refused a gold motif patch (100730, 13013): another design of the product had the same title and colour | The spec named both "Gold Ornate Motif" | code: `twins` sends variants with one title, colour and size back |
+| 29 Dec 2026 | Cycling cap listed as 24 x 16 cm; the supplier's diagram says 24 long, 14 high, 16 is the peak. The size image was then dropped as a guess and the caps with it | Haiku read the wrong line of the diagram and called the height an estimate | brief: which line is which; look at the diagram before approving a size |
 | 29 Dec 2026 | "Dark Coffee" on a red-brown brick, "Cultural Brick White" on beige stone | The supplier's option name was copied | brief: name what the photo shows |
 | 29 Dec 2026 | Descriptions near 800 characters sent back, a whole second round each (3 of the first 5 built) | Haiku can't count characters | code sends it back; brief now asks for 10 to 11 sentences |
 | 29 Dec 2026 | "Without pot" options whose photo shows the pot, and the reverse | The supplier reuses one photo for both | brief: such a variant is left out |

@@ -37,7 +37,7 @@ def world(tmp_path, monkeypatch, cloud):
 
     def build(pid, spec):
         s = json.loads(spec.read_text())
-        drafts = {vid: s["template"]["draft"] | {"photos": ["main.jpg", "inuse1.jpg", "size.jpg", "box.jpg"]} for vid in s["variants"]}
+        drafts = {vid: s["template"]["draft"] | {"photos": ["main.jpg", "inuse1.jpg", "size.jpg", "box.jpg"], "extra": {"color": vid}} for vid in s["variants"]}
         factory.write(factory.WORK / pid / "drafts.json", drafts)
         return drafts, {}
 
@@ -549,3 +549,9 @@ def test_a_wrongly_dropped_variant_comes_back_only_when_named(monkeypatch, tmp_p
     factory.corrected(s)
     assert s["variants"]["1"]["s"] == "dropped" and s["variants"]["2"] == {"s": "new"}
     assert "revive" not in json.loads((tmp_path / "9" / "spec.json").read_text())
+
+
+def test_two_variants_with_one_title_colour_and_size_go_back():
+    red, blue = {"color": [{"value": "Red"}]}, {"color": [{"value": "Blue"}]}
+    d = {"1": {"title": "Patch", "extra": red}, "2": {"title": "patch", "extra": red}, "3": {"title": "Patch", "extra": blue}}
+    assert factory.twins(d) == ["1", "2"]

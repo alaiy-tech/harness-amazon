@@ -170,3 +170,6 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - A photo with a label, table or code printed under the product (its Chinese may already be wiped, leaving boxes or numbers): give `main` a `crop` that ends above it, and use `{built_main}` in the size image.
 - A flat print or poster on its own background: main `{"mode": "pad"}`, never a cutout, which removes the paper.
 - HAT: `headwear_size` is `[{"size_system": "as5", "size_class": "alpha", "size": "m"}]` for a free-size adult hat (no `size_to`, no "one_size"), plus `special_size_type` Standard and a `model_name`.
+- Reading a size diagram: match each figure to the line it sits on. For a cap, the line across the whole cap is its length, the vertical one its height, the one on the peak is only the peak. A figure on the diagram is stated, not an estimate: don't write "estimated" for it.
+- No in-use close-up of a hand gripping or twisting a dark, glossy, curved part: Amazon's image check misreads it.
+- Two variants of one colour and size need different titles: name the design ("Heart Scroll", "Fleur-de-lis").
