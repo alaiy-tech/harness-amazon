@@ -2,7 +2,7 @@
  "claude": {
   "day": 5,
   "night": 5,
-  "model": "fable",
+  "model": "sonnet",
   "per_subagent": 12
  },
  "01": {

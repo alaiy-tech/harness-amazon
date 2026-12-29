@@ -52,20 +52,28 @@ def dims_text(dims):
     return " x ".join(f"{float(d):g}" for d in dims) + " cm"
 
 
-def size_image(photo, out, dims, width_cm, height_cm=None, crop=None):
+def size_image(photo, out, dims, width_cm, height_cm=None, crop=None, body=None):
+    # body: the measured part as fractions of the photo, for a bag whose straps stick out: the arrows span only that
     colour = accent(photo)
-    product = _fit(_cut(photo, crop), SIZE * 0.6, SIZE * 0.55)
+    product = _fit(images._rgb(photo) if body else _cut(photo, crop), SIZE * (0.68 if body else 0.6), SIZE * (0.68 if body else 0.55))
     canvas = Image.new("RGB", (SIZE, SIZE), "white")
     draw = ImageDraw.Draw(canvas)
     draw.text((SIZE / 2, 120), dims_text(dims), fill=colour, font=_font(84), anchor="mm")
-    x0, y0 = (SIZE - product.width) // 2 - (80 if height_cm else 0), 260 + (round(SIZE * 0.55) - product.height) // 2
+    x0, y0 = (SIZE - product.width) // 2 - (80 if height_cm else 0), 200 if body else 260 + (round(SIZE * 0.55) - product.height) // 2
     canvas.paste(product, (x0, y0))
     x1, y1 = x0 + product.width, y0 + product.height
+    side = x1 + 70
+    if body:
+        l, t, r, b = images._px(body, *product.size)
+        x0, y0, x1, y1 = x0 + l, y0 + t, x0 + r, y0 + b
     _arrow(draw, (x0, y1 + 70), (x1, y1 + 70), colour)
     draw.text(((x0 + x1) / 2, y1 + 150), f"{float(width_cm):g} cm", fill=colour, font=_font(64), anchor="mm")
     if height_cm:
-        _arrow(draw, (x1 + 70, y0), (x1 + 70, y1), colour)
-        draw.text((x1 + 110, (y0 + y1) / 2), f"{float(height_cm):g} cm", fill=colour, font=_font(64), anchor="lm")
+        # end bars, not arrowheads: the last gate's text reader takes an upward arrowhead for a Chinese character
+        draw.line([(side, y0), (side, y1)], fill=colour, width=6)
+        for y in (y0, y1):
+            draw.line([(side - 24, y), (side + 24, y)], fill=colour, width=6)
+        draw.text((side + 40, (y0 + y1) / 2), f"{float(height_cm):g} cm", fill=colour, font=_font(64), anchor="lm")
     return _save(canvas, out)
 
 
