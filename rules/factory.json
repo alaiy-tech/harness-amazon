@@ -26,7 +26,7 @@
    "dog jumpsuit",
    "dog costume"
   ],
-  "skip": "collar|bandana|doll|toy|electric|reindeer|newborn|necktie|bow tie|shoes|sock",
+  "skip": "collar|bandana|doll|toy|electric|reindeer|newborn|necktie|bow tie|shoes|sock|patch|sticker|applique",
   "per_product": 40,
   "pages": 6,
   "target": 1500
