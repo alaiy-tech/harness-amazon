@@ -8,3 +8,10 @@
 
 As of 21:10 UTC 28 Dec: 25 listings live (top tube bags, chain cleaners, seat covers), no holds (100521) and no other error codes on sends.
 Held by us (not by Amazon): 28 grip drafts, waiting for the brand decision.
+
+<!-- factory -->
+| code | message | product type | cause | fix | count |
+|---|---|---|---|---|---|
+| 90248 | Based on the data from 'size_class, as5', the field 'Headwear Size To Range' for the attribute 'Headwear Size' is not allowed. Expected at most '0' of field 'Headwear Size To Range' for attribute 'Headwear Size'. | HAT | first on 101000026648500002 (preview, 29 Dec 23:05) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+| 90004205 | Based on the data from '[headwear_size#?.size_class, headwear_size#?.size_system, age_range_description.value, target_gender.value]', the 'one_size' on the field '"size"' for the attribute 'Headwear Size'  is not a valid value. Please provide a valid value. | HAT | first on 101000026648500002 (preview, 29 Dec 23:07) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+<!-- /factory -->
