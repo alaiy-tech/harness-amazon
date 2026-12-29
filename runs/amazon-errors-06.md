@@ -14,3 +14,7 @@ metal feather bookmark). 2 products held, under the stop limit of 3. The first h
 of either product. Preflight: Nayaglobal RATE_LIMITED refused 9 drafts (not Amazon); retried later.
 Our own gate: the size image's arrowhead reads as "中" on two bookmarks; listed without that image.
 20:35 UTC: read-back of 18: both held listings (…800265, …200001) are clear; 0 held.
+2026-12-29 02:00 UTC: 6 photo albums (product 1010000494410) showed 100521 after listing; all cleared within 6 h.
+02:30 UTC read-back of 523 live listings: 0 holds, 0 errors. list_feed works (262-item feed, no codes); a feed can outlast the 2 h
+background limit, and the listings it had saved stay live. Our own gate reads arrowheads and page icons as Chinese (142 refusals):
+retried without that image; where it was the main, set aside.
