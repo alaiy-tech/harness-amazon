@@ -58,6 +58,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | A tile's main showed only its middle, though its spec had a correct crop | The code that paints out printed sizes forced a cutout on every photo with figures, also when the crop left them out | code: figures outside the crop change nothing, `crop` mode is never overridden |
 | 29 Dec 2026 | Torn edges on 3 of 8 colours of a foam tile (12 of 32 listings) | Cutouts of light panels on white | `crop` along the panel's edges; seen at the look before sending |
 | 29 Dec 2026 | A 75,000-token review ended in dropping all 16 variants | No option names, and their own photos had been dropped for Chinese text | code: such variants are dropped before the review |
+| 29 Dec 2026 | 4 good plants dropped for a "ragged edge" | The outline check was made for hard products | code: not applied to artificial plants |
+| 29 Dec 2026 | "Green Radish Leaf", "Black Basin" in plant titles | The supplier's machine-translated names copied | brief: use the name shoppers use (pothos, pot), read off the photo |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

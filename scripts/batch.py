@@ -80,6 +80,9 @@ def packet(pid, kept):
                       "asp": v["asp"], "dimensions": v.get("dimensions")} for v in kept]})
 
 
+LEAFY = {"ARTIFICIAL_PLANT", "ARTIFICIAL_TREE", "ARTIFICIAL_FLOWER"}
+
+
 def told_apart(found):
     # Nayaglobal gives some products no option names: a photo of its own then says which variant it is
     photos = [v.get("image") for v in found]
@@ -176,7 +179,8 @@ def build(pid, spec):
     def one(vid):
         try:
             built = server._build(vid, s["template"], s["variants"][vid])
-            if issues := images.qa_main(built["photos"][0]):
+            leafy = s["template"]["draft"].get("product_type") in LEAFY  # foliage has a ragged outline by nature
+            if issues := [i for i in images.qa_main(built["photos"][0]) if not (leafy and i == "ragged_edge")]:
                 return "main image: " + ", ".join(issues)
             if len(set(built["photos"])) < server.MIN_LIST_PHOTOS:
                 return "fewer than 3 images"
