@@ -49,6 +49,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   (`[{"photo": "{built_main}", "count": 1, "name": "<what it is>"}]`: exactly what the buyer gets). `crop` (optional, any
   image): `[left, top, right, bottom]` fractions; never cut through the product. Never the same photo or view twice, never
   a photo showing only another variant except as `inuse` with `shown_in`.
+  The packet's `dimensions` are the packed parcel: never mix them with a product size. A film, sticker, fabric, tape or cord sold on a roll or folded has
+  `dims` of its length and width only (`[100, 45]`), never the roll's thickness.
   The size photo shows the product alone (the white cutout or studio shot the main uses), never an in-use or lifestyle scene: the arrows span the whole picture.
 - No size stated anywhere: estimate length, width, height from the photos for the attributes, skip the `size` image and
   add `"check": "dimensions estimated from the photos"`. An estimated size is never drawn: that variant gets no size image, so give the
@@ -101,6 +103,7 @@ Read `drafts.json` (each variant's final text and `photos`, main first), `built.
 file each tile is, in order) and every sheet named in it. Identical images are shown once.
 Contents shown inside an organiser, box or bag (folded clothes) are fine, on the main too. A task that carries a `doubt`
 and a `draft` is a second look: read the draft, settle the doubt from the images and write the final answer without a doubt.
+A size image that mixes the product's size with the parcel's (a film marked 100 x 45 x 2.5 cm) is a `redo`.
 Text on an image that is cut off at an edge, garbled or half erased is a bad image. Pass a variant only if: its main shows the whole product, nothing cut off or missing, on white, with no added text (a slogan printed on the product itself is fine), logo or
 other item, and it is the colour and design its title names; every other image is sharp, shows this product, has no
 Chinese, brand, logo, watermark, character or "Made in China" label, no cut-through product and no misspelt caption; the
