@@ -17,9 +17,9 @@ WORK = Path(__file__).resolve().parent.parent / "work"
 CALLS = WORK / "nayaglobal_calls.log"
 CACHE = WORK / "nayaglobal_cache"
 PACE = WORK / "nayaglobal_pace.json"
-# The key allows about 20 requests a minute, shared by every session (29 Dec 2026: 23 answered, then 429 for 50 s).
+# The key allows 120 requests a minute (the user, 29 Dec 2026), shared by every account and machine: 30 each unless NAYAGLOBAL_PER_MINUTE says otherwise.
 # Every process on this machine takes its turn through one file; the other machines can't be seen, so a 429 makes all of us wait.
-PER_MINUTE = float(os.environ.get("NAYAGLOBAL_PER_MINUTE", 20))
+PER_MINUTE = float(os.environ.get("NAYAGLOBAL_PER_MINUTE", 30))
 DAY = 86400
 LISTING_AGE = 2 * 3600  # a listing checks the variant is still there and its price: no older than this
 

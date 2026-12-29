@@ -17,6 +17,8 @@ Every account, session and subagent follows these; where a section below differs
   colour or count that decides the purchase. Bullets: one real buying reason each (use, material, size, fit, what's included).
   Description: what it is, who it's for, how it's used, natural English. Search terms: synonyms and other names shoppers use,
   no word already in the title, close to the 240-character limit. Only facts the photos or supplier's data back up. The rules' limits still apply.
+- **Nayaglobal allows 120 requests a minute** over all accounts together. `NAYAGLOBAL_PER_MINUTE` is one machine's share: 30 each
+  (the default when unset).
 
 ## Branches
 `Pradyun` is where Pradyun's listing work runs (from 28 Dec 2026). Commit new rules and code here. Only a rule meant for
