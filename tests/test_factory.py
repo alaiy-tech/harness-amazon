@@ -564,3 +564,13 @@ def test_a_hand_correction_without_photos_is_not_used(monkeypatch, tmp_path):
     s = {"pid": "9", "batch": "18", "stage": "checked", "at": {}, "variants": {"1": {"s": "ok"}}}
     factory.corrected(s)
     assert s["stage"] == "checked" and (tmp_path / "9" / "mine.bad.json").exists()
+
+
+def test_a_soft_item_with_a_parcel_volume_for_weight_goes_back(world):
+    factory.source("29")
+    world.kg = {"box2a": .79, "box2b": .79}
+    factory.advance("box2", "claude")
+    got = spec("box2", world)
+    review("box2", "spec", got | {"template": got["template"] | {"draft": got["template"]["draft"] | {"product_type": "HAT"}}})
+    factory.advance("box2", "claude")
+    assert "package volume" in json.dumps(factory.read(factory.WORK / "box2/fix.json"))

@@ -582,6 +582,9 @@ def text_problems(d):
     return out
 
 
+SOFT = {"HAT", "SCARF", "GLOVES", "PET_APPAREL", "SHIRT", "FACE_MASK"}  # never over 300 g for one
+
+
 def twins(drafts):
     # Amazon refuses the second of two listings with the same title, colour and size (100730)
     key = lambda d: json.dumps([d["title"].lower(), *[(d.get("extra") or {}).get(k) for k in ("color", "size")]], sort_keys=True)
@@ -643,6 +646,8 @@ def build(s, reviewer):
                 del d["weight_g"]  # the supplier's own figure repeated
             else:
                 exact.setdefault(vid, []).append('"weight_g" needs "weight_source": the photo it was read from, or "estimate: <how>"')
+        if d.get("product_type") in SOFT and (v["kg"] or 0) > .3 and not d.get("weight_g"):
+            exact.setdefault(vid, []).append(f'the supplier\'s {v["kg"]} kg is a package volume, not the weight of a soft item: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
         if (v["kg"] or 0) <= .01 and not (d.get("weight_g") and d.get("weight_source")):
             exact.setdefault(vid, []).append('the supplier gives no weight, or 10 g or less, a placeholder: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
         elif d.get("weight_g") and d.get("weight_source"):
