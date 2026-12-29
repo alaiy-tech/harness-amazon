@@ -357,10 +357,11 @@ def spec(s, reviewer):
         # hats and clothes: Amazon asks for it depending on the other fields
         t["draft"]["extra"].setdefault("special_size_type", [{"value": "Standard", "language_tag": "en_IN"}])
         if t["draft"]["product_type"] == "HAT":
-            sizes = t["draft"]["extra"].setdefault("headwear_size", [{"size_system": "as5", "size_class": "alpha", "size": "one_size"}])
+            sizes = t["draft"]["extra"].setdefault("headwear_size", [{"size_system": "as5", "size_class": "alpha", "size": "free_size"}])
             for z in sizes:
-                if z.get("size_to") == z.get("size"):
-                    z.pop("size_to", None)  # Amazon refuses a range that ends where it starts (90248)
+                if z.get("size") == "one_size":
+                    z["size"] = "free_size"  # Amazon.in takes only this one (90004205), and no range (90248)
+                    z.pop("size_to", None)
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
     write(folder / "spec.json", got)
