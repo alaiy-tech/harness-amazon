@@ -168,10 +168,11 @@
    "craft buttons",
    "ribbon for craft"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\btoys?\\b|puzzle for|education|early learning|science|candle making|soap making|knife|blade|ultraviolet|\\buv lamp\\b|necklace|earring|bracelet",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\btoys?\\b|puzzle for|education|early learning|science|candle making|soap making|knife|blade|ultraviolet|\\buv lamp\\b|necklace|earring|bracelet|shirt|\\bvests?\\b|cardigan|\\btee\\b|\\bdress(es)?\\b|blouse|\\btops?\\b|sleeve|\\bbottoming|kitchen|bathroom|toilet|towel|gypsum|mildew|\\bmou?ldy|anti-mold|handbag|dream catcher|lantern|positive ornaments",
   "per_product": 40,
   "pages": 6,
-  "target": 1500
+  "target": 1500,
+  "want": "\\bdiy\\b|\\bkits?\\b|craft|handmade|hand-made|yarn|\\bwool|knit|crochet|embroider|cross.?stitch|sewing|needle|quilt|felt|bead|diamond paint|paint(ing)? by|watercolou?r|calligraph|brush pen|clay|resin|mou?ld|sealing|\\bstamp|washi|scrapbook|sticker|macrame|cord\\b|ribbon|button|leather tool|punch|origami|quilling|flower"
  },
  "06": {
   "terms": [
