@@ -74,6 +74,11 @@ A session can't read the percentage, so the parent session paces the day by how 
 - Tell every subagent in its brief: review only; never call claude-code-remote tools (no archive_session, no
   send_message); return the result to the session that asked.
 
+## Fable usage (the user, 29 Dec 2026: "I have a lot of Fable usage. You can use that 100%.")
+Review subagents run on Fable (`"claude": {"model": "fable"}` in `rules/factory.json`; `factory.py queue` prints it), up to
+5 at once day and night: the daytime 75% cap no longer applies to Fable work. Outside the factory, start review subagents
+with model fable too. The other subagent rules stand (review only, no session tools, up to 4 products each).
+
 ## Image ladder and reviewer (the user, 29 Dec 2026)
 Build each listing's images in this order and stop as soon as there are 3 to 4 good ones:
 1. Photos with no Chinese on them: white background (cutout) for the main, upscaled if small; all done locally where possible.

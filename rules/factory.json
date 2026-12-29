@@ -1,7 +1,8 @@
 {
  "claude": {
-  "day": 2,
-  "night": 5
+  "day": 5,
+  "night": 5,
+  "model": "fable"
  },
  "01": {
   "terms": [

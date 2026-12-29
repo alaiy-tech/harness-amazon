@@ -914,7 +914,7 @@ def queue(batch=None, n=None):
     for path in sorted(tasks, key=lambda p: (not p.name.startswith("verdict"), p.stat().st_mtime)):
         t = tasks[path]
         if now - t.get("handed", 0) >= HANDED:
-            groups.setdefault((t["kind"], t["model"]), []).append(path)
+            groups.setdefault((t["kind"], claude.get("model") or t["model"]), []).append(path)
     for (kind, model), paths in groups.items():
         for at in range(0, len(paths), claude["per_subagent"]):
             if n <= 0:
