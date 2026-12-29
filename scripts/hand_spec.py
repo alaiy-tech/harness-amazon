@@ -1,4 +1,4 @@
-# Writes a spec.json from a short description, for simple products the session names itself instead of paying for a reviewer.
+# Writes a spec.try.json (preflight.py turns it into spec.json when Amazon's preview passes) from a short description, for simple products the session names itself instead of paying for a reviewer.
 # from hand_spec import spec; spec(pid, title=..., bullets=[5], description=..., keywords=..., hsn=..., ptype=..., names={"01": "Red", ...},
 #   extra={"material": "Cotton"}, dims=(l, w, h), images=[...], main={"mode": "cutout"}, per={"01": {...}}, skip={"04": "why"})
 import json
@@ -22,5 +22,5 @@ def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, d
             variants[v["id"]] = {"photo": v["photos"][0], "main": main or {"mode": "cutout"}, "color": names[n]} | ({"check": check} if check else {}) | (per or {}).get(n, {})
         else:
             dropped[v["id"]] = (skip or {}).get(n, "no clean main")
-    (folder / "spec.json").write_text(json.dumps({"template": {"images": images, "draft": draft}, "variants": variants, "dropped": dropped}, ensure_ascii=False))
+    (folder / "spec.try.json").write_text(json.dumps({"template": {"images": images, "draft": draft}, "variants": variants, "dropped": dropped}, ensure_ascii=False))
     print(pid, len(variants), "variants, description", len(description), "keywords", len(keywords.encode()))
