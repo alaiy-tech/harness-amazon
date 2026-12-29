@@ -317,6 +317,11 @@ def spec(s, reviewer):
         drop(s, [vid], "reviewer: " + str((got.get("dropped") or {}).get(vid, "left out of the spec"))[:150])
     got["variants"] = {vid: v for vid, v in got["variants"].items() if vid in left(s)}
     t = got["template"]
+    # the small model writes a features image as one flat close-up: wrap it; fewer than 2 close-ups is not an image
+    for i in t["images"]:
+        if i.get("kind") == "features" and "items" not in i:
+            i["items"] = [{k: i.pop(k) for k in list(i) if k != "kind"}]
+    t["images"] = [i for i in t["images"] if i.get("kind") != "features" or len(i["items"]) > 1]
     # the image ladder: clean photos and our own drawn images first; a translated photo only while there are fewer than 3; 4 at most
     translated = {p for v in read(folder / "photos.json") for p in v.get("translated") or []}
     uses = lambda image: bool(translated & set(re.findall(r'"photo": "([^"]+)"', json.dumps(image))))
