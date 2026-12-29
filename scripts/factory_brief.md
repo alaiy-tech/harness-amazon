@@ -38,6 +38,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   "cutout", "crop": [l, t, r, b]}` around the product alone. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
   Options that are different things (feather, fish and rope heads; box, bag): the shared title, bullets and box name must be true for every one, so put the differing words in a per-variant field.
   Never write "supplier" or "listed as" in the text: state the fact plainly or leave it out.
+  No size image when the product lies diagonally in the photo: its arrow would span the length and carry the width's figure. Give the length in a features text instead.
+  Chinese beside the product is no reason to drop a variant: `main` cutout with a `crop` that leaves the writing out, and `{built_main}` in the other images.
   Children's sizes of an adult product (hats, clothes, bags) are left out: every theme here is for adults or pets.
   A white or clear rod, cord or part that joins two others vanishes on the white main and leaves them floating apart: drop that variant.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product

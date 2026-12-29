@@ -31,6 +31,8 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Hat size one_size, alone or as a range: refused by Amazon's preview (90248, 90004205); two rounds lost by guessing | The build writes free_size. Guard for any refused value: read what a live listing of that product type carries (`amazon.listing(sku)`) before trying another |
 | 30 Dec | "Feather wand" text on options with a fish or a rope head: 6 of 9 dropped at the check | Brief: shared text must be true for every option |
 | 30 Dec | Bullets and description told the shopper "the supplier lists it as windproof" (one hat, caught at the check) | The build refuses any text with "supplier"; brief says so |
+| 30 Dec | Size arrow along the whole of a 63 cm toy lying diagonally, labelled 9 cm (its width) | Brief: no size image for a diagonal product, length in a features text; look for it at the check |
+| 30 Dec | 4 fruit toys dropped for Chinese written beside the toy, not on it | Brief: crop the writing out of the main and reuse the built main |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
