@@ -1,11 +1,15 @@
 # first_look.py <batch>: one picture (runs/batch/first-<batch>.jpg) of the products not yet cleaned, to drop the hopeless ones before any work.
-# To drop one: set "stage": "dropped" and "why" in its state.json while its stage is still "sourced".
+# Each product is shown once. To drop one: set "stage": "dropped" and "why" in its state.json while its stage is still "sourced".
 import json,glob,sys
 from PIL import Image,ImageDraw
-b=sys.argv[1]; S=[]
+b=sys.argv[1]; S=[]; SEEN=f"runs/batch/first-{b}.json"
+try: seen=json.load(open(SEEN))
+except Exception: seen=[]
 for f in sorted(glob.glob("runs/batch/1*/state.json")):
     s=json.load(open(f))
-    if s["stage"]=="sourced" and s["batch"]==b: S.append(s["pid"])
+    if s["stage"]=="sourced" and s["batch"]==b and s["pid"] not in seen: S.append(s["pid"])
+json.dump(seen+S,open(SEEN,"w"))
+if not S: sys.exit("nothing new")
 W,H,C=380,250,4; im=Image.new("RGB",(W*C,H*((len(S)+C-1)//C)),"white"); d=ImageDraw.Draw(im)
 for i,p in enumerate(S):
     x,y=i%C*W,i//C*H
