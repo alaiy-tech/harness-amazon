@@ -61,6 +61,11 @@ def size_image(photo, out, dims, width_cm=None, height_cm=None, crop=None):
     x0, y0 = (SIZE - product.width) // 2 - (80 if height_cm else 0), 260 + (round(SIZE * 0.55) - product.height) // 2
     canvas.paste(product, (x0, y0))
     x1, y1 = x0 + product.width, y0 + product.height
+    if width_cm and not height_cm and len(dims) == 2 and all(dims) and float(width_cm) in map(float, dims):
+        # a flat product's two sizes are often given longest first: the arrow takes the one that fits the drawn shape
+        width_cm, other = float(width_cm), min(map(float, dims)) if float(width_cm) == max(map(float, dims)) else max(map(float, dims))
+        off = lambda ratio: abs(math.log(ratio * product.height / product.width))
+        width_cm = other if off(other / width_cm) + 0.02 < off(width_cm / other) else width_cm
     if width_cm:
         _arrow(draw, (x0, y1 + 70), (x1, y1 + 70), colour)
         draw.text(((x0 + x1) / 2, y1 + 150), f"{float(width_cm):g} cm", fill=colour, font=_font(64), anchor="mm")
