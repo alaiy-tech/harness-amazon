@@ -19,6 +19,8 @@ Every account, session and subagent follows these; where a section below differs
   no word already in the title, close to the 240-character limit. Only facts the photos or supplier's data back up. The rules' limits still apply.
 - **Nayaglobal allows 120 requests a minute** over all accounts together. `NAYAGLOBAL_PER_MINUTE` is one machine's share: 30 each
   (the default when unset).
+- **Log every mistake** (the user, 29 Dec 2026) in `runs/mistakes.md`: read it before a run, add each new one with what now prevents it (code or a
+  test first, the brief second), and commit it. Keep lowering Claude tokens per listing while quality goes up; record what was measured there.
 - **Theme owners**: account Alaiy works on 02, 05, 12, 13, 21 and 27 until each is complete (about 1,500 live). Others leave these six
   alone and add their own themes to this line before starting.
   The session on branch `claude/zen-ramanujan-z04pr6` works on 04, 10, 14, 18 and 26 (from 29 Dec 2026).

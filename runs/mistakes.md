@@ -1,0 +1,60 @@
+# Mistakes and how each is now prevented
+
+Read this before a listing run. Add a row the first time something goes wrong, with the fix that stops it coming back: code or a
+test first, the review brief (`scripts/factory_brief.md`) second, a note only when neither can. Amazon's own error codes stay in
+`runs/amazon-errors*.md`. This file is public: no keys, names or private addresses.
+
+Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is told; still needs sampling), **open** (not solved yet).
+
+## Images
+| Date | What went wrong | Cause | Prevented by |
+|---|---|---|---|
+| 29 Dec 2026 | Size image kept the supplier's teal banner and its arrow measured the banner; Haiku called it clean | Size images were drawn on the supplier's marked-up photo | code: drawn on the finished main (`clean_size_photo`); brief |
+| 29 Dec 2026 | White film lost patches of its surface in the main | The background whitening reached into near-white products | code: narrow reach when the background is already pure white (`_trim_white`) |
+| 29 Dec 2026 | Main showed a stack of sheets, one ships | Nobody compared the main with the unit count; the factory's own check counts separate items, not a stack | brief |
+| 29 Dec 2026 | Black tile cutout came out with empty panels | Background removal took dark panels for background | brief (`redo`); open in code |
+| 29 Dec 2026 | Size image mixed product and parcel size (film 100 x 45 x 2.5 cm) | The packet's `dimensions` are the packed parcel | brief |
+| 29 Dec 2026 | No size image for hanging plants though the length is stated | The size drawing needed a width | code: a length alone is enough |
+| 29 Dec 2026 | Fine-leaved plant refused as `ragged_edge` | The edge check reads thin leaves as a bad cutout | open: use another variant; never switch the check off |
+| 29 Dec 2026 | White window-shaped reflections on glossy panels look like a logo | Studio lighting in supplier photos | brief |
+
+## Text and what ships
+| Date | What went wrong | Cause | Prevented by |
+|---|---|---|---|
+| 29 Dec 2026 | "Dark Coffee" on a red-brown brick, "Cultural Brick White" on beige stone | The supplier's option name was copied | brief: name what the photo shows |
+| 29 Dec 2026 | Descriptions near 800 characters sent back, a whole second round each (3 of the first 5 built) | Haiku can't count characters | code sends it back; brief now asks for 10 to 11 sentences |
+| 29 Dec 2026 | "Without pot" options whose photo shows the pot, and the reverse | The supplier reuses one photo for both | brief: such a variant is left out |
+| 29 Dec 2026 | A silver strip about to be listed as gold | Haiku mixed up two variant ids; caught only because Sonnet took a second look for another reason | open: compare main with title in the verdict |
+
+## Choosing products
+| Date | What went wrong | Cause | Prevented by |
+|---|---|---|---|
+| 29 Dec 2026 | A finished sample turned out to be a product we already sell | Checked for duplicates last | code: reviewers get our nearest live titles (`we_already_sell`) |
+| 29 Dec 2026 | Requests spent on products another computer held, which were then skipped for good | Claims were checked after fetching | code: passed over before fetching, and not marked as skipped |
+| 29 Dec 2026 | A dog leash reviewed under "running belt" | Nayaglobal's search is loose | open: tighten the theme's `want` / `skip` words as they show up |
+
+## Running it
+| Date | What went wrong | Cause | Prevented by |
+|---|---|---|---|
+| 29 Dec 2026 | Reviewers called banned tools (archive a session, send a message, Bash); the first two were refused, the third only listed files | Told "Read and Write only", but given every tool | `.claude/agents/listing-reviewer.md` has only Read and Write: use it as the subagent type (loads when a session starts) |
+| 29 Dec 2026 | The photo downloader tried a 1688 address | A QR code in the supplier's description | code: such links are skipped |
+| 29 Dec 2026 | Haiku passed images that were not fit to send | Its image check is weaker than its text work | code: `"look": true` in `rules/factory.json` holds every product until `factory.py seen <product>` |
+| 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
+| 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
+
+## Claude tokens: what a review costs, and what lowers it
+Measured on 29 Dec 2026, whole subagent, Haiku unless said:
+
+| Products in one subagent | Tokens | Per product |
+|---|---|---|
+| 1 (spec) | 147,000 to 176,000 | about 162,000 |
+| 2 | 184,000 | 92,000 |
+| 3 | 249,000 | 83,000 |
+| 4 | 221,000 | 55,000 |
+| 1 (verdict) | 90,000 | 90,000 |
+
+- Most of it is fixed cost, so never start a reviewer for one product when more are coming: wait for 4, or about 7 minutes.
+- Every second round costs as much as the first: a rule that code can check or fix belongs in code.
+- Restrict the tools (`listing-reviewer`): the tool descriptions are part of the fixed cost. Its saving is not measured yet.
+- Drop off-theme and duplicate products before a reviewer sees them, never after.
+- Next to try, measured before and after: 6 to 8 products a subagent; verdicts for several products together.
