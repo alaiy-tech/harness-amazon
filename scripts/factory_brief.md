@@ -45,6 +45,9 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Flat wall decals (trees, animals, letters) pictured only stuck on a room wall have no true main: a cutout loses pieces. List only the designs with a photo of the
   sheet or set on a plain background; none has one: drop the product at once, without writing text. A flat printed sticker is never "raised" or "3D".
 - Look at what stands around the product in a room photo too: a character lamp or toy (Miffy's rabbit lamp), a branded box or book: crop it out or leave the photo.
+- Size arrows or colour labels printed beside the product don't drop a variant: `"main": {"mode": "cutout", "crop": [...]}` takes them off. That same photo, cropped to
+  the product and its arrows, is also the best size image: use it as an `inuse` with a caption ("Bag size: 25.5 x 14 cm") instead of drawing one.
+- A product photographed at an angle, or with a strap sticking out, gets no drawn arrow: the figure would be wrong. Give `dims` without `width_cm`.
 - Flat stickers on a white sheet (stars, dots, letters): never `cutout`, it eats them: `"main": {"mode": "pad", "crop": [...]}` just inside the sheet's outline.
 - A rectangular panel, tile or sheet seen straight on, on any background: `"main": {"mode": "crop", "crop": [x0, y0, x1, y1]}` exactly along its own edges. It keeps
   the photo as it is: no holes, and size text or banners beside it stay out. Never `inpaint` text that touches the product: it smears into it.

@@ -578,6 +578,11 @@ def build(s, reviewer):
     for vid, d in drafts.items():
         v = server._variant(vid)
         guessed = str(d.get("weight_source", "")).startswith("estimate")
+        if d.get("weight_g") and not d.get("weight_source"):  # refused at the send otherwise
+            if d["weight_g"] == round((v["kg"] or 0) * 1000):
+                del d["weight_g"]  # the supplier's own figure repeated
+            else:
+                exact.setdefault(vid, []).append('"weight_g" needs "weight_source": the photo it was read from, or "estimate: <how>"')
         if (v["kg"] or 0) <= .01 and not (d.get("weight_g") and d.get("weight_source")):
             exact.setdefault(vid, []).append('the supplier gives no weight, or 10 g or less, a placeholder: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
         elif d.get("weight_g") and d.get("weight_source"):
