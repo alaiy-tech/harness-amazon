@@ -762,21 +762,40 @@ def status(batches):
             "per_hour": sum(t > now - 3600 for t in went), "per_hour_run": round(len(went) / hours, 1), "peak_mb": alive.get("peak_mb")}, ensure_ascii=False))
 
 
+PROMPT = ("Read {brief} once. Then do exactly what it says for each of these tasks, one after the other, writing one product's "
+          "answer file before starting the next (each task file gives kind, folder and the file to write; a folder with a fix.json "
+          "is a fix round):\n{tasks}\nThe products are unrelated: never carry a photo, fact, judgement or text from one into another. "
+          "Review only. Use only the Read and Write tools, no other tool of any kind. You have no session to manage: never call a "
+          "claude-code-remote tool, not even at the end. Do not edit the task files. When every answer file is written, reply with "
+          "one line per product and stop.")
+
+
 def queue(batch=None, n=None):
+    # one line per subagent to start: its model and its whole prompt, several products each (a subagent's fixed cost is large)
     now = time.time()
     write(QUEUE / "_asked.json", {"at": int(now)})
-    tasks = [t for t in map(read, QUEUE.glob("*-*.json")) if t]
+    claude = {"day": 2, "night": 5, "per_subagent": 4} | ((read(CONFIG) or {}).get("claude") or {})
     india = time.gmtime(now + 5.5 * 3600).tm_hour
-    allowed = ((read(CONFIG) or {}).get("claude") or {"day": 2, "night": 5})["day" if 9 <= india < 19 else "night"]
-    n = allowed - sum(now - t.get("handed", 0) < HANDED for t in tasks) if n is None else n
+    tasks = {p: t for p in QUEUE.glob("*-*.json") if (t := read(p)) and (not batch or t["batch"] == batch)}
+    busy = {t.get("handed") for t in tasks.values() if now - t.get("handed", 0) < HANDED}
+    n = claude["day" if 9 <= india < 19 else "night"] - len(busy) if n is None else n
+    groups = {}
     # verdicts first: they finish a product; then the oldest
-    for path in sorted(QUEUE.glob("*-*.json"), key=lambda p: (not p.name.startswith("verdict"), p.stat().st_mtime)):
-        t = read(path)
-        if not t or (batch and t["batch"] != batch) or now - t.get("handed", 0) < HANDED or n <= 0:
-            continue
-        write(path, t | {"handed": int(now)})
-        print(json.dumps({k: t[k] for k in ("kind", "pid", "model", "brief", "folder", "write") if k in t} | {k: t[k] for k in ("doubt", "draft") if k in t}, ensure_ascii=False))
-        n -= 1
+    for path in sorted(tasks, key=lambda p: (not p.name.startswith("verdict"), p.stat().st_mtime)):
+        t = tasks[path]
+        if now - t.get("handed", 0) >= HANDED:
+            groups.setdefault((t["kind"], t["model"]), []).append(path)
+    for (kind, model), paths in groups.items():
+        for at in range(0, len(paths), claude["per_subagent"]):
+            if n <= 0:
+                return
+            group = paths[at:at + claude["per_subagent"]]
+            stamp = int(now) + n  # one stamp per subagent, so the ones still out can be counted
+            for path in group:
+                write(path, tasks[path] | {"handed": stamp})
+            print(json.dumps({"model": model, "kind": kind, "products": [tasks[p]["pid"] for p in group],
+                              "prompt": PROMPT.format(brief=BRIEF, tasks="\n".join(f"{i}. {p}" for i, p in enumerate(group, 1)))}))
+            n -= 1
 
 
 def sample(batch, n=20):

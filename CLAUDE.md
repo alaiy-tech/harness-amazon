@@ -89,12 +89,13 @@ builds, runs our gates and Amazon's preview, sends with `list_feed`, reads back,
 Every step is saved in `runs/batch/<product>/state.json`: after a kill or restart, run the same command and it goes on.
 - Supervise with `uv run python scripts/factory.py status`: one JSON line per batch (products, waiting_spec, waiting_verdict,
   ready, sent, live, held, dropped by reason, codes, per_hour, peak_mb, `stopped`, `supply`). Don't read its log into context.
-- Feed the reviewer: `uv run python scripts/factory.py queue <batch>` prints the review tasks you may hand out now (it keeps
-  to `claude.day` / `claude.night` in `rules/factory.json`). For each line start one subagent with the line's `model`
-  (haiku; sonnet when it carries `doubt`) and only this prompt: "Read <brief> and do what it says for: kind <kind>, folder
-  <folder>, write <write>. Review only; use only Read and Write; never call claude-code-remote tools; reply in one line."
-  One product per subagent. When `queue` has not been called for 10 minutes (the usage limit), the factory sends waiting
-  tasks to `harness.review` (OpenRouter) by itself, and comes back to Claude when `queue` is called again.
+- Feed the reviewer: `uv run python scripts/factory.py queue <batch>` prints one JSON line per subagent you may start now
+  (it keeps to `claude.day` / `claude.night` in `rules/factory.json`, with `claude.per_subagent` products each, 4 by
+  default: a subagent's fixed cost is about 105,000 tokens, so several products share one). For each line start one
+  subagent with the line's `model` and exactly its `prompt`, nothing added. When `queue` has not been called for 10 minutes
+  (the usage limit), the factory sends waiting tasks to `harness.review` (OpenRouter) by itself, and comes back to Claude
+  when `queue` is called again.
+- `live` counts only listings Amazon marks buyable, which follows the send by minutes to hours; `on_amazon` has an ASIN.
 - `stopped` is set by the hold and stop rules (3 products held and over 5%, a hold over 48 hours, an Amazon code back after
   its fix, the bets store or photo spend failing): report it to the user; `factory.py resume <batch>` only after a person decides.
   `supply: exhausted`: add terms. A held product's search term is paused until the hold clears.

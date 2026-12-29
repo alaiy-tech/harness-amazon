@@ -83,7 +83,7 @@ def test_a_product_goes_from_search_to_live(world, capsys):
     assert factory.state("box2")["stage"] == "photographed"
     factory.queue(n=5)
     task = lines(capsys)[-1]
-    assert task["kind"] == "spec" and task["model"] == "haiku" and task["write"].endswith("box2/spec.json")
+    assert task["kind"] == "spec" and task["model"] == "haiku" and task["products"] == ["box2"] and "spec-box2.json" in task["prompt"]
     factory.queue(n=5)
     assert not lines(capsys)  # handed out once
     review("box2", "spec", spec("box2", world))
@@ -130,7 +130,8 @@ def test_a_doubtful_spec_waits_for_claude(world, monkeypatch, capsys):
     assert factory.state("box2")["stage"] == "photographed" and not (factory.WORK / "box2/spec.json").exists()
     factory.queue(n=5)
     task = lines(capsys)[-1]
-    assert task["model"] == "sonnet" and task["doubt"] == "is that a logo?" and task["draft"].endswith("spec.draft.json")
+    ticket = factory.read(factory.QUEUE / "spec-box2.json")
+    assert task["model"] == "sonnet" and ticket["doubt"] == "is that a logo?" and ticket["draft"].endswith("spec.draft.json")
     review("box2", "spec", spec("box2", world))  # Claude settles it; the verdict is the cheap model's again
     factory.advance("box2", "openrouter")
     s = factory.state("box2")
@@ -160,7 +161,7 @@ def test_queue_hands_out_no_more_than_the_day_allows(world, monkeypatch, capsys)
     factory.advance("p3", "claude")
     factory.queue()
     factory.queue()
-    assert len(lines(capsys)) == 1
+    assert [x["products"] for x in lines(capsys)] == [["p2", "p3"]]  # one subagent, several products
 
 
 def test_translated_photos_only_while_under_three_images(world):
