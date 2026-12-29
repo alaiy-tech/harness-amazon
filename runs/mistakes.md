@@ -1,0 +1,51 @@
+# Mistakes log
+Read this before listing work. Add a row the moment a mistake is found, newest first: what went wrong, the real cause, and
+the guard that stops it coming back (code or a test first, a line in `scripts/factory_brief.md` second, "take care" is not a
+guard). If one comes back, its guard failed: fix the guard. Amazon's own error codes stay in `runs/amazon-errors-<batch>.md`.
+
+## Open: no guard yet
+| Found | Mistake | Needed |
+|---|---|---|
+| 29 Dec | A strap or handle loop can keep the photo's backdrop inside it after the cutout. Will hit theme 02 often | Automatic loop clean-up before theme 02 is reviewed |
+| 29 Dec | A cutout can come out badly broken (only stitching left) and still pass our checks; only the reviewer sees it. A "how much of its outline is filled" test told them apart in theme 12 (broken 0.20 and 0.33, good 0.52 and up) but would refuse long thin straps | A check that allows for straps |
+| 29 Dec | Listings our final check stops are reported only after Amazon answers for the rest of the send, up to 30 minutes later | Report stopped ones at once |
+| 29 Dec | Amazon's preview runs on one product per product type, so a fault in another product's data shows only at sending | Preview one variant of every product |
+
+## Fixed
+| Found | Mistake | Cause | Guard |
+|---|---|---|---|
+| 29 Dec | 62 of 77 approved theme 12 listings never went out, with "400 InvalidInput" and no field named | `standardized_values` of the colour sent as text, Amazon needs a list | `amazon.listing_attributes` makes it a list; test in `test_amazon.py` |
+| 29 Dec | That same 400 was taken for a passing fault for over an hour | One product had passed later, so nobody looked | Same 400 on two products: remove one field at a time in preview calls until it passes. It took about a minute |
+| 29 Dec | 13 listings reported as confirmed by Amazon when they were only sent | The bets store says `live` at sending, before Amazon answers | Only `amazon.listing(sku)` with an ASIN counts as confirmed, and `BUYABLE` as live |
+| 29 Dec | White holes in the main photo of two check-print pouches | The background remover ate patches out of the product | `images._mend` puts them back, real gaps stay; test in `test_images.py`. All mains already approved were checked |
+| 29 Dec | Size arrow shorter than the product, or drawn across it | Pale fabric counted as background | `drawn.body_box` threshold, and slivers snap to the full edge |
+| 29 Dec | Quilted purse cut down to its flap in all 5 colours | Crops worked out from the wrong tile size on a contact sheet, not tried before the build | Try a new crop with `images.prep` and look at it before saving it in a spec |
+| 29 Dec | Draft list of 14 prints overwritten with 2 | `steps.build` run by hand on a cut-down spec writes the product's real `drafts.json` | Never build part of a product by hand: set its stage to `specced` and let the factory rebuild it |
+| 29 Dec | Hand-held photo picked as the main, fingers left in the cutout | The brief did not forbid it | `factory_brief.md` |
+| 29 Dec | Main cut from a photo full of other things (books, phone, flowers) | No crop given | `factory_brief.md`: always crop to the product |
+| 29 Dec | Main showed the pouch three times for a listing of one | Supplier's photo has front and back views as insets | The build refuses three or more separate items; erase the insets as separate shapes, painting over them smears |
+| 29 Dec | Dimensions image left out though the supplier gave 11 x 8 cm | Reviewer wanted a third figure | `factory_brief.md`: two figures are enough |
+| 29 Dec | Triangle from a printed size arrow left on the edge of a felt purse | Paint-out missed the arrow head | Look at the outline of any main cut from a photo with printed arrows |
+| 29 Dec | Good products refused for "Chinese text" | One doubtful character read off a zip or a print | `server._unclean` ignores a single character read with a score under 0.8; test in `test_server.py` |
+| 29 Dec | A refusal for foreign text on a purse called a misreading when the photo really had it | Not looked at closely enough | Open the photo itself before overruling a refusal |
+| 29 Dec | Features images failed to build | Reviewer put a `photo` beside `items` | `build_product` ignores it; test in `test_drawn.py` |
+| 29 Dec | New search terms for theme 05 brought in clothes and kitchen goods | Terms too loose | `want` and `skip` title filters in `rules/factory.json` |
+
+## Using less Claude, with better output
+Measured on 29 Dec over one session with 40 review subagents:
+
+| | Steps | Tokens re-read | Tokens written |
+|---|---|---|---|
+| The supervising session | 301 | 73 million | 0.2 million |
+| All 40 reviewers together | 333 | 33 million | 0.5 million |
+
+So the supervisor is the biggest cost, not the reviewers: every step re-reads its whole conversation, about 240,000 tokens.
+
+| Since | Change | Why |
+|---|---|---|
+| 29 Dec | Reviewers wait up to 8 minutes to fill up to 4 products (`fill_minutes` in `rules/factory.json`) | 1 product used 117,000 to 140,000 tokens of context, 2 used 135,000 to 151,000 |
+| 29 Dec | Reviewers on Haiku; the supervisor looks at brand doubts and samples the rest | Cheaper for the same task |
+| 29 Dec | The watcher speaks only when a reviewer can be filled, something was sent or something broke | Each wake-up re-reads the whole conversation |
+| Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
+| Rule | Look at finished images once, several products on one sheet | Fewer steps |
+| Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |

@@ -370,3 +370,16 @@ def test_nothing_is_sent_while_sending_is_on_hold(world):
     factory.HOLD_SENDS.unlink()
     factory.send("29", force=True)
     assert world.sent == [["p1a"]]
+
+
+def test_queue_waits_to_fill_a_subagent(world, capsys):
+    factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"]}, "claude": {"day": 1, "night": 1, "per_subagent": 4, "fill_minutes": 8}}))
+    factory.source("29")
+    factory.advance("box2", "claude")
+    factory.queue()
+    assert not lines(capsys)
+    import os, time
+    for p in factory.QUEUE.glob("spec-*.json"):
+        os.utime(p, (time.time() - 500, time.time() - 500))
+    factory.queue()
+    assert [x["products"] for x in lines(capsys)] == [["box2"]]

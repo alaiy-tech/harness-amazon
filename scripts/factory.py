@@ -947,6 +947,9 @@ def queue(batch=None, n=None):
             if n <= 0:
                 return
             group = paths[at:at + claude["per_subagent"]]
+            # most of a subagent's cost is fixed: a part-filled one waits a while for more products
+            if len(group) < claude["per_subagent"] and now - min(p.stat().st_mtime for p in group) < claude.get("fill_minutes", 0) * 60:
+                continue
             stamp = int(now) + n  # one stamp per subagent, so the ones still out can be counted
             for path in group:
                 write(path, tasks[path] | {"handed": stamp})

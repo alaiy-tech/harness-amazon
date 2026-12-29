@@ -19,6 +19,8 @@ Every account, session and subagent follows these; where a section below differs
   no word already in the title, close to the 240-character limit. Only facts the photos or supplier's data back up. The rules' limits still apply.
 - **Nayaglobal allows 120 requests a minute** over all accounts together. `NAYAGLOBAL_PER_MINUTE` is one machine's share: 30 each
   (the default when unset).
+- **Mistakes log**: read `runs/mistakes.md` before listing work (review subagents: no, the brief covers it). Log every mistake there
+  when it is found, with its cause and a guard, and any measured way to use less Claude without losing quality.
 - **Theme owners**: account Alaiy works on 02, 05, 12, 13, 21 and 27 until each is complete (about 1,500 live). Others leave these six
   alone and add their own themes to this line before starting.
 

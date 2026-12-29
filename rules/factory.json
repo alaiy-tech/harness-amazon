@@ -3,7 +3,8 @@
   "day": 5,
   "night": 5,
   "model": "haiku",
-  "per_subagent": 4
+  "per_subagent": 4,
+  "fill_minutes": 8
  },
  "01": {
   "terms": [
