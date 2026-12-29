@@ -293,3 +293,18 @@ def test_buyable_variants_at_one_price_become_a_family(world, monkeypatch):
     factory.readback("29")
     assert world.families == [(["box2a", "box2b"], "box2a", "BlueSailor Box | Foldable")]
     assert factory.state("box2")["families"] == {"500": "P1"}
+
+
+def test_an_answered_task_is_no_longer_counted_as_out(world, monkeypatch, capsys):
+    factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"]}, "claude": {"day": 1, "night": 1, "per_subagent": 1}}))
+    monkeypatch.setattr(factory.nayaglobal, "search", lambda term, page, platform: ([{"id": f"p{n}", "title": "x"} for n in (2, 3)] if page == 1 else [], False))
+    factory.source("29")
+    factory.advance("p2", "claude")
+    factory.advance("p3", "claude")
+    factory.queue()
+    first = lines(capsys)[-1]["products"]
+    factory.queue()
+    assert not lines(capsys)  # the one subagent allowed is still out
+    review(first[0], "spec", spec(first[0], world))
+    factory.queue()
+    assert [x["products"] for x in lines(capsys)] == [[p for p in ("p2", "p3") if p not in first]]

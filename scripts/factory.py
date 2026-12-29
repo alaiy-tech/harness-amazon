@@ -748,7 +748,7 @@ def run(batches, reviewer="both", workers=3, group=100):
         sys.exit(why)
     quick_variant()
     # photo cleaning waits minutes on Modal: it has its own workers, so reviewed products are built at once
-    pool, later, jobs, senders = ThreadPoolExecutor(workers), ThreadPoolExecutor(2), ThreadPoolExecutor(3), ThreadPoolExecutor(SENDS)
+    pool, later, jobs, senders = ThreadPoolExecutor(workers), ThreadPoolExecutor(workers), ThreadPoolExecutor(3), ThreadPoolExecutor(SENDS)
     busy = {}
 
     def start(key, where, fn, *args):
@@ -824,6 +824,8 @@ def queue(batch=None, n=None):
     claude = {"day": 2, "night": 5, "per_subagent": 4} | ((read(CONFIG) or {}).get("claude") or {})
     india = time.gmtime(now + 5.5 * 3600).tm_hour
     tasks = {p: t for p in QUEUE.glob("*-*.json") if (t := read(p)) and (not batch or t["batch"] == batch)}
+    # answered, waiting for the factory to pick it up: its subagent is no longer out
+    tasks = {p: t for p, t in tasks.items() if not Path(t["write"]).exists()}
     busy = {t.get("handed") for t in tasks.values() if now - t.get("handed", 0) < HANDED}
     n = claude["day" if 9 <= india < 19 else "night"] - len(busy) if n is None else n
     groups = {}
