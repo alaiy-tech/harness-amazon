@@ -357,6 +357,8 @@ def corrected(s):
     for vid in mine["variants"]:  # what only failed to build gets another try; what a reviewer dropped stays out
         if str((s["variants"].get(vid) or {}).get("why", "")).startswith("build"):
             s["variants"][vid] = {"s": "new"}
+    for vid in [v for v in left(s) if v not in mine["variants"]]:
+        drop(s, [vid], str((mine.get("dropped") or {}).get(vid, "left out by hand"))[:150])
     move(s, "specced", why="spec corrected by hand")
 
 

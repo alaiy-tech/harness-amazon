@@ -499,3 +499,12 @@ def test_a_weight_beside_the_variant_reaches_the_draft(monkeypatch, tmp_path):
     got = factory.server._build("1", template, {"photo": "p", "weight_g": 550, "weight_source": "estimate: area"})
     assert (got["weight_g"], got["weight_source"]) == (550, "estimate: area")
     assert "weight_g" not in factory.server._build("1", template, {"photo": "p"})
+
+
+def test_a_variant_left_out_by_hand_is_dropped(monkeypatch, tmp_path):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    (tmp_path / "9").mkdir()
+    (tmp_path / "9" / "mine.json").write_text(json.dumps({"template": {"images": [], "draft": {}}, "variants": {"1": {"photo": "p"}}, "dropped": {"2": "Chinese"}}))
+    s = {"pid": "9", "batch": "18", "stage": "checked", "at": {}, "variants": {"1": {"s": "ok"}, "2": {"s": "ok"}}}
+    factory.corrected(s)
+    assert s["stage"] == "specced" and s["variants"]["2"] == {"s": "dropped", "why": "Chinese"}
