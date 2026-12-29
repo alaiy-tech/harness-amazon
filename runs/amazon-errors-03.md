@@ -11,7 +11,10 @@ drawstring fleece nests 1010000065890 (35).
 29 Dec 02:50 UTC: 132 live (+60 pet blanket mats 1010000600730). Read-back: 0 held, no errors.
 29 Dec 03:40 UTC: 156 live (+4 cushions 1010000840840, 11 more variants gone from Nayaglobal; +20 quilted mats 1010000840792).
 29 Dec 04:10 UTC: 200 live (+44 donut beds 1010000513861, Pet shown disclaimer image). 0 held, no errors.
+29 Dec 05:00 UTC: 218 live (+cat-ear beds 1010000073256, striped mats 1010000704308, slipper nests 1010000072859). Read-back: 0 held, no errors. 5 colour families accepted.
 
 ## Held or dropped by us (not Amazon)
 - 1010000067437: sewn leather logo patch on the product.
 - 1010000067138 (3): Nayaglobal weight 100 g is a placeholder. 1010000140508 (4): supplier 3D renders only.
+- Held for a placeholder weight (no figure on any image): 1010000069148, 069937, 839840, 067491, 067768, 075538, 839395, 074395.
+- 1010000840859: three stacked blankets in the main. Licensed Snow White (839395), AI-watermark photos (840754), replacement pads (072152) dropped.
