@@ -478,7 +478,7 @@
    "cat backpack",
    "pet slow feeder",
    "cat lick mat",
-   "cat placemat"
+   "cat placemat", "cat tunnel toy", "cat litter mat", "cat litter scoop", "cat litter box", "cat bell collar", "cat bow tie collar", "cat leash", "pet grooming glove", "pet hair remover roller", "pet bath brush", "pet deshedding comb", "pet nail file", "pet feeding mat", "stainless steel pet bowl", "pet food scoop", "pet food storage container", "pet water bottle portable", "pet carrier sling", "pet seat belt", "pet id tag", "dog snuffle mat", "dog puzzle toy", "dog chew toy", "dog rope toy", "dog squeaky toy", "dog ball toy", "dog collar", "dog leash", "dog harness", "dog poop bag dispenser", "pet toothbrush", "pet grooming scissors"
   ],
   "skip": "locator|\\bgps\\b|anti-lost|flea|\\btick\\b|scrub|doll clothes|wall decal|wall sticker|cactus|backpack|sofa cushion|leather wholesale|gloves|fortune tree|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa towel|cushion cover|bath mat|door ?mat|litter|hemp rope diy|craft rope|jute rope|binding rope|car mat|laser|automatic|shirt|\\bbags? for women|keychain|earphone|dog clothes|\\bmugs?\\b|pillow|laptop|children",
   "per_product": 40,
