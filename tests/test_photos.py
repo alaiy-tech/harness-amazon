@@ -50,7 +50,8 @@ def test_nothing_is_translated_with_three_clean_photos(tmp_path, monkeypatch):
     monkeypatch.setattr(chinese, "read", lambda p: [{"text": "包邮", "han": True, "box": [0.05, 0.05, 0.3, 0.1]}] if p == chinese_one else [])
     clean = [_photo(tmp_path, f"{i}.jpg", (180 + 20 * i, 30, 30)) for i in range(3)]
     monkeypatch.setattr(translate, "english", lambda texts: pytest.fail("translated"))
-    r = photos.clean([*clean, chinese_one], tmp_path / "out")[chinese_one]
+    assert photos.clean([*clean, chinese_one], tmp_path / "out")[chinese_one]["out"] is None  # not needed
+    r = photos.clean([*clean, chinese_one], tmp_path / "out", [chinese_one])[chinese_one]  # a variant's own photo is
     assert np.asarray(Image.open(r["out"]))[20:40, 20:120].mean() > 200  # painted out, nothing written
 
 

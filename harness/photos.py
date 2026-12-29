@@ -105,12 +105,15 @@ def clean(paths, folder, mains=()):
     write = len({_md5(p) for p, ts in han.items() if not ts}) < 3
     if write:
         translate.english([t for ts in han.values() for t in ts])
-    images.prefetch_masks([p for p, ts in han.items() if ts])
+    # then only a variant's own photo is worth cleaning
+    skip = set() if write else {_md5(p) for p, ts in han.items() if ts} - {_md5(p) for p in mains}
+    images.prefetch_masks([p for p, ts in han.items() if ts and _md5(p) not in skip])
     done, by_hash = {}, {}
     for p in paths:
         key = _md5(p)
         if key not in by_hash:
-            by_hash[key] = _clean_one(p, folder / f"{key}.jpg", write)
+            by_hash[key] = {"out": None, "why": "Chinese text, and 3 photos without it", "text": [x["text"] for x in chinese.read(p)]} if key in skip \
+                else _clean_one(p, folder / f"{key}.jpg", write)
         done[p] = by_hash[key]
     upscale([x for r in by_hash.values() for x in (r["out"], r.get("plain")) if x],
             {done[p].get("plain") or done[p]["out"] for p in mains})

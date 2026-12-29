@@ -9,6 +9,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 ## Images
 | Date | What went wrong | Cause | Prevented by |
 |---|---|---|---|
+| 29 Dec 2026 | Minutes spent painting Chinese off photos no listing may use | Every photo was cleaned even with 3 free of Chinese | code: then only each variant's own photo is cleaned (`photos.clean`) |
 | 29 Dec 2026 | Photo cleaning took 4 to 6 minutes a product and threw away 651 photos | Every photo was masked to recolour other-colour pictures; 128 were made, no listing used one | code: the factory runs with `PHOTO_RECOLOUR=0`; such photos stay, for in-use images with `shown_in` |
 | 29 Dec 2026 | Amazon flagged a mudguard's in-use photo as "explicit or a child" (100232): a hand twisting a dark, glossy, curved part | Amazon's image check misread it | image removed; brief: no close-up of a hand gripping a curved dark part |
 | 29 Dec 2026 | Size image kept the supplier's teal banner and its arrow measured the banner; Haiku called it clean | Size images were drawn on the supplier's marked-up photo | code: drawn on the finished main (`clean_size_photo`); brief |
