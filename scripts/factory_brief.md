@@ -35,6 +35,8 @@ and no garbled or misspelt English (check every `translated` photo: any leftover
 a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - A variant with empty `options`: the supplier gave no names, and its first photo alone says what it is. Name its colour, design and count only from that
   photo, and add `"check": "no option name from the supplier: named from its photo"`. Leave it out if the photo does not settle what ships (how many, which one).
+- Each listing's text speaks only of the variant sold. Where variants differ in kind (static cling or adhesive, with or without pot), put that sentence in a
+  per-variant value: never "one type does this, the other type does that".
 - A photo taken in the dark (glowing dots or stars on black) is never a main: use one in daylight, or leave the variant out. It may be the in-use image.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
