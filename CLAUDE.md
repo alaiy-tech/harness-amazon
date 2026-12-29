@@ -79,6 +79,25 @@ A photo with Chinese text is not used while steps 1 and 2 give 3 images. Chinese
 Reviewer: Haiku subagents while Claude usage allows, OpenRouter automatically when the limit is hit, so a run never
 stops on a limit. The daytime 75% cap stays. Upscaling stays on the GPU until the user has seen the comparison samples.
 
+## Running a batch with the factory (29 Dec 2026)
+`scripts/factory.py` does a batch unattended; a session only supervises. Start it once per container, in the background:
+`nohup uv run python scripts/factory.py run <batch> [<batch>...] >> logs/factory.log 2>&1 &` (after `start_run`). It sources
+from the batch's terms in `rules/factory.json` (`terms`, then `wide` when they run dry; edit them any time), cleans photos,
+builds, runs our gates and Amazon's preview, sends with `list_feed`, reads back, and writes `runs/amazon-errors-<batch>.md`.
+Every step is saved in `runs/batch/<product>/state.json`: after a kill or restart, run the same command and it goes on.
+- Supervise with `uv run python scripts/factory.py status`: one JSON line per batch (products, waiting_spec, waiting_verdict,
+  ready, sent, live, held, dropped by reason, codes, per_hour, peak_mb, `stopped`, `supply`). Don't read its log into context.
+- Feed the reviewer: `uv run python scripts/factory.py queue <batch>` prints the review tasks you may hand out now (it keeps
+  to `claude.day` / `claude.night` in `rules/factory.json`). For each line start one subagent with the line's `model`
+  (haiku; sonnet when it carries `doubt`) and only this prompt: "Read <brief> and do what it says for: kind <kind>, folder
+  <folder>, write <write>. Review only; use only Read and Write; never call claude-code-remote tools; reply in one line."
+  One product per subagent. When `queue` has not been called for 10 minutes (the usage limit), the factory sends waiting
+  tasks to `harness.review` (OpenRouter) by itself, and comes back to Claude when `queue` is called again.
+- `stopped` is set by the hold and stop rules (3 products held and over 5%, a hold over 48 hours, an Amazon code back after
+  its fix, the bets store or photo spend failing): report it to the user; `factory.py resume <batch>` only after a person decides.
+  `supply: exhausted`: add terms. A held product's search term is paused until the hold clears.
+- `factory.py sample <batch>` lists 20 sent products for the Sonnet check. Commit the ledger after each session.
+
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
 (e.g. "01"). `bets_summary` reports each batch under `by_batch`; the tracker rows carry `batch`.
