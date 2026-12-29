@@ -93,6 +93,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | `scripts/first_look.py <batch>`: look over the sourced products' own sheets (30 on one picture) before photo cleaning, and drop those that can't pass | 82 of 151 dropped at first look (43 of them parked: only worn on an arm, or on a model); five pictures cost about 12,000 tokens in all, one review costs 60,000, and the cleaning time is saved too |
 | 30 Dec | Look at a product's own variant pictures before starting a reviewer | One reviewer spent 167,000 tokens to say that all 27 glove options show skin; the sheet shows it at a glance for about 1,500 |
 | 30 Dec | `scripts/off_hanger.py <pid>` takes dark wooden hangers out of clothes photos on white | 35 of 40 cover-ups became usable; without it the product was dropped |
+| 30 Dec | A reviewer naming many prints from one numbered sheet slipped a row: 14 of 33 names belonged to another design | Its count of sheet cells drifted. With over 16 look-alike options, check every name against the picture before building; give sheets of 16 at most |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
