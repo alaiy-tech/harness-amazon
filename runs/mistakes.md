@@ -138,3 +138,4 @@ Measured on 29 Dec 2026, whole subagent, Haiku unless said:
 - A photo of a 10-piece stack loses most variants of tile and sticker products: listing the pack that is shown (`<variant>-10PK`) could save them; not tried yet.
 
 Review tokens per product, 29 Dec evening: 42,000 (group of 5), 31,000 (5), 55,000 (3), 34,000 (2, one dropped at once). Groups of 5 are the cheapest so far.
+Late evening: 34,000 (2, both dropped at once), 56,000 (4), 72,000 (2 with 40 options each), 76,000 (1 alone). Products with 40 options cost the most; a single-product review always wastes the fixed part, so wait for a second task when nothing else is pending.
