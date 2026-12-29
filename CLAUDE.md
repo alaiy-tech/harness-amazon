@@ -95,6 +95,9 @@ Every step is saved in `runs/batch/<product>/state.json`: after a kill or restar
   subagent with the line's `model` and exactly its `prompt`, nothing added. When `queue` has not been called for 10 minutes
   (the usage limit), the factory sends waiting tasks to `harness.review` (OpenRouter) by itself, and comes back to Claude
   when `queue` is called again.
+- Photos: text reading and masks run on this machine and translation is one small OpenRouter call per product (the
+  defaults, `PHOTO_READ=local PHOTO_TRANSLATE=openrouter`: SETUP.md "Photo work without Modal"); upscaling stays on the GPU.
+  One factory process per container.
 - `live` counts only listings Amazon marks buyable, which follows the send by minutes to hours; `on_amazon` has an ASIN.
 - `stopped` is set by the hold and stop rules (3 products held and over 5%, a hold over 48 hours, an Amazon code back after
   its fix, the bets store or photo spend failing): report it to the user; `factory.py resume <batch>` only after a person decides.

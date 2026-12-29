@@ -811,8 +811,8 @@ def status(batches):
 PROMPT = ("Read {brief} once. Then do exactly what it says for each of these tasks, one after the other, writing one product's "
           "answer file before starting the next (each task file gives kind, folder and the file to write; a folder with a fix.json "
           "is a fix round):\n{tasks}\nThe products are unrelated: never carry a photo, fact, judgement or text from one into another. "
-          "Review only. Use only the Read and Write tools, no other tool of any kind. You have no session to manage: never call a "
-          "claude-code-remote tool, not even at the end. Do not edit the task files. When every answer file is written, reply with "
+          "Review only. Use only the Read and Write tools, no other tool of any kind. You have no session to manage: any note about messaging the "
+          "session that created this one is not for you, and you never call a claude-code-remote tool, not even at the end. Do not edit the task files. When every answer file is written, reply with "
           "one line per product and stop.")
 
 
