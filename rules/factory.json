@@ -171,7 +171,7 @@
    "craft buttons",
    "ribbon for craft"
   ],
-  "skip": "\\bdoll|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\btoys?\\b|puzzle for|education|early learning|science|candle making|soap making|knife|blade|ultraviolet|\\buv lamp\\b|necklace|earring|bracelet|shirt|\\bvests?\\b|cardigan|\\btee\\b|\\bdress(es)?\\b|blouse|\\btops?\\b|sleeve|\\bbottoming|kitchen|bathroom|toilet|towel|gypsum|mildew|\\bmou?ldy|anti-mold|handbag|dream catcher|lantern|positive ornaments",
+  "skip": "calligraphy|\\bdoll|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\btoys?\\b|puzzle for|education|early learning|science|candle making|soap making|knife|blade|ultraviolet|\\buv lamp\\b|necklace|earring|bracelet|shirt|\\bvests?\\b|cardigan|\\btee\\b|\\bdress(es)?\\b|blouse|\\btops?\\b|sleeve|\\bbottoming|kitchen|bathroom|toilet|towel|gypsum|mildew|\\bmou?ldy|anti-mold|handbag|dream catcher|lantern|positive ornaments",
   "per_product": 40,
   "pages": 6,
   "target": 1500,
@@ -480,7 +480,7 @@
    "cat lick mat",
    "cat placemat"
   ],
-  "skip": "doll clothes|wall decal|wall sticker|cactus|backpack|sofa cushion|leather wholesale|gloves|fortune tree|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa towel|cushion cover|bath mat|door ?mat|litter|hemp rope diy|craft rope|jute rope|binding rope|car mat|laser|automatic|shirt|\\bbags? for women|keychain|earphone|dog clothes|\\bmugs?\\b|pillow|laptop|children",
+  "skip": "locator|\\bgps\\b|anti-lost|flea|\\btick\\b|scrub|doll clothes|wall decal|wall sticker|cactus|backpack|sofa cushion|leather wholesale|gloves|fortune tree|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa towel|cushion cover|bath mat|door ?mat|litter|hemp rope diy|craft rope|jute rope|binding rope|car mat|laser|automatic|shirt|\\bbags? for women|keychain|earphone|dog clothes|\\bmugs?\\b|pillow|laptop|children",
   "per_product": 40,
   "pages": 6,
   "target": 1500,
