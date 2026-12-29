@@ -14,3 +14,6 @@ that hits it returns an error and is sent again. Nothing goes live half-saved.
 29 Dec, at 113 live listings (27 products):
 - 100521 HOLD (1 listing, 1 product): 101000003354600003, B0HY5B4LZT, knitted zigzag wrist tote (product 1010000033546).
   Nothing more of it or of similar knit wrist totes is sent. Its 6 sibling variants show no hold. No other error codes.
+
+29 Dec, paused at 139 live listings (33 products): the 100521 hold on 101000003354600003 has cleared on read-back.
+No Amazon error codes and no ERROR issues. 133 with ASIN, 45 buyable, 6 still without ASIN.
