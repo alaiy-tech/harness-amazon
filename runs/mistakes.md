@@ -71,6 +71,9 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | The supplier's 10 g for a 3 m wallpaper roll would have priced it at Rs 672 instead of Rs 2,061 | Placeholder weight | weight estimated by area from a sister product's real weight (about 260 g per square metre); 10 m rolls pass Rs 3,000 and are left out |
 | 29 Dec 2026 | 2 films dropped and 20 wallpapers stripped of a true size image | "weight estimated" in the check was read as "size estimated" | code: only an estimated size removes the size image |
 | 29 Dec 2026 | 135,000 to 160,000 tokens for a review of one or two products | The reviewer read a 97 KB photo list that repeats shared photos and text for all 40 variants | code: `photos_short.json`, 13 KB for the same product |
+| 29 Dec 2026 | A marble sheet passed review with a faint Chinese watermark across it (caught by the look, not sent) | The text reader misses pale see-through letters, and the reviewer trusted it | brief: look for watermarks across the middle; the look before sending |
+| 29 Dec 2026 | 18 plain wallpapers specced as 45 cm wide by their price (caught, not sent) | Nayaglobal gives no option names and the supplier sells 45 and 60 cm | brief: size unknown is dropped, never picked by price. Parked until Nayaglobal sends the option names |
+| 29 Dec 2026 | "thickness estimated" would have removed a stated 230 x 8 cm size image | Same check as "weight estimated" | code: only an estimated length or width removes it |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

@@ -26,6 +26,8 @@ character?): write your best spec and add `"doubt": "<what to look at>"`. Only f
 review. Never for weight, material, a size, or how a built image may turn out: decide those yourself.
 `hints.we_already_sell` lists our live titles nearest to this product. Leave out a variant that is the same thing as one of them (same
 kind, design or colour, and size), with `"dropped": {"<id>": "already sold"}`; the whole product when that covers every variant.
+Look across the middle of every photo for a faint see-through watermark (pale Chinese letters or a shop name): the text reader misses it, so you are
+the only check. Such a photo is not used, not even cropped inside the watermark.
 Never use a photo with a white window-shaped reflection (four panes) on the product. A variant "without pot", "without stand" or the like whose
 photo shows that part is left out.
 Volume matters: list every variant that honestly passes. An organiser, box, bag or hanger shown filled or in use (folded
@@ -77,6 +79,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   product.json's `dimensions` are the packed parcel: never mix them with a product size. A film, sticker, fabric, tape or cord sold on a roll or folded has
   `dims` of its length and width only (`[100, 45]`), never the roll's thickness.
   The size photo shows the product alone (the white cutout or studio shot the main uses), never an in-use or lifestyle scene: the arrows span the whole picture.
+- Variants without option names when the supplier lists two or more sizes: nothing says which size a variant is, and price doesn't either (it may be the
+  material). Drop them: `"dropped": {"<id>": "size unknown: no option name"}`. Never pick a size by price.
 - No size stated anywhere: estimate length, width, height from the photos for the attributes, skip the `size` image and
   add `"check": "dimensions estimated from the photos"`. An estimated size is never drawn: that variant gets no size image, so give the
   template a features or in-use image as well, or it falls under 3 images. A weight a photo states wins (`"weight_g": n, "weight_source": "<file name>"` in the draft).

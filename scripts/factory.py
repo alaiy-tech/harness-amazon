@@ -202,8 +202,8 @@ def already_sold(title, n=25):
 
 
 def size_guessed(check):
-    # "weight estimated" says nothing about the size drawn
-    return any("estimat" in part and "weight" not in part for part in re.split(r"[;.]", str(check or "").lower()))
+    # an estimated weight or thickness says nothing about the length and width drawn
+    return any("estimat" in part and "weight" not in part and "thickness" not in part for part in re.split(r"[;.]", str(check or "").lower()))
 
 
 def ruled_sheets(photos, folder, per=9, tile=520):

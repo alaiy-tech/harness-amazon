@@ -468,6 +468,7 @@ def test_the_reviewers_photo_list_says_shared_things_once():
 
 def test_an_estimated_weight_keeps_the_size_image():
     assert not factory.size_guessed("weight estimated: the supplier's 10 g is a placeholder; film thickness assumed") and not factory.size_guessed(None)
+    assert not factory.size_guessed("thickness estimated from the photos (no figure stated for the 8 cm strips); size from the option names")
     assert factory.size_guessed("weight estimated; dimensions estimated from the photos")
 
 
