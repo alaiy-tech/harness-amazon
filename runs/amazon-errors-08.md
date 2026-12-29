@@ -30,3 +30,7 @@ draft); 90244 if a draft carries merchant_shipping_group; "Chinese text" on stri
 100521 HOLD: 4 listings, 2 products (3.2%, under the stop rule of 3 products and 5%): 101000046951100002 (floral tote),
 101000079301100001, -00008, -00009 (embroidered quilted bucket bag). Nothing more of these products or ones like them is
 sent. No other error codes. The knit tote hold from earlier stays cleared.
+
+29 Dec ~07:45 UTC, full read-back of 269 listings (85 products): all 269 with ASIN, 226 buyable, no errors, no price
+mismatch. The 100521 holds have cleared: the floral tote and embroidered bucket bag SKUs are buyable. Held-like products
+still not sent. Only warning: 18448 (handbag_silhouette missing) on 26 older listings.
