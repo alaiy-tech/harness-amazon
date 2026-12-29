@@ -37,7 +37,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   shows and the cutout is clean; never count the animal as an item or name it as sold. Whenever an image shows an animal,
   make the last image `inuse` captioned "Pet shown for illustration only. Not included.". A sewn label or tag you cannot
   read on a garment is a `doubt`.
-- `images` (shared template: 2 or 3, so a listing has 3 to 4 images with its main; photos not under `translated` and our
+- `images` (shared template: 2 or 3, so a listing has 3 to 4 images with its main. Aim for `inuse` (lifestyle), then `size`, then `features` or `box` if it helps; photos not under `translated` and our
   own drawn images first, a `translated` photo only when there would otherwise be fewer than 3; in this order when the photos allow): `inuse` (a real photo of it being used, one
   line caption; the frame trims the top and bottom of a square photo, so pick one with no text overlay, or `crop` the text off; if it shows another colour or design add `"shown_in": "<that colour>"`), `features` (2-4 close-ups, each
   `{photo, title, text}`, only what the photos show), `size` (`dims` in cm as stated on a photo or in the option name, and
@@ -52,16 +52,16 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   When the supplier's weight (packet) is missing, a placeholder (1 g, 50 g) or plainly wrong, estimate the shipping weight from
   photos, size and material, packaging included, rounded up: `"weight_g": n, "weight_source": "estimate: <how>"`, and add a `check`.
 
-Text (the `draft`; `{name}` is filled from each variant's values):
+Text (the `draft`; `{name}` is filled from each variant's values). It must sell, not only pass: write it for the shopper searching for this product.
 - `brand`: BLUETAILS for animal products, BLUEGEARS for car and bike items, BlueSailor for everything else. The title
   starts with it.
-- `title`: at most 150 characters, pieces joined by " | ": brand + product type + key spec + key feature + this variant's
+- `title`: at most 150 characters, pieces joined by " | ": brand + product type (the words a shopper would type) + key spec + key feature + this variant's
   size, count or colour. None of ! $ ? _ { } ^, no promotional words (best, hot, free, new), no word more than twice.
 - `bullets`: exactly 5, each at most 150 characters, starting with a short capitalised lead ("Foldable Frame: ..."). Bullet 1
   leads with this variant's own colour, design or size. Facts the photos or packet back up only: no "waterproof",
   "premium", prices, shipping, warranty or other brands; say what is included and what is not.
 - `description`: 900 to 1,100 characters (count them: about 165 to 180 words), plain sentences.
-- `keywords`: search words not in the title, under 240 characters, no brands.
+- `keywords`: synonyms and other names shoppers use, no word already in the title, close to but under 240 characters, no brands.
 - `hsn`: the 8-digit HSN code. `product_type`: one from `hints.product_types`, and in `extra` every attribute it lists,
   in the shape shown there (plain English values; `{color}` etc. allowed; `material` only what the packet or photos say,
 else the plain word that fits, such as Fabric or Plastic).

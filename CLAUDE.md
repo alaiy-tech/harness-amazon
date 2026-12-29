@@ -7,6 +7,17 @@ Goal: 100 orders/day on Amazon.in (account eshwar) by February 2027. A bet is on
 the tracker; for winners, add up to 3 similar variants as new bets. Read `rules` (the tool) before any photo or
 listing work. Code style: KISS, DRY, no docstrings, short comments only where non-obvious.
 
+## Global instructions for every agent (the user, 29 Dec 2026)
+Every account, session and subagent follows these; where a section below differs, these win.
+- **3 to 4 images a listing**, in this order: 1. the product alone on pure white (main); 2. a lifestyle photo, the product in use;
+  3. a dimensions image; 4. features or what's in the box, when it helps. No real in-use photo: use 4 in its place. No size
+  stated by the supplier or on a photo: skip the dimensions image, never draw an estimate.
+- **Translate only when needed**: only while a product has fewer than 3 photos free of Chinese. Otherwise use the clean photos.
+- **Text must be good**, not just valid. Title: brand, then the words a shopper would type for this product, then the spec, size,
+  colour or count that decides the purchase. Bullets: one real buying reason each (use, material, size, fit, what's included).
+  Description: what it is, who it's for, how it's used, natural English. Search terms: synonyms and other names shoppers use,
+  no word already in the title, close to the 240-character limit. Only facts the photos or supplier's data back up. The rules' limits still apply.
+
 ## Branches
 `Pradyun` is where Pradyun's listing work runs (from 28 Dec 2026). Commit new rules and code here. Only a rule meant for
 everyone goes to `main`. Bring `main`'s changes in with `git merge origin/main`.
