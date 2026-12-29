@@ -395,8 +395,10 @@ def verdict(s, reviewer):
     got = answer(s, "verdict", reviewer)
     if got is None:
         return False
+    if got.get("redo") and again(s, {"reviewer of the built images": got["redo"]}):
+        return True  # a main that another mode or photo would put right is rebuilt, not lost
     drafts = read(folder / "drafts.json")
-    for vid, why in (got.get("drop") or {}).items():
+    for vid, why in {**(got.get("redo") or {}), **(got.get("drop") or {})}.items():
         if drafts.pop(vid, None):
             drop(s, [vid], "reviewer: " + str(why)[:150])
     for vid in [v for v in drafts if v not in (got.get("ok") or [])]:

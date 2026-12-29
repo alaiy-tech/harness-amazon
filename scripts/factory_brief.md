@@ -92,5 +92,8 @@ other item, and it is the colour and design its title names; every other image i
 Chinese, brand, logo, watermark, character or "Made in China" label, no cut-through product and no misspelt caption; the
 title and bullet 1 say exactly what this variant is. A bad image that is not the main: list it under `drop_images`
 (`"*"` for every variant that uses that file name) and still pass the variant if it keeps a main and 2 more.
-Write: `{"ok": ["<variant id>", ...], "drop": {"<variant id>": "<why>"}, "drop_images": {"*": ["inuse1.jpg"]}}`, and
+A variant whose main or text is wrong but could be put right from the same photos (the cutout ate part of the product:
+use `"main": {"mode": "pad"}` on a white photo or another photo; a wrong size arrow; a clumsy title): put it under
+`"redo": {"<variant id>": "<exactly what to change>"}` instead of `drop`; the product is then built once more.
+Write: `{"ok": ["<variant id>", ...], "drop": {"<variant id>": "<why>"}, "redo": {}, "drop_images": {"*": ["inuse1.jpg"]}}`, and
 `"doubt": "<what>"` when a brand, character or what-ships question needs a second look.
