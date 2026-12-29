@@ -1,6 +1,6 @@
 {
   "avoid_types": ["STICKER_DECAL"],
- "logo_brands": ["baellerry", "Baborry", "smiggle", "JAFON", "baobaohui", "deerbanni", "beiweisi", "JINBAOLAI", "HANJU Korean", "HANJU", "BAODIDUO", "Baodido", "Pieru", "Myka artists"],
+ "logo_brands": ["baellerry", "Baborry", "smiggle", "JAFON", "baobaohui", "deerbanni", "beiweisi", "JINBAOLAI", "HANJU Korean", "HANJU", "BAODIDUO", "JIMITE", "Baodido", "Pieru", "Myka artists"],
  "claude": {
   "day": 5,
   "night": 5,
@@ -355,20 +355,7 @@
   "target": 1500
  },
  "13": {
-  "terms": [
-   "ice silk arm sleeves",
-   "sun protection arm sleeve",
-   "sun protection clothing women",
-   "sun protection jacket",
-   "sun protection face mask",
-   "ice silk sun gloves",
-   "neck gaiter sun protection",
-   "sun protection shawl",
-   "driving sun gloves",
-   "sun protection face cover neck",
-   "lace arm sleeve",
-   "ice silk leg sleeves"
-  ],
+  "terms": ["sun protection clothing women", "sun protection jacket", "sun protection face mask", "ice silk sun gloves", "neck gaiter sun protection", "sun protection shawl", "driving sun gloves", "sun protection face cover neck", "ice silk arm sleeves", "sun protection arm sleeve", "lace arm sleeve", "ice silk leg sleeves"],
   "wide": [
    "cycling sun sleeve men",
    "sun protection hooded cape",
