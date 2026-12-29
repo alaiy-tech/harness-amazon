@@ -78,6 +78,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Two plants were refused at every send though the build had passed them | The ragged-edge exemption for plants was in the build's check but not in the send's | code: one check, `images.qa_main(path, product_type)`, used by both |
 | 29 Dec 2026 | A restart in the middle of a send lost the "to check" notes on the tracker | They were written only when the send returned | code: also written when a restart picks the send up; lost ones put back |
 | 29 Dec 2026 | Finished sets waited behind photo cleaning, and one theme's photos before all others | All products shared the processor, in order of arrival | code: builds first, themes take turns |
+| 29 Dec 2026 | A wreath and a butterfly design passed review though this theme leaves them out (caught, not sent) | The supplier called the wreath a garland, and reviewers never saw the theme's skip words | code: the skip words are in the reviewer's hints and checked against our own titles |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

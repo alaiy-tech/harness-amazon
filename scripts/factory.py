@@ -278,6 +278,7 @@ def ticket(s, kind, **more):
         sheets = ruled_sheets([path[p] for p in usable if Path(path[p]).exists()], folder)
         write(folder / "hints.json", {
             "batch": s["batch"], "theme": THEMES[s["batch"]], "term": s["term"], "variants_to_list": left(s),
+            "theme_leaves_out": config(s["batch"])["skip"],
             "we_already_sell": already_sold((packet.get("title") or "") + " " + s["term"]),
             "sheets": [*sheets, *[x for x in [packet["sheets"].get("description")] if x]],
             "product_types": product_types(s["batch"], s["term"]), "attributes_that_passed": m["examples"],
@@ -425,6 +426,15 @@ def spec(s, reviewer):
         drop(s, [vid], "reviewer: " + str((got.get("dropped") or {}).get(vid, "left out of the spec"))[:150])
     got["variants"] = {vid: v for vid, v in got["variants"].items() if vid in left(s)}
     t = got["template"]
+    # the supplier's name can hide what it is (a "garland" that is a wreath): the theme's skip words apply to our own words too
+    skip = re.compile(config(s["batch"])["skip"], re.I)
+    for vid, v in list(got["variants"].items()):
+        words = " ".join([t["draft"]["title"], *[x for k, x in v.items() if isinstance(x, str) and k not in ("photo", "check", "weight_source", "caption")]])
+        if hit := skip.search(words):
+            drop(s, [vid], f"theme leaves out: {hit.group()}")
+            del got["variants"][vid]
+    if not got["variants"]:
+        return move(s, "dropped", why="theme leaves it out")
     # the small model writes a features image as one flat close-up: wrap it; fewer than 2 close-ups is not an image
     for i in t["images"]:
         if i.get("kind") == "features" and "items" not in i:

@@ -24,6 +24,7 @@ demand, price, a missing size or few photos: 1 or 2 clean photos list when the m
 supplier's figures, box, features cropped from the real photos) reach 3, and drawn images state only facts from the supplier's data. A suspicion you can't settle from the photos (is that mark a brand? what exactly ships? a
 character?): write your best spec and add `"doubt": "<what to look at>"`. Only for those three questions: it costs a second
 review. Never for weight, material, a size, or how a built image may turn out: decide those yourself.
+`hints.theme_leaves_out` (a pattern): when the product is one of these kinds, whatever the supplier calls it, drop it at once; a single design of that kind, drop that variant.
 `hints.we_already_sell` lists our live titles nearest to this product. Leave out a variant that is the same thing as one of them (same
 kind, design or colour, and size), with `"dropped": {"<id>": "already sold"}`; the whole product when that covers every variant.
 A design built on a Chinese character (the round red luck, long-life and double-happiness signs) counts as Chinese on the product: drop that variant.
