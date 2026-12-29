@@ -131,7 +131,7 @@ def box_image(items, out):
     rows = math.ceil(len(items) / cols)
     tw, th = (SIZE - 120) / cols, (SIZE - 260) / rows
     for i, item in enumerate(items):
-        name = re.sub(rf"^{item['count']}( x | (?!(mm|cm|m|metres?|meters?|inch|g|kg|ml|l)\\b)(?=[a-z]))", "", item["name"], flags=re.I)  # "1 x 1 wand"
+        name = re.sub(rf"^{item['count']}( x | (?!(mm|cm|m|metres?|meters?|inch|g|kg|ml|l)\b)(?=[a-z]))", "", item["name"], flags=re.I)  # "1 x 1 wand"
         left, top = 60 + (i % cols) * tw, 220 + (i // cols) * th
         im = _fit(_cut(item["photo"], item.get("crop")), tw * 0.8, th - 150)
         canvas.paste(im, (round(left + (tw - im.width) / 2), round(top + (th - 120 - im.height) / 2)))

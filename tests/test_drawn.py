@@ -145,3 +145,14 @@ def test_size_arrows_span_the_body_not_the_chain(tmp_path):
     l, t, r, b = drawn.body_box(str(tmp_path / "a.jpg"))
     assert abs(l - 300 / 800) < .03 and abs(r - 740 / 800) < .03 and abs(t - 250 / 800) < .02 and abs(b - 530 / 800) < .02
     assert drawn.size_image(str(tmp_path / "a.jpg"), tmp_path / "s.jpg", [8, 5], 8, body="auto")
+
+
+def test_the_box_image_does_not_double_the_count(tmp_path, monkeypatch):
+    im = Image.new("RGB", (90, 90), "white")
+    im.paste("red", (20, 20, 70, 70))
+    im.save(tmp_path / "a.png")
+    said, text = [], ImageDraw.ImageDraw.text
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", lambda self, at, words, **k: (said.append(words), text(self, at, words, **k))[1])
+    for name in ("1 foxtail wand", "1 x wand", "1 m rope", "10 mm rope"):
+        drawn.box_image([{"photo": str(tmp_path / "a.png"), "count": 1, "name": name}], str(tmp_path / "b.jpg"))
+    assert [s for s in said if " x " in s] == ["1 x foxtail wand", "1 x wand", "1 x 1 m rope", "1 x 10 mm rope"]
