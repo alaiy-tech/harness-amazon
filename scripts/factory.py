@@ -1,15 +1,18 @@
 """A batch run unattended: Claude sessions only supervise. Every step's result is on disk, so a killed run goes on where it stopped.
 
-run <batch>... [--reviewer claude|openrouter] [--workers 3] [--group 100]   work through the batches' terms (rules/factory.json)
+run <batch>... [--reviewer both|claude|openrouter] [--workers 3] [--group 100]   work through the batches' terms (rules/factory.json)
 status [<batch>...]     one JSON line per batch: what a supervisor reads
-queue [n] [<batch>]     claude reviewer: the next n review tasks, one JSON line each (a task is handed out again after 20 minutes)
+queue [<batch>]         claude reviewer: the next review tasks, one JSON line each, never more out at once than rules/factory.json
+                        allows ("claude": {"day": 2, "night": 5}, India time); a task is handed out again after 20 minutes
 sample <batch> [n]      n sent products for a second look (Sonnet, 20 a batch)
 resume <batch>          clear a stop, after a person has looked at why
 
 A product moves: sourced -> photographed -> (spec.json) specced -> built and checked -> (verdict.json) ready -> sent -> done,
 or dropped / held. Its folder runs/batch/<pid>/ holds state.json and the files of each step.
 The model steps come from --reviewer: "openrouter" calls harness.review.spec(pid) and .verdict(pid); "claude" waits for a
-subagent to write spec.json / verdict.json (scripts/factory_brief.md). A spec with "doubt" always waits for Claude.
+subagent to write spec.json / verdict.json (scripts/factory_brief.md); "both" (the default) waits for Claude while a
+supervisor is taking tasks with `queue`, and goes to OpenRouter by itself when nobody has for 10 minutes (the usage limit),
+and back when `queue` is called again. A spec with "doubt" always waits for Claude.
 """
 import json
 import os
@@ -45,6 +48,8 @@ AHEAD = 12          # products in work before more are sourced: reviewers are th
 TAKE = 6            # products read from Nayaglobal per sourcing round
 FIXES = 2           # times a product goes back to the reviewer with our gate's or Amazon's complaints
 HANDED = 20 * 60    # a review task nobody answered is handed out again
+ASKED = None        # set per test; else the time `queue` was last called
+NOBODY = 10 * 60    # with reviewer "both": no `queue` call for this long means Claude is at its limit
 READBACK_AFTER = 5 * 60
 READBACK_EVERY = 10 * 60
 HELD_EVERY = 3600
@@ -153,7 +158,7 @@ def shape_of(prop):
                          for k, x in f["properties"].items()}
         else:
             options = f.get("enum") or [e for a in f.get("anyOf", []) for e in a.get("enum", [])]
-            one[name] = "one of: " + ", ".join(map(str, options[:25])) if options else f.get("type", "text")
+            one[name] = ("one of: " if len(options) <= 40 else "text, e.g. ") + ", ".join(map(str, options[:40])) if options else "text"
     return [one]
 
 
@@ -165,7 +170,7 @@ def product_types(batch, term):
         known = {}
         for name in [f["name"] for f in found] or ["HOME"]:
             props = amazon._schema(name)["properties"]
-            known[name] = {a: shape_of(props[a]) for a in server.required_attributes(name) if a != "merchant_shipping_group" and a in props}
+            known[name] = {a: shape_of(props[a]) for a in server.required_attributes(name) if a not in ("merchant_shipping_group", "model_name") and a in props}
         edit_meta(batch, lambda m: m.setdefault("types", {}).update({term: known}))
     return known
 
@@ -194,24 +199,35 @@ def answer(s, kind, reviewer):
     """The reviewer's spec or verdict, or None while it is still to come."""
     folder, task = WORK / s["pid"], QUEUE / f"{kind}-{s['pid']}.json"
     got = read(folder / f"{kind}.json")
-    if got is None and reviewer == "openrouter" and not task.exists():
-        from harness import review
+    waiting = read(task)
+    alone = reviewer == "both" and not (waiting or {}).get("doubt") and time.time() - asked() > NOBODY and time.time() - s["at"][s["stage"]] > NOBODY
+    if got is None and (alone or (reviewer == "openrouter" and not waiting)):
+        try:
+            from harness import review
+        except ImportError:  # no OpenRouter reviewer here: Claude's queue is all there is
+            if not waiting:
+                ticket(s, kind)
+            return None
         got = getattr(review, kind)(s["pid"]) or read(folder / f"{kind}.json")
         if not isinstance(got, dict):
             raise RuntimeError(f"review.{kind} gave nothing")
         s["usd"] = round(s.get("usd", 0) + (got.get("usd") or 0), 5)
-        if got.get("doubt"):  # the cheap model is unsure: Claude looks, with its draft to start from
-            write(folder / f"{kind}.draft.json", got)
-            (folder / f"{kind}.json").unlink(missing_ok=True)
-            ticket(s, kind, doubt=got["doubt"], draft=str(folder / f"{kind}.draft.json"))
-            save(s)
-            return None
         write(folder / f"{kind}.json", got)
-    elif got is None and not task.exists():
+    elif got is None and not waiting:
         ticket(s, kind)
-    if got is not None:
-        task.unlink(missing_ok=True)
+    if got is None:
+        return None
+    if got.get("doubt") and not (read(task) or {}).get("doubt"):  # the first reviewer is unsure: Sonnet looks, with its draft to start from
+        (folder / f"{kind}.json").replace(folder / f"{kind}.draft.json")
+        ticket(s, kind, doubt=str(got["doubt"]), draft=str(folder / f"{kind}.draft.json"))
+        save(s)
+        return None
+    task.unlink(missing_ok=True)
     return got
+
+
+def asked():
+    return ASKED if ASKED is not None else (read(QUEUE / "_asked.json") or {}).get("at", 0)
 
 
 def again(s, problems):
@@ -275,7 +291,7 @@ def spec(s, reviewer):
         return False
     if got.get("drop"):
         return move(s, "dropped", why="reviewer: " + str(got["drop"])[:200])
-    wrong = shape(got, left(s))
+    wrong = shape(got, left(s), {p for v in read(folder / "photos.json") for p in v["photos"]})
     if wrong:
         if not again(s, {"spec": [wrong]}):
             move(s, "dropped", why="spec not usable: " + wrong)
@@ -284,7 +300,13 @@ def spec(s, reviewer):
         drop(s, [vid], "reviewer: " + str((got.get("dropped") or {}).get(vid, "left out of the spec"))[:150])
     got["variants"] = {vid: v for vid, v in got["variants"].items() if vid in left(s)}
     t = got["template"]
+    # the image ladder: clean photos and our own drawn images first; a translated photo only while there are fewer than 3; 4 at most
+    translated = {p for v in read(folder / "photos.json") for p in v.get("translated") or []}
+    uses = lambda image: bool(translated & set(re.findall(r'"photo": "([^"]+)"', json.dumps(image))))
+    clean_ones = [i for i in t["images"] if not uses(i)]
+    t["images"] = (clean_ones + [i for i in t["images"] if uses(i)][:max(0, 2 - len(clean_ones))])[:3]
     t["draft"]["batch"] = s["batch"]
+    t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
     write(folder / "spec.json", got)
@@ -292,7 +314,7 @@ def spec(s, reviewer):
     return True
 
 
-def shape(got, vids):
+def shape(got, vids, clean=()):
     t = got.get("template")
     if not isinstance(t, dict) or not isinstance(got.get("variants"), dict) or not isinstance(t.get("draft"), dict) or not isinstance(t.get("images"), list):
         return "needs template {images, draft} and variants"
@@ -302,8 +324,22 @@ def shape(got, vids):
         return "brand must be BlueSailor, BLUETAILS or BLUEGEARS"
     if not set(got["variants"]) & set(vids):
         return "no variant id of this product in variants"
-    if lacking := [vid for vid, v in got["variants"].items() if not isinstance(v, dict) or not Path(str(v.get("photo"))).exists()]:
-        return f"each variant needs photo, a file that exists: {lacking[:3]}"
+    if lacking := [vid for vid, v in got["variants"].items() if not isinstance(v, dict) or not v.get("photo")]:
+        return f"each variant needs photo: {lacking[:3]}"
+    used = {x for x in re.findall(r'"photo": "([^"{]+)"', json.dumps(got))}
+    if bad := sorted(used - set(clean or used)) or [p for p in used if not Path(p).exists()]:
+        return f"use only photos listed under `photos` in photos.json (cleaned ones), not {bad[:3]}"
+
+
+def text_problems(d):
+    # said exactly, so the reviewer's one fix round is enough
+    out = [f"title is {len(d['title'])} characters, at most 150"] if len(d["title"]) > 150 else []
+    if len(d["bullets"]) != 5:
+        out.append(f"{len(d['bullets'])} bullets, exactly 5 are needed")
+    out += [f"bullet {i} is {len(b)} characters, at most 150" for i, b in enumerate(d["bullets"], 1) if len(b) > 150]
+    if len(d["description"]) < 900:
+        out.append(f"description is {len(d['description'])} characters, add about {(1000 - len(d['description'])) // 6} words to reach 900 to 1,100")
+    return out
 
 
 def build(s, reviewer):
@@ -319,6 +355,9 @@ def build(s, reviewer):
         while len(d["keywords"].encode()) >= 250:
             d["keywords"] = d["keywords"].rsplit(" ", 1)[0]
     write(folder / "drafts.json", drafts)
+    exact = {vid: ps for vid, d in drafts.items() if (ps := text_problems(d))}
+    if exact and again(s, exact):
+        return True
     if not drafts:
         if not again(s, {"build": failed}):
             move(s, "dropped", why="build failed: " + json.dumps(failed, ensure_ascii=False)[:200])
@@ -610,7 +649,7 @@ def quick_variant():
     server._variant = variant
 
 
-def run(batches, reviewer="claude", workers=3, group=100):
+def run(batches, reviewer="both", workers=3, group=100):
     for b in batches:
         config(b)
     if why := steps.run.check(sources=steps.run.PLATFORMS, destination="amazon_in_eshwar"):
@@ -674,9 +713,15 @@ def status(batches):
             "per_hour": sum(t > now - 3600 for t in went), "per_hour_run": round(len(went) / hours, 1), "peak_mb": alive.get("peak_mb")}, ensure_ascii=False))
 
 
-def queue(n=2, batch=None):
+def queue(batch=None, n=None):
     now = time.time()
-    for path in sorted(QUEUE.glob("*.json"), key=lambda p: p.stat().st_mtime)[:500]:
+    write(QUEUE / "_asked.json", {"at": int(now)})
+    tasks = [t for t in map(read, QUEUE.glob("*-*.json")) if t]
+    india = time.gmtime(now + 5.5 * 3600).tm_hour
+    allowed = ((read(CONFIG) or {}).get("claude") or {"day": 2, "night": 5})["day" if 9 <= india < 19 else "night"]
+    n = allowed - sum(now - t.get("handed", 0) < HANDED for t in tasks) if n is None else n
+    # verdicts first: they finish a product; then the oldest
+    for path in sorted(QUEUE.glob("*-*.json"), key=lambda p: (not p.name.startswith("verdict"), p.stat().st_mtime)):
         t = read(path)
         if not t or (batch and t["batch"] != batch) or now - t.get("handed", 0) < HANDED or n <= 0:
             continue
@@ -696,11 +741,11 @@ if __name__ == "__main__":
     flags = {args[i][2:]: args[i + 1] for i in range(len(args) - 1) if args[i].startswith("--")}
     plain = [a for i, a in enumerate(args) if not a.startswith("--") and not (i and args[i - 1].startswith("--"))]
     if command == "run":
-        run(plain, flags.get("reviewer", "claude"), int(flags.get("workers", 3)), int(flags.get("group", 100)))
+        run(plain, flags.get("reviewer", "both"), int(flags.get("workers", 3)), int(flags.get("group", 100)))
     elif command == "status":
         status(plain)
     elif command == "queue":
-        queue(int(plain[0]) if plain else 2, plain[1] if len(plain) > 1 else None)
+        queue(plain[0] if plain else None)
     elif command == "sample":
         sample(plain[0], int(plain[1]) if len(plain) > 1 else 20)
     elif command == "resume":

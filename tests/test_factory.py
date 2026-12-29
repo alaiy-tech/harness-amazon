@@ -81,10 +81,10 @@ def test_a_product_goes_from_search_to_live(world, capsys):
     assert factory.state("box2")["stage"] == "sourced" and factory.meta("29")["skip"] == ["box1"]
     factory.advance("box2", "claude")
     assert factory.state("box2")["stage"] == "photographed"
-    factory.queue(5)
+    factory.queue(n=5)
     task = lines(capsys)[-1]
     assert task["kind"] == "spec" and task["model"] == "haiku" and task["write"].endswith("box2/spec.json")
-    factory.queue(5)
+    factory.queue(n=5)
     assert not lines(capsys)  # handed out once
     review("box2", "spec", spec("box2", world))
     factory.advance("box2", "claude")
@@ -128,13 +128,53 @@ def test_a_doubtful_spec_waits_for_claude(world, monkeypatch, capsys):
     factory.source("29")
     factory.advance("box2", "openrouter")
     assert factory.state("box2")["stage"] == "photographed" and not (factory.WORK / "box2/spec.json").exists()
-    factory.queue(5)
+    factory.queue(n=5)
     task = lines(capsys)[-1]
     assert task["model"] == "sonnet" and task["doubt"] == "is that a logo?" and task["draft"].endswith("spec.draft.json")
     review("box2", "spec", spec("box2", world))  # Claude settles it; the verdict is the cheap model's again
     factory.advance("box2", "openrouter")
     s = factory.state("box2")
     assert s["stage"] == "ready" and s["variants"]["box2b"]["s"] == "dropped" and s["usd"] == 0.012
+
+
+def test_both_reviewers_openrouter_takes_over_when_nobody_asks(world, monkeypatch):
+    fake = types.SimpleNamespace(spec=lambda pid: spec(pid, world), verdict=lambda pid: {"ok": [pid + "a", pid + "b"]})
+    monkeypatch.setitem(sys.modules, "harness.review", fake)
+    import harness
+    monkeypatch.setattr(harness, "review", fake, raising=False)
+    factory.source("29")
+    monkeypatch.setattr(factory, "ASKED", factory.time.time())  # a supervisor is taking tasks: wait for Claude
+    factory.advance("box2", "both")
+    assert factory.state("box2")["stage"] == "photographed" and (factory.QUEUE / "spec-box2.json").exists()
+    monkeypatch.setattr(factory, "ASKED", 0)
+    monkeypatch.setattr(factory, "NOBODY", -1)
+    factory.advance("box2", "both")
+    assert factory.state("box2")["stage"] == "ready" and not list(factory.QUEUE.glob("*-box2.json"))
+
+
+def test_queue_hands_out_no_more_than_the_day_allows(world, monkeypatch, capsys):
+    factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"]}, "claude": {"day": 1, "night": 1}}))
+    monkeypatch.setattr(factory.nayaglobal, "search", lambda term, page, platform: ([{"id": f"p{n}", "title": "x"} for n in (2, 3)] if page == 1 else [], False))
+    factory.source("29")
+    factory.advance("p2", "claude")
+    factory.advance("p3", "claude")
+    factory.queue()
+    factory.queue()
+    assert len(lines(capsys)) == 1
+
+
+def test_translated_photos_only_while_under_three_images(world):
+    factory.source("29")
+    factory.advance("box2", "claude")
+    other = world.photo.replace("p.jpg", "t.jpg")
+    open(other, "w").write("x")
+    photos = factory.read(factory.WORK / "box2/photos.json")
+    factory.write(factory.WORK / "box2/photos.json", [v | {"photos": [world.photo, other], "translated": [other]} for v in photos] )
+    images = [{"kind": "inuse", "photo": other, "caption": "c"}, {"kind": "size", "photo": "{photo}", "dims": [1, 2, 3], "width_cm": 3},
+              {"kind": "box", "items": [{"photo": "{built_main}", "count": 1, "name": "Box"}]}]
+    review("box2", "spec", spec("box2", world) | {"template": SPEC["template"] | {"images": images}})
+    factory.advance("box2", "claude")
+    assert [i["kind"] for i in factory.read(factory.WORK / "box2/spec.json")["template"]["images"]] == ["size", "box"]
 
 
 def test_gate_problems_go_back_to_the_reviewer_then_drop(world):

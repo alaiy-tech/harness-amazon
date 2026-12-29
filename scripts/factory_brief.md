@@ -17,19 +17,22 @@ Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licen
 product itself or its packaging; needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
 worn; a copy of a famous design; fewer than 3 usable photos; not a kind of the theme or a neighbouring kind. Never for low
 demand, price or a missing size. A suspicion you can't settle from the photos (is that mark a brand? what exactly ships? a
-character?): write your best spec and add `"doubt": "<what to look at>"`.
+character?): write your best spec and add `"doubt": "<what to look at>"`. Only for those three questions: it costs a second
+review. How a built image turned out is checked later anyway.
 
-Photos you may use: sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
+Photos you may use: only paths listed under `photos` in photos.json (never a numbered original such as `01.jpg`, and
+nothing under `dropped`), sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
 and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
 a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. A size or caption printed on it: use the
   `_plain` copy if listed, or `"main": {"inpaint": [[left, top, right, bottom]]}` in fractions of the photo, a little larger
   than the text. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
-- `images` (shared template, 2 to 5, in this order when the photos allow): `inuse` (a real photo of it being used, one
-  line caption; if it shows another colour or design add `"shown_in": "<that colour>"`), `features` (2-4 close-ups, each
+- `images` (shared template: 2 or 3, so a listing has 3 to 4 images with its main; photos not under `translated` and our
+  own drawn images first, a `translated` photo only when there would otherwise be fewer than 3; in this order when the photos allow): `inuse` (a real photo of it being used, one
+  line caption; the frame trims the top and bottom of a square photo, so pick one with no text overlay, or `crop` the text off; if it shows another colour or design add `"shown_in": "<that colour>"`), `features` (2-4 close-ups, each
   `{photo, title, text}`, only what the photos show), `size` (`dims` in cm as stated on a photo or in the option name, and
-  `width_cm`; values that differ per variant go in the variant's values, e.g. `"dims": "{dims}"`), `box`
+  `width_cm` = the longest side, which the arrow under the product shows; values that differ per variant go in the variant's values, e.g. `"dims": "{dims}"`), `box`
   (`[{"photo": "{built_main}", "count": 1, "name": "<what it is>"}]`: exactly what the buyer gets). `crop` (optional, any
   image): `[left, top, right, bottom]` fractions; never cut through the product. Never the same photo or view twice, never
   a photo showing only another variant except as `inuse` with `shown_in`.
@@ -48,7 +51,8 @@ Text (the `draft`; `{name}` is filled from each variant's values):
 - `description`: 900 to 1,100 characters (count them: about 165 to 180 words), plain sentences.
 - `keywords`: search words not in the title, under 240 characters, no brands.
 - `hsn`: the 8-digit HSN code. `product_type`: one from `hints.product_types`, and in `extra` every attribute it lists,
-  in the shape shown there (plain English values; `{color}` etc. allowed).
+  in the shape shown there (plain English values; `{color}` etc. allowed; `material` only what the packet or photos say,
+else the plain word that fits, such as Fabric or Plastic).
 - Clean English names for options ("Yellow daisy [steel frame model + hardened base plate] large quantity" becomes
   "Yellow Daisy"). Never mention the supplier, 1688, wholesale, factory or anything in Chinese. Say exactly what one
   unit is: never more pieces than the variant has.
@@ -77,7 +81,7 @@ A value used alone in quotes (`"{dims}"`, `"{length}"`) keeps its type (a list, 
 ## kind: verdict (look at what was built)
 Read `drafts.json` (each variant's final text and `photos`, main first), `built.json` (for each sheet, which variant and
 file each tile is, in order) and every sheet named in it. Identical images are shown once.
-Pass a variant only if: its main shows the whole product, nothing cut off or missing, on white, with no text, logo or
+Text on an image that is cut off at an edge, garbled or half erased is a bad image. Pass a variant only if: its main shows the whole product, nothing cut off or missing, on white, with no text, logo or
 other item, and it is the colour and design its title names; every other image is sharp, shows this product, has no
 Chinese, brand, logo, watermark, character or "Made in China" label, no cut-through product and no misspelt caption; the
 title and bullet 1 say exactly what this variant is. A bad image that is not the main: list it under `drop_images`
