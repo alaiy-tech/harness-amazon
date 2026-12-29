@@ -44,7 +44,13 @@ Price over twice the term median: skipped in batch 10 only (the user, 28 Dec). O
 On this branch gate only on what is necessary: category and product restrictions, no brand, character or Chinese content, at
 least 3 true images, price formula and caps (margin and landed cost), real weight, no overwriting, the hold and stop rules.
 Everything else never drops a product:
-- No size figure: estimate the dimensions from the photos, list, `check_bet` it. (Weight is still never guessed.)
+- No size figure: estimate the dimensions from the photos, list, `check_bet` it.
+- No real weight (the user, 29 Dec 2026: the supplier doesn't give real weights, so Rahul can't either): when Nayaglobal's
+  weight is missing, a placeholder (1 g, 50 g, a round figure many unlike products share) or plainly wrong for the product
+  (a soft hat at 1.3 kg by package volume), estimate the shipping weight from the photos, size and material, packaging
+  included, and round up, since a low estimate sells below cost. Put it in `weight_g` with `weight_source` "estimate: <how>",
+  price on it and `check_bet` it. A weight or size shown on an image still beats an estimate (R96). The Rs 3,000 and 2 kg
+  caps apply to the estimate. This replaces "never price on an estimate" on this branch.
 - Demand: don't skip terms or products for low sales and don't spend time searching demand; a one-line note is enough.
 - A doubtful or weak image: drop that image, not the variant, while 3 good ones remain. Drop for a brand or Chinese that is
   really there on the product, not for a suspicion or an OCR misreading you have looked at.
