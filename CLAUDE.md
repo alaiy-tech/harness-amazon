@@ -75,6 +75,8 @@ Build each listing's images in this order and stop as soon as there are 3 to 4 g
    know are true (from the supplier's data or measured), never a guess.
 3. Only if still under 3: a photo whose Chinese is translated and written back.
 4. Only if that fails too: image generation (OpenRouter), as already ruled.
+One or two clean photos are enough when steps 1 and 2 together reach 3 images (this replaces "at least 3 true images"
+in Volume first): a true main on white plus drawn size and box or features images.
 A photo with Chinese text is not used while steps 1 and 2 give 3 images. Chinese on the product itself drops the photo.
 Reviewer: Haiku subagents while Claude usage allows, OpenRouter automatically when the limit is hit, so a run never
 stops on a limit. The daytime 75% cap stays. Upscaling stays on the GPU until the user has seen the comparison samples.
