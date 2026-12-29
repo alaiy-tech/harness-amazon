@@ -25,3 +25,8 @@ size_info; OCR reads a size image's height arrowhead as Chinese (draw width only
 Refusals fixed before sending: 90220 closure / inner / outer / capacity / item_dimensions missing on HANDBAG (add to every
 draft); 90244 if a draft carries merchant_shipping_group; "Chinese text" on striped/printed fabric is an OCR misread
 (resample clears most). Broken multi-panel lifestyle shots from the supplier's description set: crop to the top panel.
+
+29 Dec ~05:00 UTC, full read-back of 225 listings (63 products): 223 with ASIN, 155 buyable.
+100521 HOLD: 4 listings, 2 products (3.2%, under the stop rule of 3 products and 5%): 101000046951100002 (floral tote),
+101000079301100001, -00008, -00009 (embroidered quilted bucket bag). Nothing more of these products or ones like them is
+sent. No other error codes. The knit tote hold from earlier stays cleared.
