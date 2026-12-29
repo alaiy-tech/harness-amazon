@@ -193,8 +193,8 @@ def lost(photo, alpha):
     # On a light one that also counts size text and banners, which should go: there only most of it lost means a broken cutout.
     rgb = photo.astype(int)
     border, plain = _background(rgb)
-    if (np.abs(border - plain).max(1) < 25).mean() < 0.6:
-        return 0.0
+    if (np.abs(border - plain).max(1) < 25).mean() < 0.6:  # a patterned background: a scrap of the photo is a broken cutout (the end of a wallpaper roll)
+        return float((alpha < 128).mean()) if (alpha > 128).mean() < 0.12 else 0.0
     bright = np.abs(rgb - plain).max(2) > 90
     gone = float((alpha[bright] < 128).mean()) if bright.mean() > 0.01 else 0.0
     return gone if plain.max() <= 60 or gone > 0.5 else 0.0

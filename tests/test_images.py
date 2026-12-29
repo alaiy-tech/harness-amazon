@@ -132,6 +132,15 @@ def test_a_cutout_that_loses_part_of_a_product_on_black_is_seen():
     assert images.lost(photo, without_moon) > 0.03
 
 
+def test_a_scrap_cut_from_a_patterned_photo_is_a_broken_cutout():
+    photo = np.random.default_rng(0).integers(0, 255, (200, 200, 3), np.uint8)
+    kept = np.zeros((200, 200), np.uint8)
+    kept[100:140, 100:150] = 255  # the end of the roll: 5%
+    assert images.lost(photo, kept) > 0.5
+    kept[40:160, 40:160] = 255
+    assert images.lost(photo, kept) == 0
+
+
 def test_one_photo_for_many_sizes_is_prepared_once(tmp_path, monkeypatch):
     calls, real = [], images.prep
     monkeypatch.setattr(images, "prep", lambda *a, **k: calls.append(a) or real(*a, **k))

@@ -279,10 +279,21 @@ def again(s, problems):
 
 # ---- one product, up to ready
 
+def corrected(s):
+    """mine.json is a spec put right by hand: used between two steps, so a step already running can't write over it."""
+    folder = WORK / s["pid"]
+    if s["stage"] not in ("photographed", "specced", "checked") or not (mine := read(folder / "mine.json")):
+        return
+    write(folder / "spec.json", mine)
+    for name in ("mine.json", "fix.json", "verdict.json"):
+        (folder / name).unlink(missing_ok=True)
+    move(s, "specced", why="spec corrected by hand")
+
+
 def advance(pid, reviewer):
     s = state(pid)
     try:
-        while s["stage"] in OPEN and STEP[s["stage"]](s, reviewer):
+        while s["stage"] in OPEN and (corrected(s) or True) and STEP[s["stage"]](s, reviewer):
             pass
     except remote.OverLimit as e:
         stop(s["batch"], f"photo spend limit: {e}")
@@ -441,7 +452,9 @@ def clean_size_photo(made):
 
 def build(s, reviewer):
     folder = WORK / s["pid"]
-    write(folder / "spec.json", clean_size_photo(read(folder / "spec.json")))
+    made = clean_size_photo(read(folder / "spec.json"))
+    gone = [vid for vid in made["variants"] if (s["variants"].get(vid) or {}).get("s") == "dropped"]  # an earlier spec put back brings no dropped one back
+    write(folder / "spec.json", made | {"variants": {vid: v for vid, v in made["variants"].items() if vid not in gone}})
     for vid in read(folder / "spec.json")["variants"]:  # a rebuild starts clean, so inuse1.jpg is always the first in-use image
         for old in [*(images.WORK / vid).glob("inuse*.jpg"), *[images.WORK / vid / f"{n}.jpg" for n in ("main", "size", "size_chart", "box", "features", "steps")]]:
             old.unlink(missing_ok=True)
