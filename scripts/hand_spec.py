@@ -9,6 +9,7 @@ CM = lambda v: {"value": v, "unit": "centimeters"}
 
 
 def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, dims, images, main=None, per=None, skip=None, brand="BlueSailor", check=None):
+    assert len(set(names.values())) == len(names), "two options share a colour name: put the design in it"
     folder = Path(__file__).parent.parent / "runs" / "batch" / pid
     photos = json.loads((folder / "photos.json").read_text())
     more = {k: TEXT(v) if isinstance(v, str) else v for k, v in extra.items()}
