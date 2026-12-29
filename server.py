@@ -667,7 +667,11 @@ def list_feed(drafts: dict[str, dict], run_name: str | None = None) -> dict:
     send, codes = [], {}
     count = lambda errors: [codes.update({str(e.get("code")): codes.get(str(e.get("code")), 0) + 1}) for e in errors]
     for ids in groups.values():
-        errors = amazon.errors(amazon.put_listing(ids[0], drafts[ids[0]]["product_type"], ready[ids[0]][0], preview=True))
+        try:
+            errors = amazon.errors(amazon.put_listing(ids[0], drafts[ids[0]]["product_type"], ready[ids[0]][0], preview=True))
+        except RuntimeError as e:  # a payload Amazon can't read costs this product, not the whole send
+            out |= {vid: {"error": str(e)[:300]} for vid in ids}
+            continue
         if errors:
             count(errors)
             out[ids[0]] = {"errors": errors}
