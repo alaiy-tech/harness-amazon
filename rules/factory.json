@@ -118,7 +118,7 @@
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|holster|\\bgun\\b|pistol|rifle|ammo|bullet|magazine (pouch|bag)|grenade|knife|dagger|baton|handcuff|tourniquet|trolley|suitcase|luggage|rucksack|(hiking|tactical|travel|school|laptop) backpack|schoolbag|army uniform|police",
   "per_product": 40,
   "pages": 6,
-  "target": 1500
+  "target": 1336
  },
  "05": {
   "terms": [
@@ -295,7 +295,7 @@
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|ribbon|\\btoys?\\b|glue gun|hot melt|soldering|knife|blade|industrial|necklace|earring|bracelet|finger ring",
   "per_product": 40,
   "pages": 6,
-  "target": 1500
+  "target": 1431
  },
  "12": {
   "terms": [
@@ -376,7 +376,7 @@
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|phone (holder|mount|stand|bracket)|mobile (phone )?holder|(bike|bicycle|tail|rear|front|warning|flash) ?lights?\\b|headlamp|taillight|horn speaker|alarm|speedometer|computer|helmet|backpack|\\btoys?\\b|balance (bike|car)|\\bwhole bicycle\\b|\\bgrips?\\b|handle ?bar (cover|sleeve|tape|grip)|\\bbell\\b|\\bpump\\b|wrench|repair tool|sleeves?\\b|sunscreen",
   "per_product": 40,
   "pages": 6,
-  "target": 1500
+  "target": 1445
  },
  "18": {
   "terms": [
@@ -405,7 +405,7 @@
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|butterfly|wreath|garland ring|\\bhooks?\\b|clock|(fairy|string|night|wall|decoration|decorative) lights?\\b|lamp|lantern|mona lisa|van gogh|starry night|flag|religious idol|christmas|halloween|nursery",
   "per_product": 40,
   "pages": 6,
-  "target": 1500
+  "target": 1428
  },
  "21": {
   "terms": [
@@ -462,7 +462,7 @@
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|pump|heater|filter machine|oxygen|aerator|lamp|(aquarium|fish tank|diving|night) lights?\\b|thermometer digital|background|backdrop|poster|medicine|fish food|bird food|feed pellet|fishing|bait|lure|trap",
   "per_product": 40,
   "pages": 6,
-  "target": 1500
+  "target": 1464
  },
  "23": {
   "terms": [
@@ -520,7 +520,7 @@
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|picture hook|photo frame|screw pad|flower (pot )?base|drill bit|electric drill|\\bglass\\b|ceramic|mirror cabinet|disposable|hotel|faucet|water heater|sensor",
   "per_product": 40,
   "pages": 6,
-  "target": 1500
+  "target": 1430
  },
  "26": {
   "terms": [
@@ -549,7 +549,7 @@
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bfans?\\b|heat(ed|ing)|winter|fleece|plush|sweater|cotton padded|down jacket|fountain|\\bdoll\\b|collar (light|gps)|medicine",
   "per_product": 40,
   "pages": 6,
-  "target": 1500
+  "target": 1381
  },
  "27": {
   "terms": [
