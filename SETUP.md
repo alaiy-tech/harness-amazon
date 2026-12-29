@@ -58,6 +58,7 @@ email, chat or git. It is git-ignored. It holds:
 | `BETS_URL`, `BETS_KEY` | Endpoint that reads and saves the bets, and its secret key: whoever has it can change any bet (`bets_lambda/`; `scripts/setup_bets.py` made it, once for all laptops: don't run it in setup) |
 | `MODAL_URL`, `MODAL_KEY` | Endpoint that runs the harness's photo work on Modal, and its secret key (a Lambda that holds the Modal token, `modal_lambda/`; `scripts/setup_modal.py` made it, once for all laptops: don't run it in setup) |
 | `OPENROUTER_API_KEY` | Optional: only for `ai_edit` (last-resort image generation) |
+| `HARNESS_ACCOUNT` | Cloud only: the name this Claude account's bets and claims carry (cloud sign-ins have none) |
 
 ## Photo work without Modal (an EC2)
 Add `PHOTO_WORK=local` to `.env`: text reading, background removal and translation then run on this machine, and photos

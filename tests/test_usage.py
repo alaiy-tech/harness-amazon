@@ -49,4 +49,7 @@ def test_fields_split_output_tokens_by_length(tmp_path):
 
 def test_account_is_unknown_when_nobody_is_signed_in(monkeypatch, tmp_path):
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "none"))
+    monkeypatch.delenv("HARNESS_ACCOUNT", raising=False)
     assert usage.account() == {"name": "unknown", "email": None}
+    monkeypatch.setenv("HARNESS_ACCOUNT", "Alaiy")
+    assert usage.account()["name"] == "Alaiy"

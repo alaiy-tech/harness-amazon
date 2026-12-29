@@ -11,6 +11,13 @@ from harness import price
 
 
 @pytest.fixture(autouse=True)
+def no_settings(monkeypatch):
+    # a machine's own .env must not change what the tests see
+    for name in [n for n in os.environ if n.startswith("PHOTO_")] + ["HARNESS_ACCOUNT"]:
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def fixed_rate(monkeypatch):
     monkeypatch.setattr(price, "usd_to_rmb", lambda: 7.2)  # no network in tests
 

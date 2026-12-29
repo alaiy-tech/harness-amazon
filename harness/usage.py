@@ -19,10 +19,11 @@ PRICES = {
 
 
 def account():
-    # the Claude account signed in to Claude Code on this laptop, read each time: people switch with /login
+    # the Claude account signed in to Claude Code on this laptop, read each time: people switch with /login.
+    # Cloud sessions carry no name, so there HARNESS_ACCOUNT gives it
     path = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home()) / ".claude.json"
     who = (json.loads(path.read_text()).get("oauthAccount") if path.exists() else None) or {}
-    return {"name": who.get("displayName") or who.get("fullName") or "unknown", "email": who.get("emailAddress")}
+    return {"name": os.environ.get("HARNESS_ACCOUNT") or who.get("displayName") or who.get("fullName") or "unknown", "email": who.get("emailAddress")}
 
 
 def _requests(folder):
