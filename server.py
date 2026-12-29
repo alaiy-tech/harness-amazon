@@ -233,7 +233,7 @@ def photo_grid(path: str) -> str:
 @mcp.tool()
 def prep_photo(src: str, out: str, mode: str = "cutout", crop: list[float] | None = None,
                inpaint: list[list[float]] | None = None, fill: float = 0.85) -> dict:
-    """Erase boxes, crop, then 'pad' a photo already on white or 'cutout' onto white. 1600x1600."""
+    """Erase boxes, crop, then 'pad' a photo already on white, 'cutout' onto white, or 'crop' (a rectangle that fills the crop, kept as it is). 1600x1600."""
     return images.prep(src, out, mode, crop, inpaint or [], fill)
 
 
@@ -440,7 +440,7 @@ def _build(vid, template, values):
     if made and made.get("cut_by_photo"):
         raise ValueError("main image: the product runs out of the photo's edge, so part of it is cut off: use another photo that shows all of it, or leave the variant out")
     if made and made.get("lost", 0) > 0.015:
-        raise ValueError("main image: the cutout lost part of the product: on a white photo crop to the product with mode \"pad\", else use another photo or leave the variant out")
+        raise ValueError("main image: the cutout lost part of the product: crop to the product alone, leaving banners and size text out (mode \"pad\" on white, \"crop\" for a rectangular one that fills the crop), or use another photo")
     if (n := price.unit_of(vid)[1]) > 1:
         drawn.pack_image(main, n, main)  # the main shows exactly what ships
     built, values = [main], values | {"built_main": main}

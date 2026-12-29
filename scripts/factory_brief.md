@@ -41,6 +41,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   sheet or set on a plain background; none has one: drop the product at once, without writing text. A flat printed sticker is never "raised" or "3D".
 - Look at what stands around the product in a room photo too: a character lamp or toy (Miffy's rabbit lamp), a branded box or book: crop it out or leave the photo.
 - Flat stickers on a white sheet (stars, dots, letters): never `cutout`, it eats them: `"main": {"mode": "pad", "crop": [...]}` just inside the sheet's outline.
+- A rectangular panel, tile or sheet seen straight on, on any background: `"main": {"mode": "crop", "crop": [x0, y0, x1, y1]}` exactly along its own edges. It keeps
+  the photo as it is: no holes, and size text or banners beside it stay out. Never `inpaint` text that touches the product: it smears into it.
 - A photo taken in the dark (glowing dots or stars on black) is never a main: use one in daylight, or leave the variant out. It may be the in-use image.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted

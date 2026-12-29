@@ -147,3 +147,13 @@ def test_one_photo_for_many_sizes_is_prepared_once(tmp_path, monkeypatch):
     images.prep_once(str(src), outs[1], mode="pad")
     images.prep_once(str(src), outs[2], mode="pad", fill=0.5)
     assert len(calls) == 3
+
+
+def test_crop_keeps_a_pale_panel_as_photographed(tmp_path):
+    photo = np.zeros((400, 400, 3), np.uint8)
+    photo[100:300, 100:300] = 243
+    src = tmp_path / "s.png"
+    Image.fromarray(photo).save(src)
+    out = str(tmp_path / "m.jpg")
+    assert not images.prep(str(src), out, mode="crop", crop=[0.25, 0.25, 0.75, 0.75])["cut_by_photo"]
+    assert images._rgb(out).getpixel((800, 800)) == (243, 243, 243)

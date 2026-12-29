@@ -273,8 +273,9 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
         x0, y0, x1, y1 = _px(crop, w, h)
         a = a[y0:y1, x0:x1]
     rgba = _cut_rgba(Image.fromarray(a)) if mode == "cutout" else None
-    cut = cut_by_photo(rgba[:, :, 3] > 128 if mode == "cutout" else a.min(axis=2) < 235)
-    product = _on_white(rgba) if mode == "cutout" else _trim_white(a)
+    cut = mode != "crop" and cut_by_photo(rgba[:, :, 3] > 128 if mode == "cutout" else a.min(axis=2) < 235)
+    # "crop": a rectangular product that fills its crop is kept as photographed (pad bleaches a pale one)
+    product = Image.fromarray(a) if mode == "crop" else _on_white(rgba) if mode == "cutout" else _trim_white(a)
     scale = size * fill / max(product.size)
     product = product.resize((max(1, round(product.width * scale)), max(1, round(product.height * scale))), Image.LANCZOS)
     canvas = Image.new("RGB", (size, size), "white")
