@@ -16,6 +16,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | 31 prints of one wristlet were written and built although 30 had only hand-held photos (removing the hand by script leaves ragged straps, tried on 6) | The brief now says to leave such a variant out in the first review; no automatic check yet |
 | 30 Dec | Size arrow wrong: the ball's 3.2 cm drawn across the wide feathers | The figure must be the width of everything the arrow spans; reviewers look for it at the last check, no automatic check |
 | 30 Dec | Two products handed out for review by a command run only to look at them, so no reviewer had them for 15 minutes | `factory.py queue` hands out: run it only to start reviewers |
+| 30 Dec | Stool covers filed under cat furniture: the reviewer could choose only from the search term's product types | `product_types` asks Amazon with the product's own title and puts its pick first |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |

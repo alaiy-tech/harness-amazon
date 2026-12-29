@@ -68,7 +68,7 @@ Text (the `draft`; `{name}` is filled from each variant's values). It must sell,
   "premium", prices, shipping, warranty or other brands; say what is included and what is not. A thing seen in a photo (food, catnip, a tube, cards, a cat) is included only when the supplier's data says so; otherwise say it is not, in the caption too.
 - `description`: 900 to 1,100 characters (count them: about 165 to 180 words), plain sentences.
 - `keywords`: synonyms and other names shoppers use, no word already in the title, close to but under 240 characters, no brands.
-- `hsn`: the 8-digit HSN code. `product_type`: one from `hints.product_types`, and in `extra` every attribute it lists,
+- `hsn`: the 8-digit HSN code. `product_type`: one from `hints.product_types` (the first is Amazon's own pick for this title: use it unless plainly wrong), and in `extra` every attribute it lists,
   in the shape shown there (plain English values; `{color}` etc. allowed; `material` only what the packet or photos say,
 else the plain word that fits, such as Fabric or Plastic).
 - Clean English names for options ("Yellow daisy [steel frame model + hardened base plate] large quantity" becomes

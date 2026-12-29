@@ -175,17 +175,21 @@ def shape_of(prop):
     return [one]
 
 
-def product_types(batch, term):
-    # Amazon's product types for the term, each with the attributes a draft's extra must carry; asked once per term
+def attributes_of(name):
+    props = amazon._schema(name)["properties"]
+    return {a: shape_of(props[a]) for a in server.required_attributes(name) if a not in ("merchant_shipping_group", "model_name") and a in props}
+
+
+def product_types(batch, term, title=""):
+    # Amazon's product types, each with the attributes a draft's extra must carry: its own pick for this title first,
+    # then those of the term, asked once per term
+    ask = lambda **q: [f["name"] for f in amazon.call("GET", "/definitions/2020-09-01/productTypes", q)["productTypes"]]
     known = meta(batch).get("types", {}).get(term)
     if known is None:
-        found = amazon.call("GET", "/definitions/2020-09-01/productTypes", {"keywords": term})["productTypes"][:3]
-        known = {}
-        for name in [f["name"] for f in found] or ["HOME"]:
-            props = amazon._schema(name)["properties"]
-            known[name] = {a: shape_of(props[a]) for a in server.required_attributes(name) if a not in ("merchant_shipping_group", "model_name") and a in props}
+        known = {name: attributes_of(name) for name in ask(keywords=term)[:3] or ["HOME"]}
         edit_meta(batch, lambda m: m.setdefault("types", {}).update({term: known}))
-    return known
+    best = ask(itemName=title[:150])[:1] if title else []
+    return {name: known.get(name) or attributes_of(name) for name in best} | known
 
 
 def ticket(s, kind, **more):
@@ -201,7 +205,7 @@ def ticket(s, kind, **more):
         write(folder / "hints.json", {
             "batch": s["batch"], "theme": THEMES[s["batch"]], "term": s["term"], "variants_to_list": left(s),
             "sheets": [*sheets.values(), *[packet[k] for k in ("variants", "description") if packet.get(k)]],
-            "product_types": product_types(s["batch"], s["term"]), "attributes_that_passed": m["examples"],
+            "product_types": product_types(s["batch"], s["term"], read(folder / "packet.json").get("title", "")), "attributes_that_passed": m["examples"],
             "amazon_fixes": [{"code": k.split(" ")[0], "product_type": k.split(" ")[-1], "message": c["message"]}
                              for k, c in m["codes"].items() if not k.startswith(HOLD)]})
     write(QUEUE / f"{kind}-{s['pid']}.json", {"kind": kind, "pid": s["pid"], "batch": s["batch"], "brief": str(BRIEF), "folder": str(folder),

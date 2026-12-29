@@ -49,7 +49,7 @@ def world(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(steps, "build", build)
     monkeypatch.setattr(steps, "check", lambda pid, previewed=(): dict(w.problems))
     monkeypatch.setattr(factory.server, "list_feed", list_feed)
-    monkeypatch.setattr(factory, "product_types", lambda batch, term: {"STORAGE_BOX": {}})
+    monkeypatch.setattr(factory, "product_types", lambda batch, term, title="": {"STORAGE_BOX": {}})
     monkeypatch.setattr(factory.amazon, "listing", lambda vid: w.listings.get(vid, {"summaries": [{"asin": "B0" + vid, "productType": "STORAGE_BOX", "status": ["DISCOVERABLE", "BUYABLE"]}]}))
     monkeypatch.setattr(factory.bets, "load", lambda: [])
     monkeypatch.setattr(factory.bets, "save", lambda changes: None)
@@ -427,3 +427,14 @@ def test_a_spec_that_drops_every_variant_drops_the_product(world, monkeypatch):
     monkeypatch.setattr(factory, "answer", lambda *a: {"template": {}, "variants": {}, "dropped": {"pa": "no photo of one ball"}})
     factory.spec(s, None)
     assert s["stage"] == "dropped" and "one ball" in s["why"]
+
+
+def test_amazons_pick_for_the_title_comes_before_the_terms_types(monkeypatch):
+    kept = {}
+    monkeypatch.setattr(factory, "meta", lambda batch: kept)
+    monkeypatch.setattr(factory, "edit_meta", lambda batch, change: change(kept))
+    monkeypatch.setattr(factory, "attributes_of", lambda name: {"of": name})
+    monkeypatch.setattr(factory.amazon, "call", lambda method, path, q: {"productTypes": [
+        {"name": n} for n in (["FURNITURE_COVER"] if "itemName" in q else ["PET_TOY", "HOME"])]})
+    assert list(factory.product_types("21", "cat sofa", "Stool cover")) == ["FURNITURE_COVER", "PET_TOY", "HOME"]
+    assert list(kept["types"]["cat sofa"]) == ["PET_TOY", "HOME"]
