@@ -10,7 +10,9 @@ Read in the folder: `packet.json` (product, variants, prices), `photos.json` (pe
 `already_white`, what was `dropped`, the `text` OCR read off them, `translated` = Chinese machine-replaced by English),
 `hints.json` (theme, search term, `sheets` to look at, `product_types` with the attributes each needs, earlier Amazon errors and
 their fixes, attributes that passed) and `fix.json` if it is there. With `fix.json`: copy its `previous_spec`, change
-only what its problems need, keep only its `only_variants`.
+only what its problems need, keep only its `only_variants`. A task that carries a `doubt` and a `draft` is a second look:
+read the draft, look at the photos it doubts, drop what really shows a brand or character, and write the final spec
+with no `doubt`.
 Then Read every image in `hints.sheets`: tiles are numbered "n file name"; a variant's own photo is the first of its list.
 
 Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character or Chinese text printed on the
@@ -18,7 +20,9 @@ product itself or its packaging; needs batteries, a mains plug, Bluetooth or wir
 worn; a copy of a famous design; fewer than 3 usable photos; not a kind of the theme or a neighbouring kind. Never for low
 demand, price or a missing size. A suspicion you can't settle from the photos (is that mark a brand? what exactly ships? a
 character?): write your best spec and add `"doubt": "<what to look at>"`. Only for those three questions: it costs a second
-review. How a built image turned out is checked later anyway.
+review. Never for weight, material, a size, or how a built image may turn out: decide those yourself.
+Volume matters: list every variant that honestly passes. An organiser, box, bag or hanger shown filled or in use (folded
+clothes inside it) is fine, on the main too: that is how it is sold; say in a bullet that the contents are not included.
 
 Photos you may use: only paths listed under `photos` in photos.json (never a numbered original such as `01.jpg`, and
 nothing under `dropped`), sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
@@ -81,6 +85,8 @@ A value used alone in quotes (`"{dims}"`, `"{length}"`) keeps its type (a list, 
 ## kind: verdict (look at what was built)
 Read `drafts.json` (each variant's final text and `photos`, main first), `built.json` (for each sheet, which variant and
 file each tile is, in order) and every sheet named in it. Identical images are shown once.
+Contents shown inside an organiser, box or bag (folded clothes) are fine, on the main too. A task that carries a `doubt`
+and a `draft` is a second look: read the draft, settle the doubt from the images and write the final answer without a doubt.
 Text on an image that is cut off at an edge, garbled or half erased is a bad image. Pass a variant only if: its main shows the whole product, nothing cut off or missing, on white, with no text, logo or
 other item, and it is the colour and design its title names; every other image is sharp, shows this product, has no
 Chinese, brand, logo, watermark, character or "Made in China" label, no cut-through product and no misspelt caption; the
