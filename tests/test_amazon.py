@@ -147,3 +147,9 @@ def test_a_feed_is_uploaded_created_and_its_report_read(monkeypatch):
     assert uploaded[0]["messages"] == [{"messageId": 1, "sku": "V1", "operationType": "UPDATE", "productType": "HOME",
                                         "requirements": "LISTING", "attributes": {"a": 1}}]
     assert calls[1][2]["inputFeedDocumentId"] == "D1"
+
+
+def test_standard_colour_goes_as_a_list():
+    draft = {"title": "t", "bullets": ["b"], "description": "d", "keywords": "k", "hsn": "42023290", "weight_g": 80,
+             "extra": {"color": [{"value": "White Glitter", "standardized_values": "White"}]}}
+    assert amazon.listing_attributes("101000053036600001", draft, "BlueSailor", 900, ["u"])["color"][0]["standardized_values"] == ["White"]
