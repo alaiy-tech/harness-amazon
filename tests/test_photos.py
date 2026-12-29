@@ -2,7 +2,7 @@ import shutil
 
 import numpy as np
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from harness import chinese, images, photos, recolour, translate
 
@@ -98,3 +98,19 @@ def test_other_colour_photo_is_recoloured_or_dropped(tmp_path, monkeypatch):
     assert r["red"]["kept"][1] == r["red"]["recoloured"][0]
     assert r["blue"]["recoloured"] == [] and len(r["blue"]["kept"]) == 2
     assert r["green"]["dropped"] == [{"photo": shared, "why": "shows another colour only"}]
+
+
+def test_a_chinese_label_beside_the_product_is_taken_off(tmp_path, monkeypatch):
+    im = Image.new("RGB", (400, 400), "white")
+    draw = ImageDraw.Draw(im)
+    draw.rectangle((60, 40, 340, 220), fill=(200, 20, 20))
+    draw.ellipse((120, 300, 280, 350), fill=(200, 20, 20))
+    im.save(tmp_path / "a.jpg", quality=95)
+    piece = {"text": "红色", "han": True, "box": [0.4, 0.77, 0.6, 0.86]}
+    monkeypatch.setattr(chinese, "read", lambda p: [piece])
+    monkeypatch.setattr(images, "product_mask", lambda im: np.asarray(im)[:, :, 1] < 100)
+    r = photos._clean_one(tmp_path / "a.jpg", tmp_path / "out.jpg")
+    out = np.asarray(Image.open(r["out"]))
+    assert "plain" not in r and out[290:360].min() > 235 and out[100, 200, 1] < 60
+    piece["box"] = [0.4, 0.2, 0.6, 0.3]  # on the product itself
+    assert photos._clean_one(tmp_path / "a.jpg", tmp_path / "out2.jpg")["out"] is None

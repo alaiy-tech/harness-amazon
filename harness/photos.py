@@ -60,6 +60,21 @@ def _write(im, box, text, ink):
     draw.multiline_text(((x0 + x1) / 2, (y0 + y1) / 2), "\n".join(lines), fill=ink, font=font, anchor="mm", align="center")
 
 
+def _labels(a, boxes):
+    # boxes of colour labels on a white photo: a small shape apart from the product that is mostly its Chinese text
+    _, parts, stats, _ = cv2.connectedComponentsWithStats((a.min(axis=2) < 235).astype(np.uint8))
+    biggest = stats[1:, cv2.CC_STAT_AREA].max(initial=0)
+    found = {}
+    for i, (x0, y0, x1, y1) in enumerate(boxes):
+        inside = np.bincount(parts[y0:y1, x0:x1].ravel(), minlength=2)[1:]
+        if not inside.any():
+            continue
+        x, y, w, h, area = stats[1 + inside.argmax()]
+        if area < biggest / 4 and (x1 - x0) * (y1 - y0) > w * h / 10:
+            found[i] = (max(0, x - 8), max(0, y - 8), x + w + 8, y + h + 8)
+    return found
+
+
 def _clean_one(path, out, write=True):
     pieces = chinese.read(path)
     text = [x["text"] for x in pieces]
@@ -71,8 +86,17 @@ def _clean_one(path, out, write=True):
         return {"out": str(out), "why": None, "text": text}
     product = images.product_mask(Image.fromarray(a))
     boxes = [images._px(p["box"], w, h) for p in han]
-    on = [p["text"] for p, (x0, y0, x1, y1) in zip(han, boxes) if product[y0:y1, x0:x1].mean() > ON_PRODUCT]
+    on = [i for i, (x0, y0, x1, y1) in enumerate(boxes) if product[y0:y1, x0:x1].mean() > ON_PRODUCT]
+    labels = _labels(a, boxes) if on and images.is_white(path) else {}
+    if on and set(on) <= set(labels):  # only a colour label the mask took for the product: it comes off
+        for x0, y0, x1, y1 in labels.values():
+            a[y0:y1, x0:x1] = 255
+        han, boxes, on = [p for i, p in enumerate(han) if i not in labels], [b for i, b in enumerate(boxes) if i not in labels], []
+        if not han:
+            Image.fromarray(a).save(out, quality=95)
+            return {"out": str(out), "why": None, "text": text}
     if on:
+        on = [han[i]["text"] for i in on]
         return {"out": None, "why": "Chinese on the product: " + " | ".join(on), "text": text}
     mask = np.zeros((h, w), np.uint8)
     pad = max(4, w // 100)
