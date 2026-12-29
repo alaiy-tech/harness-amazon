@@ -306,6 +306,10 @@ def photograph(s, reviewer):
     steps.photos(s["pid"])
     short = [v["id"] for v in read(folder / "photos.json") if not v["photos"]]  # 1 or 2 list with our drawn images
     drop(s, short, "no photo left after cleaning")
+    # no option name and its own photo (the first) gone: nothing says which design it is, so no review is spent on it
+    nameless = [v["id"] for v in read(folder / "photos.json") if not any((v.get("options") or {}).values())
+                and any(Path(d["photo"]).name == "01.jpg" for d in v.get("dropped") or [])]
+    drop(s, nameless, "no option name and its own photo was dropped")
     # variants the supplier's data can't tell apart (same options, other price): what ships is unknown, so none is listed
     options = Counter(json.dumps(v.get("options"), sort_keys=True) for v in read(folder / "photos.json"))
     drop(s, [v["id"] for v in read(folder / "photos.json") if v.get("options") and options[json.dumps(v["options"], sort_keys=True)] > 1],

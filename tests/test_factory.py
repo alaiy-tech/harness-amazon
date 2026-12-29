@@ -429,3 +429,15 @@ def test_figures_outside_the_crop_do_not_change_the_main():
     crop = [0.18, 0.13, 0.78, 0.72]
     assert not factory.inside([0.8, 0.33, 0.98, 0.46], crop) and not factory.inside([0.37, 0.7, 0.59, 0.81], crop)
     assert factory.inside([0.3, 0.3, 0.5, 0.4], crop) and factory.inside([0.8, 0.33, 0.98, 0.46], None)
+
+
+def test_a_nameless_variant_without_its_own_photo_is_not_reviewed(tmp_path, monkeypatch):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    (tmp_path / "1").mkdir()
+    lost = [{"photo": "/w/1/01.jpg", "why": "Chinese on the product"}]
+    factory.write(tmp_path / "1/photos.json", [{"id": "a", "options": {}, "photos": ["x"], "dropped": lost}, {"id": "b", "options": {}, "photos": ["x"], "dropped": []},
+                                               {"id": "c", "options": {"Color": "Red"}, "photos": ["x"], "dropped": lost}])
+    monkeypatch.setattr(factory.steps, "photos", lambda pid: None)
+    s = {"pid": "1", "batch": "18", "stage": "sourced", "at": {}, "variants": {v: {"s": "new"} for v in "abc"}}
+    factory.photograph(s, "claude")
+    assert [v for v, x in s["variants"].items() if x["s"] == "dropped"] == ["a"]
