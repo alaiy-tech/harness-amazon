@@ -6,3 +6,7 @@ First group (28 Dec, ~20:30 UTC): 10 knit wrist bags listed (HANDBAG), read back
 
 Not Amazon: Nayaglobal and Amazon reads are rate-limited (429 / RATE_LIMITED) with many sessions running; a listing call
 that hits it returns an error and is sent again. Nothing goes live half-saved.
+
+29 Dec, at 88 live listings (21 products): 0 holds (100521), 0 Amazon error codes, 0 listings with an ERROR issue on read-back.
+- Warning 18448 (handbag_silhouette missing) on the first listings: fixed by sending handbag_silhouette with every draft.
+- Refusals before sending: price over the Rs 3,000 cap (031818); "Chinese text" OCR misreads fixed by redrawing or dropping the image.
