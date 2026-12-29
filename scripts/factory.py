@@ -635,6 +635,12 @@ def readback(batch):
     due = [s for s in products(batch) if (s["stage"] == "sent" and now - s.get("sent_at", 0) > READBACK_AFTER
             and now - s.get("read_at", 0) > (READBACK_EVERY if now - s.get("sent_at", 0) < 3600 else HELD_EVERY))
            or (s["stage"] == "held" and now - s.get("read_at", 0) > HELD_EVERY)]
+    if late := [s for s in products(batch) if s["stage"] == "done" and "families" not in s and count(s, "live") > 1]:
+        asp = {b["variant_id"]: b.get("asp") for b in bets.load()}  # products finished before families were made here
+        for s in late:
+            family(s, asp)
+            s.setdefault("families", {})
+            save(s)
     if not due:
         return
     vids = [vid for s in due for vid, v in s["variants"].items() if v["s"] in ("sent", "held")]
@@ -673,11 +679,31 @@ def readback(batch):
                 drop(s, left(s), "product held for review (100521)")
             move(s, "held", why=f"{len(held)} listings under review")
         elif not count(s, "sent"):
+            family(s, asp)
             move(s, "done")
             tidy(s)
         else:
             save(s)
     stops(batch)
+
+
+def family(s, asp):
+    # buyable variants of one product at one price go under one Amazon parent (make_family), once
+    live = {vid: v["asin"] for vid, v in s["variants"].items() if v["s"] == "live" and v.get("asin")}
+    title = (((read(WORK / s["pid"] / "spec.json") or {}).get("template") or {}).get("draft") or {}).get("title")
+    if len(live) < 2 or not title or "families" in s:
+        return
+    s["families"] = {}
+    try:
+        bets.save({vid: {"asin": asin} for vid, asin in live.items()})
+        for price in sorted({asp.get(vid) for vid in live} - {None}):
+            group = [vid for vid in live if asp.get(vid) == price]
+            if len(group) > 1:  # the parent's title: the shared one without the pieces that name a colour or size
+                out = server.make_family(group, group[0], " | ".join(piece for piece in title.split(" | ") if "{" not in piece))
+                s["families"][str(price)] = out.get("parent_sku") or "refused: " + str(out.get("refused"))[:200]
+    except Exception as e:
+        s["families"]["error"] = repr(e)[:200]
+    log(s["batch"], s["pid"], "families", s["families"])
 
 
 def stops(batch):

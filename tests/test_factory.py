@@ -51,6 +51,9 @@ def world(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(factory, "product_types", lambda batch, term: {"STORAGE_BOX": {}})
     monkeypatch.setattr(factory.amazon, "listing", lambda vid: w.listings.get(vid, {"summaries": [{"asin": "B0" + vid, "productType": "STORAGE_BOX", "status": ["DISCOVERABLE", "BUYABLE"]}]}))
     monkeypatch.setattr(factory.bets, "load", lambda: [])
+    monkeypatch.setattr(factory.bets, "save", lambda changes: None)
+    w.families = []
+    monkeypatch.setattr(factory.server, "make_family", lambda ids, parent, title: w.families.append((sorted(ids), parent, title)) or {"parent_sku": "P1"})
     monkeypatch.setattr(factory, "tidy", lambda s: None)
     return w
 
@@ -275,3 +278,18 @@ def test_two_sends_at_once_take_different_products(world, monkeypatch):
     assert factory.send("29", force=True) == 2 and world.sent == [["p3a", "p3b"]]
     assert factory.state("p2")["stage"] == "sending"
     factory._sending.clear()
+
+
+def test_buyable_variants_at_one_price_become_a_family(world, monkeypatch):
+    factory.source("29")
+    to_ready("box2", world)
+    factory.send("29", force=True)
+    spec_file = factory.WORK / "box2/spec.json"
+    got = factory.read(spec_file)
+    got["template"]["draft"]["title"] = "BlueSailor Box | Foldable | {color}"
+    factory.write(spec_file, got)
+    monkeypatch.setattr(factory.bets, "load", lambda: [{"variant_id": v, "asp": 500} for v in ("box2a", "box2b")])
+    factory.save(factory.state("box2") | {"sent_at": 1})
+    factory.readback("29")
+    assert world.families == [(["box2a", "box2b"], "box2a", "BlueSailor Box | Foldable")]
+    assert factory.state("box2")["families"] == {"500": "P1"}
