@@ -20,3 +20,8 @@ No Amazon error codes and no ERROR issues. 133 with ASIN, 45 buyable, 6 still wi
 Lessons (shared store was full at 60): sewn slogan/brand labels are the main drop on corduroy and canvas totes (one
 MUMEI label dropped 60 variants); HANDBAG preview needs handbag_silhouette and structured capacity, inner, outer and
 size_info; OCR reads a size image's height arrowhead as Chinese (draw width only, or resample).
+
+29 Dec ~04:50 UTC: 225 live by send results (last full read-back at 139). No new Amazon error codes at send, no new holds.
+Refusals fixed before sending: 90220 closure / inner / outer / capacity / item_dimensions missing on HANDBAG (add to every
+draft); 90244 if a draft carries merchant_shipping_group; "Chinese text" on striped/printed fabric is an OCR misread
+(resample clears most). Broken multi-panel lifestyle shots from the supplier's description set: crop to the top panel.
