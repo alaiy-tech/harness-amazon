@@ -25,7 +25,7 @@ def store(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(server.chinese, "prefetch", lambda paths: None)
     monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [])
     monkeypatch.setattr(nayaglobal, "current", lambda p, v: {"id": v, "price": {"amount": 1.0}})
-    monkeypatch.setattr(images, "qa_main", lambda p: [])
+    monkeypatch.setattr(images, "qa_main", lambda p, product_type=None: [])
     monkeypatch.setattr(images, "upload", lambda paths: ["https://x/" + p for p in paths])
     monkeypatch.setattr(server, "_variant", lambda vid: {"V1": {"id": "V1", "product_id": "P1", "title": "Box", "asp": 499, "kg": 0.2, "category": {}}}.get(vid))
     monkeypatch.setattr(amazon, "put_listing", lambda sku, pt, a, preview=False: sent.append(preview) or {"status": "ACCEPTED", "issues": []})
@@ -85,7 +85,7 @@ def test_list_bet_fails_gone_variant(store, monkeypatch):
 
 def test_list_bet_refuses_bad_main(store, monkeypatch):
     path, sent = store
-    monkeypatch.setattr(images, "qa_main", lambda p: ["cut_off"])
+    monkeypatch.setattr(images, "qa_main", lambda p, product_type=None: ["cut_off"])
     server.save_photo_verdict("V1", ["main.jpg"], "clean")
     server.save_demand(["V1"], "big sales")
     assert "cut_off" in server.list_bet("V1", DRAFT)["refused"]

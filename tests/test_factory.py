@@ -475,3 +475,18 @@ def test_an_estimated_weight_keeps_the_size_image():
 def test_values_several_variants_share_are_filled_in():
     got = factory.merged({"shared": {"pink": {"photo": "a", "color": "Pink"}, "s1": {"length": 100}}, "variants": {"1": {"use": ["pink", "s1"], "check": "x"}, "2": {"use": "pink", "color": "Rose"}, "3": {"photo": "b"}}}, ["/w/a", "/w/z"])
     assert got["variants"] == {"1": {"photo": "/w/a", "color": "Pink", "length": 100, "check": "x"}, "2": {"photo": "/w/a", "color": "Rose"}, "3": {"photo": "b"}}
+
+
+def test_themes_take_turns_and_builds_come_first():
+    s = lambda pid, stage: {"pid": pid, "stage": stage}
+    a, b = [s("a1", "photographed"), s("a2", "sourced"), s("a3", "sourced")], [s("b1", "sourced"), s("b2", "sourced")]
+    assert [x["pid"] for x in factory.to_clean({"18": a, "10": b}, {}, 3)] == ["b1", "a2", "b2"]
+    assert [x["pid"] for x in factory.to_clean({"18": [*a, s("a4", "specced")], "10": b}, {}, 3)] == ["b1"]
+
+
+def test_the_send_and_the_build_share_the_plant_exemption(monkeypatch, tmp_path):
+    im = Image.new("RGB", (400, 400), "white")
+    for x in range(60, 340, 4):
+        im.paste("green", (x, 60 + x % 24, x + 2, 340 - x % 28))
+    im.save(p := tmp_path / "p.png")
+    assert "ragged_edge" in factory.images.qa_main(p, "RUG") and "ragged_edge" not in factory.images.qa_main(p, "ARTIFICIAL_PLANT")

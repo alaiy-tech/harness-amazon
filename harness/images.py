@@ -288,7 +288,10 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
             "warn": "enlarged over 2.5x: lower fill or crop less (R69)" if scale > 2.5 else ""}
 
 
-def qa_main(path):
+LEAFY = {"ARTIFICIAL_PLANT", "ARTIFICIAL_TREE", "ARTIFICIAL_FLOWER"}  # foliage has a ragged outline by nature
+
+
+def qa_main(path, product_type=None):
     a = np.asarray(_rgb(path).resize((400, 400)))
     issues = []
     corners = np.concatenate([a[:4, :4], a[:4, -4:], a[-4:, :4], a[-4:, -4:]]).reshape(-1, 3)
@@ -312,7 +315,7 @@ def qa_main(path):
     opened = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
     if (m & ~opened).sum() > 0.012 * m.sum():
         issues.append("ragged_edge")
-    return issues
+    return [x for x in issues if not (x == "ragged_edge" and product_type in LEAFY)]
 
 
 def _spent():

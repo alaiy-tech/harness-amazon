@@ -742,7 +742,7 @@ def _prepare(variant_id, bet, draft, taken, who):
         return refuse("no demand notes saved")
     if not 900 <= len(draft["description"]) <= 1100:
         return refuse(f"description is {len(draft['description'])} characters; R51 wants 900-1,100")
-    issues = images.qa_main(bet["photos"][0])
+    issues = images.qa_main(bet["photos"][0], draft.get("product_type"))
     if issues:
         return refuse("main image: " + ", ".join(issues))
     if why := _unclean(bet["photos"], draft):

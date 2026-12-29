@@ -75,6 +75,9 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | 18 plain wallpapers specced as 45 cm wide by their price (caught, not sent) | Nayaglobal gives no option names and the supplier sells 45 and 60 cm | brief: size unknown is dropped, never picked by price. Parked until Nayaglobal sends the option names |
 | 29 Dec 2026 | "thickness estimated" would have removed a stated 230 x 8 cm size image | Same check as "weight estimated" | code: only an estimated length or width removes it |
 | 29 Dec 2026 | Two ceiling panels passed review with stylised Chinese characters as their design (caught, not sent) | The reviewer read them as ornament | brief: such a design counts as Chinese on the product |
+| 29 Dec 2026 | Two plants were refused at every send though the build had passed them | The ragged-edge exemption for plants was in the build's check but not in the send's | code: one check, `images.qa_main(path, product_type)`, used by both |
+| 29 Dec 2026 | A restart in the middle of a send lost the "to check" notes on the tracker | They were written only when the send returned | code: also written when a restart picks the send up; lost ones put back |
+| 29 Dec 2026 | Finished sets waited behind photo cleaning, and one theme's photos before all others | All products shared the processor, in order of arrival | code: builds first, themes take turns |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

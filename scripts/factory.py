@@ -449,7 +449,7 @@ def spec(s, reviewer):
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     if t["draft"].get("product_type") == "STICKER_DECAL":  # without it Amazon warns 18448
         t["draft"]["extra"].setdefault("recommended_uses_for_product", [{"value": "Wall", "language_tag": "en_IN"}])
-    if t["draft"].get("product_type") in steps.LEAFY:  # Amazon asks for it, reviewers forget it
+    if t["draft"].get("product_type") in images.LEAFY:  # Amazon asks for it, reviewers forget it
         t["draft"]["extra"].setdefault("included_components", [{"value": "Artificial Plant", "language_tag": "en_IN"}])
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
@@ -775,6 +775,7 @@ def to_send(batch, group, force):
             for vid in live:
                 s["variants"][vid] = {"s": "sent", "at": int(time.time())}
                 mine.pop(vid)
+            to_check(s, list(live))
             move(s, "ready" if mine else "sent", sent_at=int(time.time()))
         drafts |= mine
     ready = [s for s in ready if s["stage"] == "ready"]
@@ -784,6 +785,12 @@ def to_send(batch, group, force):
     for s in ready:
         move(s, "sending")
     return ready, drafts
+
+
+def to_check(s, went):
+    spec = read(WORK / s["pid"] / "spec.json") or {}
+    if went and (note := spec.get("check") or (spec.get("template") or {}).get("check")):
+        server.check_bet(went, str(note)[:200])
 
 
 def deliver(batch, ready, drafts):
@@ -829,8 +836,7 @@ def deliver(batch, ready, drafts):
                 move(s, "dropped", why="nothing could be sent")
     for s in ready:  # estimated dimensions and the like: under "To check" on the tracker
         went = [vid for vid, v in s["variants"].items() if v["s"] == "sent" and vid in drafts]
-        if went and (note := (read(WORK / s["pid"] / "spec.json") or {}).get("check")):
-            server.check_bet(went, str(note)[:200])
+        to_check(s, went)
     log(batch, "sent", sum(r.get("state") == "live" for r in results.values()), "of", len(drafts), "codes", out.get("codes"))
     return len(drafts)
 
@@ -983,6 +989,21 @@ def quick_variant():
     server._variant = variant
 
 
+def to_clean(by_batch, busy, workers):
+    """The next products whose photos to clean. One machine does it all, so reviewed products are built before new photos are cleaned,
+    and each theme gets its turn: the one with the fewest products under way goes first."""
+    every = [s for all_ in by_batch.values() for s in all_]
+    cleaning = lambda s: s["stage"] == "sourced" and s["pid"] in busy and not busy[s["pid"]].done()
+    room = (1 if any(s["stage"] == "specced" for s in every) else workers) - sum(map(cleaning, every))
+    under_way = {b: sum(s["stage"] in ("photographed", "specced", "checked") or cleaning(s) for s in all_) for b, all_ in by_batch.items()}
+    waiting, out = {b: [s for s in all_ if s["stage"] == "sourced" and not cleaning(s)] for b, all_ in by_batch.items()}, []
+    while len(out) < room and any(waiting.values()):
+        b = min((b for b in waiting if waiting[b]), key=under_way.get)
+        out.append(waiting[b].pop(0))
+        under_way[b] += 1
+    return out
+
+
 def run(batches, reviewer="both", workers=3, group=100):
     for b in batches:
         config(b)
@@ -1008,15 +1029,16 @@ def run(batches, reviewer="both", workers=3, group=100):
             if not m["stopped"]:
                 open_ = [s for s in all_ if s["stage"] in OPEN]
                 for s in open_:
-                    # reading a verdict is quick: it never waits behind a build
-                    where = {"sourced": pool, "checked": quick}.get(s["stage"], later)
-                    start(s["pid"], where, advance, s["pid"], reviewer)
+                    if s["stage"] != "sourced":  # reading a verdict is quick: it never waits behind a build
+                        start(s["pid"], quick if s["stage"] == "checked" else later, advance, s["pid"], reviewer)
                 listed = sum(count(s, "sent", "live", "held", "ok") for s in all_)
                 idle = not any(s["stage"] in ("sourced", "specced") for s in open_)
                 for slot in range(SENDS):
                     start((b, "send", slot), senders, send, b, group, idle and not open_)
                 if len(open_) < AHEAD and listed < config(b)["target"] and not m["supply"].startswith("exhausted"):
                     start(("all", "source"), jobs, source, b)
+        for s in to_clean({b: [] if meta(b)["stopped"] else products(b) for b in batches}, busy, workers):
+            start(s["pid"], pool, advance, s["pid"], reviewer)
         write(META / "run.json", {"pid": os.getpid(), "at": int(time.time()), "batches": batches, "reviewer": reviewer,
                                   "peak_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024})
         time.sleep(10)
