@@ -46,6 +46,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Option names are machine translations: write the name an Indian shopper would type ("green radish" is pothos, "basin" is a pot, "wathet" light blue), checked against the photo.
 - `item_dimensions` needs all three of length, width and height (Amazon refuses it without): for a film, sticker or sheet the height is its own thickness
   (0.1 cm when none is stated, with a `check`), never the thickness of the roll or parcel. A verdict never asks to remove one of the three.
+- A main never comes from a photo with close-up circles, arrows or insets beside the product: use another photo or drop the variant. For "with/without" options
+  (pot, stand, lid) check that part in the variant's own photo.
 - A photo taken in the dark (glowing dots or stars on black) is never a main: use one in daylight, or leave the variant out. It may be the in-use image.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
