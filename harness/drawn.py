@@ -1,6 +1,7 @@
 # Images drawn from real data for variants short of photos (R19/R31 size image, R70 slot 6 what's in the box).
 # Claude gives the facts (checked dimensions, box contents); the script cuts the product out and draws.
 import math
+import re
 
 import cv2
 import numpy as np
@@ -130,10 +131,11 @@ def box_image(items, out):
     rows = math.ceil(len(items) / cols)
     tw, th = (SIZE - 120) / cols, (SIZE - 260) / rows
     for i, item in enumerate(items):
+        name = re.sub(rf"^{item['count']}( x)? (?=[a-z])", "", item["name"], flags=re.I)  # "1 x 1 wand"
         left, top = 60 + (i % cols) * tw, 220 + (i // cols) * th
         im = _fit(_cut(item["photo"], item.get("crop")), tw * 0.8, th - 150)
         canvas.paste(im, (round(left + (tw - im.width) / 2), round(top + (th - 120 - im.height) / 2)))
-        draw.text((left + tw / 2, top + th - 70), f"{item['count']} x {item['name']}", fill=colour, font=_font(58), anchor="mm")
+        draw.text((left + tw / 2, top + th - 70), f"{item['count']} x {name}", fill=colour, font=_font(58), anchor="mm")
     return _save(canvas, out)
 
 
