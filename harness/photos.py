@@ -1,4 +1,5 @@
 import hashlib
+import os
 from pathlib import Path
 
 import cv2
@@ -121,8 +122,10 @@ def for_product(variants):
     done = clean([p for ps in paths.values() for p in ps], images.WORK / variants[0]["product_id"] / "clean",
                  [ps[0] for ps in paths.values() if ps])
     run.log_modal_work({vid: len(ps) for vid, ps in paths.items()})
-    images.prefetch_masks([ps[0] for ps in paths.values()] + [r["out"] for r in done.values() if r["out"]])
-    colours = recolour.carriers({vid: ps[0] for vid, ps in paths.items()})
+    colours = {}
+    if os.environ.get("PHOTO_RECOLOUR", "1") != "0":  # a mask of every photo: minutes a product without a GPU
+        images.prefetch_masks([ps[0] for ps in paths.values()] + [r["out"] for r in done.values() if r["out"]])
+        colours = recolour.carriers({vid: ps[0] for vid, ps in paths.items()})
     out = {}
     for vid, ps in paths.items():
         kept, dropped, recoloured, translated = [], [], [], []

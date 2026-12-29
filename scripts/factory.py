@@ -1112,6 +1112,7 @@ def to_clean(by_batch, busy, workers):
 
 
 def run(batches, reviewer="both", workers=3, group=100):
+    os.environ.setdefault("PHOTO_RECOLOUR", "0")  # no listing used one of 128 recoloured photos; other colours go in with `shown_in`
     for b in batches:
         config(b)
     if why := steps.run.check(sources=steps.run.PLATFORMS, destination="amazon_in_eshwar"):

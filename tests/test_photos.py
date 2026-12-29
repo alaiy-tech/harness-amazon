@@ -98,3 +98,14 @@ def test_other_colour_photo_is_recoloured_or_dropped(tmp_path, monkeypatch):
     assert r["red"]["kept"][1] == r["red"]["recoloured"][0]
     assert r["blue"]["recoloured"] == [] and len(r["blue"]["kept"]) == 2
     assert r["green"]["dropped"] == [{"photo": shared, "why": "shows another colour only"}]
+
+
+def test_without_recolouring_no_photo_is_masked_or_lost(tmp_path, monkeypatch):
+    _setup(monkeypatch, [])
+    monkeypatch.setenv("PHOTO_RECOLOUR", "0")
+    own, shared = _photo(tmp_path, "red.jpg"), _photo(tmp_path, "blue.jpg", (30, 30, 200))
+    monkeypatch.setattr(images, "fetch", lambda v: [own, shared])
+    monkeypatch.setattr(images, "WORK", tmp_path)
+    monkeypatch.setattr(recolour, "carriers", lambda own: 1 / 0)
+    r = photos.for_product([{"id": "red", "product_id": "p"}])["red"]
+    assert len(r["kept"]) == 2 and not r["dropped"]
