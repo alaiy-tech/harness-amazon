@@ -20,6 +20,7 @@ import random
 import re
 import resource
 import shutil
+import statistics
 import sys
 import threading
 import time
@@ -426,6 +427,8 @@ def build(s, reviewer):
             kg = d["weight_g"] / 1000
             if kg >= price.MAX_KG or price.asp(v["price"]["amount"], kg) >= price.MAX_ASP:
                 failed[vid] = f"over the caps at {kg} kg"
+            elif price.asp(v["price"]["amount"], kg) > line(s["batch"], s["term"]):
+                failed[vid] = f"over the term's price line at {kg} kg"
             if guessed:
                 s["est"] = sorted({*s.get("est", []), vid})
     for vid in [v for v in failed if v in drafts]:
@@ -545,9 +548,22 @@ def source(batch):
     return False
 
 
+def line(batch, term):
+    # "median_times" in the batch's config: nothing priced above that many times what the term's products sell for
+    times = config(batch).get("median_times")
+    if not times:
+        return price.MAX_ASP
+    known = meta(batch).get("medians", {}).get(term)
+    if known is None:
+        prices = server.demand(term)["prices"]
+        known = statistics.median(prices) if prices else 0
+        edit_meta(batch, lambda m: m.setdefault("medians", {}).update({term: known}))
+    return min(times * known, price.MAX_ASP) if known else price.MAX_ASP
+
+
 def take(batch, c, ids, term, wide):
     path = META / f"source-{batch}.json"
-    write(path, {"ids": ids, "term": term, "variants": 10 ** 6, "per_product": c["per_product"]})
+    write(path, {"ids": ids, "term": term, "variants": 10 ** 6, "per_product": c["per_product"], "max_asp": line(batch, term)})
     steps.source(path)
     made = []
     for pid in ids:

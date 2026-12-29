@@ -347,3 +347,13 @@ def test_claims_the_supplier_does_not_state_go_back(world):
     factory.advance("box2", "claude")
     problems = json.dumps(factory.read(factory.WORK / "box2/fix.json")["problems"])
     assert "waterproof" in problems
+
+
+def test_price_line(tmp_path, monkeypatch):
+    for name in ("WORK", "META", "LEDGERS"):
+        monkeypatch.setattr(factory, name, tmp_path / name.lower())
+    monkeypatch.setattr(factory, "CONFIG", tmp_path / "factory.json")
+    factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"]}, "10": {"terms": ["box"], "median_times": 2}}))
+    monkeypatch.setattr(factory.server, "demand", lambda term: {"prices": [100, 200, 900]})
+    assert factory.line("29", "box") == factory.price.MAX_ASP
+    assert factory.line("10", "box") == 400

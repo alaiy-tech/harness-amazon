@@ -117,6 +117,8 @@ def source(config):
                     why["tried"] = why.get("tried", 0) + 1
                 elif r := reject(v):
                     why[r] = why.get(r, 0) + 1
+                elif v["asp"] > c.get("max_asp", price.MAX_ASP):
+                    why["over the term's price line"] = why.get("over the term's price line", 0) + 1
                 elif len(found) == 1 or any(v["options"].values()):
                     fresh.append(v)
             fresh = fresh[:c.get("per_product", 60)]
