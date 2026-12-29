@@ -511,6 +511,9 @@ def verdict(s, reviewer):
     if got is None:
         return False
     drafts = read(folder / "drafts.json")
+    for part in ("redo", "drop"):  # "*": one fault all share, written once
+        if why := (got.get(part) or {}).pop("*", None):
+            got[part] |= {vid: "; ".join(filter(None, [why, got[part].get(vid)])) for vid in drafts if vid not in (got.get("ok") or [])}
     redo = {vid: why for vid, why in (got.get("redo") or {}).items() if vid in drafts} if s["fixes"] < FIXES else {}
     for vid, why in {**(got.get("redo") or {}), **(got.get("drop") or {})}.items():
         if vid not in redo and drafts.pop(vid, None):

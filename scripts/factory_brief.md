@@ -124,7 +124,8 @@ title and bullet 1 say exactly what this variant is. A bad image that is not the
 (`"*"` for every variant that uses that file name) and still pass the variant if it keeps a main and 2 more.
 A variant whose main or text is wrong but could be put right from the same photos (the cutout ate part of the product:
 use `"main": {"mode": "pad"}` on a white photo or another photo; a wrong size arrow; a clumsy title): put it under
-`"redo": {"<variant id>": "<exactly what to change>"}` instead of `drop`; the product is then built once more.
+`"redo": {"<variant id>": "<exactly what to change>"}` instead of `drop`; the product is then built once more. A fault that every variant shares
+is written once, `"redo": {"*": "<what>"}` (the same for `drop`): never the same sentence per variant.
 Write: `{"ok": ["<variant id>", ...], "drop": {"<variant id>": "<why>"}, "redo": {}, "drop_images": {"*": ["inuse1.jpg"]}}`, and
 `"doubt": "<what>"` when a brand, character or what-ships question needs a second look.
 A plain word on a tag or the product ("STORAGE", "HOME", a size) is not a brand. Drop for a brand only when you can read

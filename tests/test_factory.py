@@ -409,3 +409,17 @@ def test_a_thickness_of_foam_is_not_a_brand():
     from harness import rules
     assert rules.text_reject("a soft 3 mm foam face") is None and rules.text_reject("a soft 3mm foam face") is None
     assert rules.text_reject("MM Foam panel") == "brand"
+
+
+def test_a_shared_fault_is_written_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    folder = tmp_path / "1"
+    folder.mkdir()
+    factory.write(folder / "drafts.json", {v: {"photos": ["main.jpg", "a.jpg", "b.jpg"]} for v in "abc"})
+    monkeypatch.setattr(factory, "answer", lambda *a: {"ok": ["a"], "redo": {"*": "no height", "b": "wrong name"}})
+    asked = {}
+    monkeypatch.setattr(factory, "again", lambda s, problems: asked.update(problems) or True)
+    s = {"pid": "1", "batch": "18", "fixes": 0, "stage": "checked", "variants": {v: {"s": "new"} for v in "abc"}}
+    factory.verdict(s, "claude")
+    assert asked["reviewer of the built images"] == {"b": "no height; wrong name", "c": "no height"}
+    assert s["variants"]["a"]["s"] == "passed"

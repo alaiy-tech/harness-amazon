@@ -49,6 +49,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | "3 mm foam" refused as a protected brand (mm Foam) | The pattern took a thickness for the name | rule: not after a figure, with a test |
 | 29 Dec 2026 | A fix round for two keywords rewrote the whole text and brought back a wrong colour name | Haiku wrote it again instead of copying | brief: copy word for word; looked at before sending |
 | 29 Dec 2026 | 35 film listings each described both the static and the adhesive type | One text shared by all variants | brief: what differs goes in a per-variant value |
+| 29 Dec 2026 | One fault written out 35 times in a verdict (part of a 171,000-token review) | The answer needed a line per variant | code: `"*"` in `redo` and `drop` covers every variant not passed |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 
