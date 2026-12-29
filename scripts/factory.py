@@ -700,7 +700,7 @@ def verdict(s, reviewer):
     stated = any(i.get("kind") == "size" and i.get("height_cm") and not i.get("width_cm") for i in (made.get("template") or {}).get("images") or [])  # its length alone
     for vid, v in (made.get("variants") or {}).items():
         if not stated and size_guessed(v.get("check")):
-            bad[vid] = [*bad.get(vid, []), *[Path(p).name for p in (drafts.get(vid) or {}).get("photos", [])[1:] if Path(p).name.startswith("size")]]
+            bad[vid] = [*bad.get(vid, []), *[Path(p).name for p in (drafts.get(vid) or {}).get("photos", [])[1:] if Path(p).name == "size.jpg"]]  # a size chart is the supplier's own table
     for vid, names in {v: [*bad.get("*", []), *bad.get(v, [])] for v in drafts if v not in redo}.items():
         if names:
             keep = [p for p in drafts[vid]["photos"] if Path(p).name not in names]
