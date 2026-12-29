@@ -32,7 +32,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import batch as steps
+import cv2
+import numpy as np
 import server
+from PIL import Image
 from harness import amazon, bets, chinese, images, nayaglobal, price, remote
 
 WORK = steps.WORK
@@ -333,6 +336,22 @@ def spec(s, reviewer):
     return True
 
 
+CLAIMS = re.compile(r"water[- ]?proof|water[- ]resistan\w+|water[- ]repellen\w+|dust[- ]?proof|moisture[- ]?proof|mou?ld[- ]?proof|mildew\w*|anti[- ]?bacterial"
+                    r"|anti[- ]?microbial|fire[- ]?proof|flame[- ]retardan\w+|non[- ]?toxic|bpa[- ]free|food[- ]grade|eco[- ]friendly|odou?r[- ]?(?:less|free|proof)"
+                    r"|moth[- ]?proof|insect[- ]?proof|uv[- ]?(?:proof|resistan\w+|protection)|hypo[- ]?allergenic|tear[- ]?proof|scratch[- ]?proof")
+
+
+def items(main):
+    # separate things on a white main, each at least a third of the biggest
+    try:
+        a = (np.asarray(Image.open(main).convert("L").resize((400, 400))) < 245).astype(np.uint8)
+    except OSError:
+        return 0
+    n, _, stats, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(a, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)))
+    areas = sorted((int(s[cv2.CC_STAT_AREA]) for s in stats[1:]), reverse=True)
+    return sum(x >= areas[0] / 3 for x in areas) if areas else 0
+
+
 def figures(photo):
     try:
         found = chinese.read(photo)
@@ -385,7 +404,19 @@ def build(s, reviewer):
             d["keywords"] = d["keywords"].rsplit(" ", 1)[0]
     write(folder / "drafts.json", drafts)
     exact = {vid: ps for vid, d in drafts.items() if (ps := text_problems(d))}
-    # no real weight from the supplier: the listing is priced on the reviewer's estimate, inside the same caps
+    # what a quick reviewer misses, checked here: unbacked claims, an in-use photo of another variant unlabelled, a group photo as main
+    made = read(folder / "spec.json")
+    backed = json.dumps([read(folder / "packet.json"), [v.get("text") for v in read(folder / "photos.json")]], ensure_ascii=False).lower()
+    unlabelled = [i.get("caption", "in-use image") for i in made["template"]["images"] if i.get("kind") == "inuse" and "{" not in str(i.get("photo"))
+                  and not i.get("shown_in") and len({v["photo"] for v in made["variants"].values()}) > 1]
+    for vid, d in drafts.items():
+        words = " ".join([d["title"], *d["bullets"], d["description"], json.dumps(made["template"]["images"])]).lower()
+        if claims := sorted({m for m in CLAIMS.findall(words) if re.sub(r"[- ]", "", m) not in re.sub(r"[- ]", "", backed)}):
+            exact.setdefault(vid, []).append(f"claims the supplier's data does not state, remove them from the text and captions: {claims}")
+        if unlabelled:
+            exact.setdefault(vid, []).append(f'in-use image {unlabelled} is one fixed photo for every variant: add "shown_in": "<the colour or design it shows>"')
+        if not re.search(r"\b(set|pack|pcs|pieces?|pair)\b", d["title"].lower()) and items(d["photos"][0]) >= 3:
+            failed[vid] = "main image: several separate items for a listing of one"
     for vid, d in drafts.items():
         v = server._variant(vid)
         guessed = str(d.get("weight_source", "")).startswith("estimate")

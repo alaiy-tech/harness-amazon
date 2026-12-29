@@ -335,3 +335,15 @@ def test_one_variant_products_are_sourced_last(world, monkeypatch):
     while factory.source("29") and len(factory.products("29")) < 2:
         pass
     assert sorted(s["pid"] for s in factory.products("29")) == ["p1", "p2"]
+
+
+def test_claims_the_supplier_does_not_state_go_back(world):
+    factory.source("29")
+    factory.advance("box2", "claude")
+    got = spec("box2", world)
+    got["template"] = got["template"] | {"images": [{"kind": "inuse", "photo": world.photo, "caption": "In a wardrobe"}],
+                                          "draft": got["template"]["draft"] | {"title": "BlueSailor Waterproof Box"}}
+    review("box2", "spec", got)
+    factory.advance("box2", "claude")
+    problems = json.dumps(factory.read(factory.WORK / "box2/fix.json")["problems"])
+    assert "waterproof" in problems
