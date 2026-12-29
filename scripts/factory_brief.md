@@ -31,7 +31,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. A size or caption printed on it: use the
   `_plain` copy if listed, or `"main": {"inpaint": [[left, top, right, bottom]]}` in fractions of the photo, a little larger
-  than the text. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
+  than the text. Look at every main photo for this before you write: size figures ("22 cm"), arrows and dimension lines
+  are the most common reason a product is sent back, and each one needs its own inpaint box. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
 - `images` (shared template: 2 or 3, so a listing has 3 to 4 images with its main; photos not under `translated` and our
   own drawn images first, a `translated` photo only when there would otherwise be fewer than 3; in this order when the photos allow): `inuse` (a real photo of it being used, one
   line caption; the frame trims the top and bottom of a square photo, so pick one with no text overlay, or `crop` the text off; if it shows another colour or design add `"shown_in": "<that colour>"`), `features` (2-4 close-ups, each
