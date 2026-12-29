@@ -42,7 +42,12 @@ def reject(v):
     title = v["title"]
     v["title"] = HARMLESS.sub(" ", title)
     try:
-        return funnel.reject(v)  # also sets kg and asp on v
+        why = funnel.reject(v)  # also sets kg and asp on v
+        if why == "no weight":  # CLAUDE.md "No real weight": the reviewer estimates it, and the price follows the estimate
+            real, v["weight_kg"] = v.get("weight_kg"), 0.001
+            why = funnel.reject(v)  # the other checks
+            v.update(weight_kg=real, kg=0, asp=0)
+        return why
     finally:
         v["title"] = title
 
@@ -209,6 +214,8 @@ def check(pid, previewed=()):
         if d["product_type"] not in done:
             done.add(d["product_type"])
             v = server._variant(vid)
+            if d.get("weight_g") and d.get("weight_source"):  # the listing is priced on the draft's weight (server._prepare)
+                v = v | {"kg": d["weight_g"] / 1000, "asp": price.asp(v["price"]["amount"], d["weight_g"] / 1000)}
             attributes = amazon.listing_attributes(vid, {"weight_g": round(v["kg"] * 1000)} | d, d["brand"], v["asp"], ["u"])
             if gaps := amazon.missing(d["product_type"], attributes):
                 problems.append(f"missing attributes: {gaps}")

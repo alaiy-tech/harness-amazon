@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import batch as steps
 import server
-from harness import amazon, bets, chinese, images, nayaglobal, remote
+from harness import amazon, bets, chinese, images, nayaglobal, price, remote
 
 WORK = steps.WORK
 META = WORK / "_factory"
@@ -384,6 +384,22 @@ def build(s, reviewer):
             d["keywords"] = d["keywords"].rsplit(" ", 1)[0]
     write(folder / "drafts.json", drafts)
     exact = {vid: ps for vid, d in drafts.items() if (ps := text_problems(d))}
+    # no real weight from the supplier: the listing is priced on the reviewer's estimate, inside the same caps
+    for vid, d in drafts.items():
+        v = server._variant(vid)
+        guessed = str(d.get("weight_source", "")).startswith("estimate")
+        if not v["kg"] and not (d.get("weight_g") and d.get("weight_source")):
+            exact.setdefault(vid, []).append('the supplier gives no weight: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
+        elif d.get("weight_g") and d.get("weight_source"):
+            kg = d["weight_g"] / 1000
+            if kg >= price.MAX_KG or price.asp(v["price"]["amount"], kg) >= price.MAX_ASP:
+                failed[vid] = f"over the caps at {kg} kg"
+            if guessed:
+                s["est"] = sorted({*s.get("est", []), vid})
+    for vid in [v for v in failed if v in drafts]:
+        drafts.pop(vid)
+        exact.pop(vid, None)
+    write(folder / "drafts.json", drafts)
     if exact and again(s, exact):
         return True
     if not drafts:
@@ -469,6 +485,9 @@ def source(batch):
     c, m = config(batch), meta(batch)
     held = held_terms(batch)
     want, skip = re.compile(c["want"], re.I), re.compile(c["skip"], re.I)
+    if back := {p: t for p, t in (m.get("retry") or {}).items() if t not in held}:  # unparked products first
+        term = next(iter(back.values()))
+        return take(batch, c, [p for p, t in back.items() if t == term][:TAKE], term, False)
     for wide, term in [(False, t) for t in c["terms"]] + [(True, t) for t in c["wide"]]:
         t = m["terms"].get(term, {"page": 1, "done": False})
         if t["done"] or term in held:
@@ -484,22 +503,44 @@ def source(batch):
             if not t["done"]:
                 return True  # the next page, next round
             continue
-        ids = [r["id"] for r in fresh[:TAKE]]
-        path = META / f"source-{batch}.json"
-        write(path, {"ids": ids, "term": term, "variants": 10 ** 6, "per_product": c["per_product"]})
-        steps.source(path)
-        made = []
-        for pid in ids:
-            packet = read(WORK / pid / "packet.json")
-            if packet:
-                made.append(pid)
-                save({"pid": pid, "batch": batch, "term": term, "stage": "sourced", "fixes": 0, "usd": 0, "at": {},
-                      "variants": {v["id"]: {"s": "new"} for v in packet["variants"]}})
-        edit_meta(batch, lambda m: (m["skip"].extend(i for i in ids if i not in made), m.update(supply="widened" if wide else m["supply"])))
-        log(batch, "sourced", term, f"{len(made)} of {len(ids)} products")
-        return True
+        return take(batch, c, [r["id"] for r in fresh[:TAKE]], term, wide)
     edit_meta(batch, lambda m: m.update(supply="exhausted: add terms to rules/factory.json" if not held else "waiting for holds to clear"))
     return False
+
+
+def take(batch, c, ids, term, wide):
+    path = META / f"source-{batch}.json"
+    write(path, {"ids": ids, "term": term, "variants": 10 ** 6, "per_product": c["per_product"]})
+    steps.source(path)
+    made = []
+    for pid in ids:
+        packet = read(WORK / pid / "packet.json")
+        if packet:
+            made.append(pid)
+            save({"pid": pid, "batch": batch, "term": term, "stage": "sourced", "fixes": 0, "usd": 0, "at": {},
+                  "variants": {v["id"]: {"s": "new"} for v in packet["variants"]}})
+
+    def change(m):
+        m["skip"].extend(i for i in ids if i not in made and i not in m["skip"])
+        m.update(supply="widened" if wide else m["supply"], retry={p: t for p, t in (m.get("retry") or {}).items() if p not in ids})
+    edit_meta(batch, change)
+    log(batch, "sourced", term, f"{len(made)} of {len(ids)} products")
+    return True
+
+
+def unpark(batch, log_file):
+    # products an earlier run passed over only because the supplier gives no weight: they are estimated now
+    back, waiting = {}, []
+    for line in Path(log_file).open(errors="replace"):
+        if (m := re.match(r"(\d{10,}) nothing (\{.*?\}) taken", line)) and re.fullmatch(r"\{'no weight': \d+(, 'tried': \d+)?\}", m[2]):
+            waiting.append(m[1])
+        elif m := re.search(rf" {batch} sourced (.+?) \d+ of \d+ products", line):
+            back |= {pid: m[1] for pid in waiting}
+            waiting = []
+    back = {p: t for p, t in back.items() if not (WORK / p / "state.json").exists()}
+    edit_meta(batch, lambda m: m.update(skip=[p for p in m["skip"] if p not in back], retry=(m.get("retry") or {}) | back,
+                                        supply="" if back else m["supply"]))
+    print(json.dumps({"batch": batch, "unparked": len(back)}))
 
 
 def held_terms(batch):
@@ -804,7 +845,8 @@ def status(batches):
             "built": sum(x["s"] in ("ok", "passed", "sent", "live", "held", "failed") for s in all_ for x in s["variants"].values()),
             "ready": sum(x["s"] == "ok" for s in all_ if s["stage"] in ("ready", "sending") for x in s["variants"].values()),
             "sent": v["sent"] + v["live"] + v["held"] + v["failed"],
-            "on_amazon": sum(bool(x.get("asin")) for s in all_ for x in s["variants"].values()), "live": v["live"], "failed": v["failed"],
+            "on_amazon": sum(bool(x.get("asin")) for s in all_ for x in s["variants"].values()),
+            "est_weight": sum(s["variants"].get(vid, {}).get("s") in ("sent", "live") for s in all_ for vid in s.get("est", [])), "live": v["live"], "failed": v["failed"],
             "held_products": stages["held"], "held": v["held"], "dropped_products": stages["dropped"], "dropped": dict(why.most_common(12)),
             "codes": {k: c["count"] for k, c in m["codes"].items()}, "model_usd": round(sum(s.get("usd", 0) for s in all_), 3),
             "nayaglobal": {"requests": sum(calls.values()), "rate_limited": calls.get("429", 0)},
@@ -867,6 +909,8 @@ if __name__ == "__main__":
         queue(plain[0] if plain else None)
     elif command == "sample":
         sample(plain[0], int(plain[1]) if len(plain) > 1 else 20)
+    elif command == "unpark":  # with the factory stopped: factory.py unpark <batch> <its log file>
+        unpark(plain[0], plain[1])
     elif command == "resume":
         edit_meta(plain[0], lambda m: m.update(stopped=None, supply=""))
     else:

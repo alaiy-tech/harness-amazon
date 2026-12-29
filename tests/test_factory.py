@@ -52,6 +52,8 @@ def world(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(factory.amazon, "listing", lambda vid: w.listings.get(vid, {"summaries": [{"asin": "B0" + vid, "productType": "STORAGE_BOX", "status": ["DISCOVERABLE", "BUYABLE"]}]}))
     monkeypatch.setattr(factory.bets, "load", lambda: [])
     monkeypatch.setattr(factory.bets, "save", lambda changes: None)
+    w.kg = {}
+    monkeypatch.setattr(factory.server, "_variant", lambda vid: {"kg": w.kg.get(vid, .2), "price": {"amount": 1}})
     w.families = []
     monkeypatch.setattr(factory.server, "make_family", lambda ids, parent, title: w.families.append((sorted(ids), parent, title)) or {"parent_sku": "P1"})
     monkeypatch.setattr(factory, "tidy", lambda s: None)
@@ -308,3 +310,18 @@ def test_an_answered_task_is_no_longer_counted_as_out(world, monkeypatch, capsys
     review(first[0], "spec", spec(first[0], world))
     factory.queue()
     assert [x["products"] for x in lines(capsys)] == [[p for p in ("p2", "p3") if p not in first]]
+
+
+def test_no_supplier_weight_asks_for_an_estimate_and_counts_it(world, capsys):
+    factory.source("29")
+    world.kg = {"box2a": 0, "box2b": 0}
+    factory.advance("box2", "claude")
+    review("box2", "spec", spec("box2", world))
+    factory.advance("box2", "claude")
+    fix = factory.read(factory.WORK / "box2/fix.json")
+    assert factory.state("box2")["stage"] == "photographed" and "weight_g" in json.dumps(fix)
+    got = spec("box2", world)
+    review("box2", "spec", got | {"template": got["template"] | {"draft": got["template"]["draft"] | {"weight_g": 300, "weight_source": "estimate: fabric box 30 cm, with bag"}}})
+    factory.advance("box2", "claude")
+    s = factory.state("box2")
+    assert s["stage"] == "checked" and s["est"] == ["box2a", "box2b"]
