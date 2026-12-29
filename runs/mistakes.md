@@ -104,6 +104,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Simple products (one design in several colours) don't need a reviewer: look at the `try_mains.py` sheet and write the text with `scripts/hand_spec.py` | About 2,000 tokens against 120,000 to 200,000 for a Haiku reviewer; `preflight.py` then checks it with Amazon |
 | 30 Dec | A strap's flowers were read as printed figures and the whole strap was painted out | `factory.py` `figures()` now ignores a box over a quarter of the photo |
 | 30 Dec | A size image put '2 cm' across a loop 5 cm wide; a features image called a flower photo 'clasp' | Reviewers wrote captions for photos they had not opened. Check that the arrow spans what the figure means; crop close-ups from the option's own main |
+| 30 Dec | Amazon 5561: 'sakura' in the search terms is a trademark there | Write 'cherry blossom'; `preflight.py` finds such words before the build |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |

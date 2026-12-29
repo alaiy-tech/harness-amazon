@@ -6,6 +6,7 @@ sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent)]
 import batch, server
 from harness import images
 
+made = []
 for pid in sys.argv[1:]:
     spec = json.loads((batch.WORK / pid / "spec.json").read_text())
     vid = max(spec["variants"], key=lambda v: len(json.dumps(spec["variants"][v])))  # the longest text: a title over 150 shows here
@@ -18,3 +19,6 @@ for pid in sys.argv[1:]:
     batch.drafts_of = lambda pids: {vid: d}
     print(pid, "main:", images.qa_main(d["photos"][0]), "images:", len(d["photos"]), "text:", len(d["description"]))
     batch.check(pid)
+    made += d["photos"]
+if made:
+    print(images.sheet(made, tile=330, out="runs/batch/preflight.jpg"))
