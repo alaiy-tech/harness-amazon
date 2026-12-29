@@ -1,4 +1,6 @@
 import hashlib
+import json
+import os
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -11,6 +13,7 @@ from . import remote
 
 HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 _raw = {}  # md5 of the photo -> [[text, score, box], ...]
+READ = Path(__file__).parents[1] / "work/_read"  # the same, on disk: a restart does not read hundreds of photos again
 
 
 _model, _loading = None, threading.Lock()
@@ -30,11 +33,21 @@ def _key(path):
 
 
 def _local(path):
+    saved = READ / f"{_key(path)}.json"
+    try:
+        return json.loads(saved.read_text())
+    except (OSError, ValueError):
+        pass
     ocr = _ocr()
     with remote.gate():
         out = ocr(str(path))
     boxes = np.asarray(out.boxes).tolist() if out.boxes is not None else []
-    return [[t, float(s), b] for t, s, b in zip(out.txts or (), out.scores or (), boxes)]
+    found = [[t, float(s), b] for t, s, b in zip(out.txts or (), out.scores or (), boxes)]
+    READ.mkdir(parents=True, exist_ok=True)
+    part = saved.with_suffix(f".{os.getpid()}-{threading.get_ident()}")
+    part.write_text(json.dumps(found))
+    part.replace(saved)
+    return found
 
 
 def prefetch(paths):

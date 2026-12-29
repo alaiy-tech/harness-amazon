@@ -1,8 +1,10 @@
 import threading
+from types import SimpleNamespace
 
 import pytest
+from PIL import Image
 
-from harness import remote, run
+from harness import chinese, remote, run
 
 
 def test_local_photo_work_never_calls_modal(monkeypatch):
@@ -110,3 +112,12 @@ def test_a_failed_shared_job_fails_every_caller(monkeypatch):
 
     with ThreadPoolExecutor(3) as pool:
         assert all(pool.map(one, range(3)))
+
+
+def test_a_photo_already_read_is_not_read_again_after_a_restart(monkeypatch, tmp_path):
+    Image.new("RGB", (40, 30), "white").save(tmp_path / "a.png")
+    calls = []
+    out = SimpleNamespace(boxes=[[[0, 0], [9, 0], [9, 9], [0, 9]]], txts=("hi",), scores=(0.9,))
+    monkeypatch.setattr(chinese, "_ocr", lambda: lambda p: calls.append(p) or out)
+    first = chinese._local(tmp_path / "a.png")
+    assert chinese._local(tmp_path / "a.png") == first and len(calls) == 1

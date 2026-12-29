@@ -33,6 +33,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 29 Dec | A refusal for foreign text on a purse called a misreading when the photo really had it | Not looked at closely enough | Open the photo itself before overruling a refusal |
 | 29 Dec | Features images failed to build | Reviewer put a `photo` beside `items` | `build_product` ignores it; test in `test_drawn.py` |
 | 29 Dec | New search terms for theme 05 brought in clothes and kitchen goods | Terms too loose | `want` and `skip` title filters in `rules/factory.json` |
+| 29 Dec | Final check of 92 approved listings ran over 12 minutes, slowing everything else | Text readings lived in memory only, so each restart read every image again | Saved in `work/_read`; test in `test_local_photos.py` |
 
 ## Using less Claude, with better output
 Measured on 29 Dec over one session with 40 review subagents:

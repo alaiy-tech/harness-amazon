@@ -18,6 +18,12 @@ def no_settings(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def readings(monkeypatch, tmp_path):
+    from harness import chinese
+    monkeypatch.setattr(chinese, "READ", tmp_path / "_read")
+
+
+@pytest.fixture(autouse=True)
 def fixed_rate(monkeypatch):
     monkeypatch.setattr(price, "usd_to_rmb", lambda: 7.2)  # no network in tests
 
