@@ -14,7 +14,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Main showed a stack of sheets, one ships | Nobody compared the main with the unit count; the factory's own check counts separate items, not a stack | brief |
 | 29 Dec 2026 | Black tile cutout came out with empty panels | Background removal took dark panels for background | brief (`redo`); open in code |
 | 29 Dec 2026 | Skirting strip mains showed only a plant leaf from the room photo | Background removal keeps what it thinks is the subject in a room scene | brief; open in code: a main should come from a photo already on white |
-| 29 Dec 2026 | Strips and rolls cut off straight by the photo's edge | The supplier's own photo is cropped there | brief: Haiku now catches it (`redo`) |
+| 29 Dec 2026 | Strips and rolls cut off straight by the photo's edge | The supplier's own photo is cropped there | brief; Haiku caught a gold roll and passed a pink strip, so the look before sending stays on |
 | 29 Dec 2026 | Size image mixed product and parcel size (film 100 x 45 x 2.5 cm) | The packet's `dimensions` are the packed parcel | brief |
 | 29 Dec 2026 | No size image for hanging plants though the length is stated | The size drawing needed a width | code: a length alone is enough |
 | 29 Dec 2026 | Fine-leaved plant refused as `ragged_edge` | The edge check reads thin leaves as a bad cutout | open: use another variant; never switch the check off |
@@ -61,7 +61,7 @@ Measured on 29 Dec 2026, whole subagent, Haiku unless said:
 
 - Most of it is fixed cost, so never start a reviewer for one product when more are coming: wait for 4, or about 7 minutes.
 - Every second round costs as much as the first: a rule that code can check or fix belongs in code.
-- Restrict the tools (`listing-reviewer`): the tool descriptions are part of the fixed cost. Its saving is not measured yet.
+- Restrict the tools: `listing-reviewer` took 49,000 tokens for one Sonnet second look, against 138,000 with every tool (one product each). Always use it.
 - Drop off-theme and duplicate products before a reviewer sees them, never after.
 - Verdicts and specs now share a reviewer (6 tasks): the first mixed one cost 50,000 a task.
 - A photo of a 10-piece stack loses most variants of tile and sticker products: listing the pack that is shown (`<variant>-10PK`) could save them; not tried yet.

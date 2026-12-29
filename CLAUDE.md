@@ -125,7 +125,7 @@ Every step is saved in `runs/batch/<product>/state.json`: after a kill or restar
 - Feed the reviewer: `uv run python scripts/factory.py queue <batch>` prints one JSON line per subagent you may start now
   (it keeps to `claude.day` / `claude.night` in `rules/factory.json`, with `claude.per_subagent` products each, 4 by
   default: a subagent's fixed cost is about 105,000 tokens, so several products share one). For each line start one
-  subagent with the line's `model` and exactly its `prompt`, nothing added. When `queue` has not been called for 10 minutes
+  subagent of type `listing-reviewer` (only Read and Write, about a third of the tokens) with the line's `model` and exactly its `prompt`, nothing added. When `queue` has not been called for 10 minutes
   (the usage limit), the factory sends waiting tasks to `harness.review` (OpenRouter) by itself, and comes back to Claude
   when `queue` is called again. That needs `harness/review.py` on the branch: while it is missing (29 Dec, being written),
   tasks simply wait for a subagent, and a batch stalls at the usage limit.
