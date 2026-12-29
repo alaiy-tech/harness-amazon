@@ -483,6 +483,9 @@ def build(s, reviewer):
     return True
 
 
+GUESSED = re.compile(r"(dimension|dims|size|depth|height|width|length)[^;.]*estimat|estimated? (dimension|dims|size)", re.I)
+
+
 def verdict(s, reviewer):
     folder = WORK / s["pid"]
     got = answer(s, "verdict", reviewer)
@@ -499,7 +502,7 @@ def verdict(s, reviewer):
     bad = dict(got.get("drop_images") or {})
     # a drawn image states only what the supplier's data says: an estimated size is listed and flagged, never drawn
     for vid, v in ((read(folder / "spec.json") or {}).get("variants") or {}).items():
-        if "estimat" in str(v.get("check", "")).lower():
+        if GUESSED.search(str(v.get("check", ""))):  # the size, not the weight
             bad[vid] = [*bad.get(vid, []), *[Path(p).name for p in (drafts.get(vid) or {}).get("photos", [])[1:] if Path(p).name.startswith("size")]]
     for vid, names in {v: [*bad.get("*", []), *bad.get(v, [])] for v in drafts if v not in redo}.items():
         if names:

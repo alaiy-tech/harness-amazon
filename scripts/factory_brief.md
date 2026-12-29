@@ -97,6 +97,9 @@ Write this JSON to `write` (an example; use your own product's values and real p
 A value used alone in quotes (`"{dims}"`, `"{length}"`) keeps its type (a list, a number).
 
 ## kind: verdict (look at what was built)
+Look at every main's outline first. Not `ok`: a chain, strap or handle chopped off or broken, holes or bites in the product, a finger, a strip of
+backdrop, paper or shadow left beside or behind it (clear plastic especially). Ask for a `redo` with another photo or crop, or `drop` it. Text
+that names something no photo or supplier data shows is a `redo` too, never a note in your reply: nobody acts on notes.
 Answer for EVERY variant id in `drafts.json`: each goes in `ok`, `drop` or `redo`. One left out is dropped by the factory. A
 variant whose images are not on a sheet shares them with another (identical images are shown once): judge it by those.
 Read `drafts.json` (each variant's final text and `photos`, main first), `built.json` (for each sheet, which variant and

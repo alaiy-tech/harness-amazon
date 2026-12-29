@@ -392,3 +392,10 @@ def test_maker_known_for_its_logo_is_dropped_before_the_photo_work(world, monkey
     monkeypatch.setattr(factory.steps, "photos", lambda pid: pytest.fail("photo work was started"))
     factory.advance("box2", "claude")
     assert factory.state("box2")["stage"] == "dropped"
+
+
+def test_only_an_estimated_size_costs_the_size_image():
+    assert factory.GUESSED.search("dimensions and weight estimated from the photos")
+    assert factory.GUESSED.search("Estimated size, check it")
+    assert not factory.GUESSED.search("weight placeholder 50 g replaced by estimate; dimensions 12 x 9 cm from the supplier's photo")
+    assert not factory.GUESSED.search("weight estimated from the photos and size")
