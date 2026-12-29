@@ -194,6 +194,25 @@ def _cutout(im):
     return Image.alpha_composite(Image.new("RGBA", crop.size, (255, 255, 255, 255)), crop).convert("RGB")
 
 
+_cuts, _cutting = {}, {}
+
+
+def _cutout_once(a):
+    # forty sizes of one mat share a few photos: each is cut out once, the others wait for it
+    key = hashlib.md5(a.tobytes() + repr(a.shape).encode()).hexdigest()
+    with _loading:
+        lock = _cutting.setdefault(key, threading.Lock())
+    with lock:
+        if key not in _cuts:
+            cut = _cutout(Image.fromarray(a))
+            with _loading:
+                while len(_cuts) >= 24:
+                    _cuts.pop(next(iter(_cuts)))
+                _cuts[key] = cut
+            return cut
+        return _cuts.get(key) or _cutout(Image.fromarray(a))
+
+
 def _trim_white(a):
     h, w = a.shape[:2]
     mask = np.zeros((h + 2, w + 2), np.uint8)
@@ -247,7 +266,7 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
     if crop:
         x0, y0, x1, y1 = _px(crop, w, h)
         a = a[y0:y1, x0:x1]
-    product = _cutout(Image.fromarray(a)) if mode == "cutout" else _key(Image.fromarray(a)) if mode == "key" else _trim_white(a)
+    product = _cutout_once(a) if mode == "cutout" else _key(Image.fromarray(a)) if mode == "key" else _trim_white(a)
     scale = size * fill / max(product.size)
     product = product.resize((max(1, round(product.width * scale)), max(1, round(product.height * scale))), Image.LANCZOS)
     canvas = Image.new("RGB", (size, size), "white")

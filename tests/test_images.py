@@ -108,3 +108,13 @@ def test_a_thin_rod_is_not_a_ragged_edge_but_fraying_is(tmp_path):
     a[260:275, 150:250:5] = 60
     Image.fromarray(a).save(tmp_path / "frayed.png")
     assert images.qa_main(tmp_path / "frayed.png") == ["ragged_edge"]
+
+
+def test_the_same_photo_is_cut_out_once(tmp_path, monkeypatch):
+    done = []
+    monkeypatch.setattr(images, "_cutout", lambda im: done.append(1) or im)
+    for name, colour in (("a", "red"), ("b", "blue")):
+        Image.new("RGB", (80, 80), colour).save(tmp_path / f"{name}.png")
+    for n, name in enumerate("aabba"):
+        images.prep(tmp_path / f"{name}.png", tmp_path / f"{n}.jpg")
+    assert len(done) == 2 and (tmp_path / "0.jpg").read_bytes() == (tmp_path / "4.jpg").read_bytes() != (tmp_path / "2.jpg").read_bytes()
