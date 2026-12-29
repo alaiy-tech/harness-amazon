@@ -19,6 +19,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Stool covers filed under cat furniture: the reviewer could choose only from the search term's product types | `product_types` asks Amazon with the product's own title and puts its pick first |
 | 30 Dec | Weights the reviewer wrote per variant were ignored unless the template named them: 5 coin purses went live priced at 50 g instead of 60 to 70 g (flagged with check_bet) | The builder now always carries a variant's own `weight_g` into its draft; test added |
 | 30 Dec | One weight for every size of a film sold from 15 x 40 to 45 x 500 cm | For sheets and rolls, weigh by area; look at any product with sizes that differ and one weight |
+| 30 Dec | Wands with a white rod built, then dropped: on a white main the head and handle float apart | Brief: drop such a variant at the first review |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
