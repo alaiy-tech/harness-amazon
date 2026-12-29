@@ -198,3 +198,23 @@ def test_clicked_takes_the_most_clicked_first_and_finishes_products(fake, cloud,
     kept, counts = funnel.clicked(size=9)
     assert [v["id"] for v in kept] == ["V5"] and counts["products_left"] == 0
     assert set(cloud.data("tried")["products"]) == {"P9", "P4"}
+
+
+def test_product_reads_are_kept_on_disk(fake):
+    assert nayaglobal.still_there("P4", "V5") and nayaglobal.variants("P4") and not nayaglobal.still_there("P9", "V1")
+    assert not nayaglobal.still_there("P9", "V1")  # gone is remembered too
+    assert [body["product_id"] for _, body in fake] == ["P4", "P9"]
+    assert nayaglobal.product("P4", max_age=-1) and len(fake) == 3  # too old for the caller: read again
+
+
+def test_requests_take_turns_and_a_429_holds_everyone_off(monkeypatch):
+    monkeypatch.setattr(nayaglobal, "PER_MINUTE", 20)
+    now, slept = [1000.0], []
+    monkeypatch.setattr(nayaglobal.time, "time", lambda: now[0])
+    monkeypatch.setattr(nayaglobal.time, "sleep", lambda s: (slept.append(round(s)), now.__setitem__(0, now[0] + s)))
+    nayaglobal._turn()
+    nayaglobal._turn()
+    assert slept == [3]  # 20 a minute
+    nayaglobal._turn(hold=60)  # what a 429 does
+    nayaglobal._turn()
+    assert slept == [3, 63]

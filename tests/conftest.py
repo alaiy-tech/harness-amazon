@@ -16,6 +16,15 @@ def fixed_rate(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def nayaglobal_files(monkeypatch, tmp_path):
+    # the request log, the product cache and the shared pace file stay out of the real work folder
+    from harness import nayaglobal
+    for name in ("CALLS", "CACHE", "PACE"):
+        monkeypatch.setattr(nayaglobal, name, tmp_path / "nayaglobal" / name.lower())
+    monkeypatch.setattr(nayaglobal, "PER_MINUTE", 1e9)
+
+
+@pytest.fixture(autouse=True)
 def claude_login(monkeypatch, tmp_path):
     (tmp_path / ".claude.json").write_text('{"oauthAccount": {"displayName": "Asha", "emailAddress": "asha@example.com"}}')
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
