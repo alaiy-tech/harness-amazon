@@ -107,6 +107,8 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Amazon 5561: 'sakura' in the search terms is a trademark there | Write 'cherry blossom'; `preflight.py` finds such words before the build |
 | 30 Dec | Two designs of one product had the same colour name (yellow sunflower, yellow tulip): they would clash as children of one parent | Put the design in the colour name whenever two options share a colour; `hand_spec.py` refuses repeats |
 | 30 Dec | 40 sun jackets of one new kind went out in one send, and Amazon held all 40 for review (100521) | For a kind of product never sent before with many options, approve 5 options first and the rest once those are clear; keep similar products back while the hold lasts |
+| 30 Dec | A listing's text was written before its cut-outs were looked at: one daisy had lost half its petals, and the ring and wings were described wrongly | Look at `try.jpg` first, then write; `preflight.py` builds one option only, so it can't show the others |
+| 30 Dec | Specks on the table top and clear or white products spoil a cut-out | `scripts/whiten.py`: `despeckle` for specks, `whiten` for clear resin on a nearly white table |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
