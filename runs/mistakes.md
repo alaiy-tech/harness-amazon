@@ -14,6 +14,8 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | The package's size taken for the product's in one colour (28 x 21 cm for a 12 x 8 cm pouch) | Flag a variant whose size differs widely from its siblings |
 | 30 Dec | Mains passed the build with printed text or lines from the backdrop stuck to the product's edge (7 of 14 in two products) | Paint out thin boxes along the edge before the cutout (done by hand); refuse small dark bits outside the product automatically |
 | 30 Dec | 31 prints of one wristlet were written and built although 30 had only hand-held photos (removing the hand by script leaves ragged straps, tried on 6) | The brief now says to leave such a variant out in the first review; no automatic check yet |
+| 30 Dec | Size arrow wrong: the ball's 3.2 cm drawn across the wide feathers | The figure must be the width of everything the arrow spans; reviewers look for it at the last check, no automatic check |
+| 30 Dec | Two products handed out for review by a command run only to look at them, so no reviewer had them for 15 minutes | `factory.py queue` hands out: run it only to start reviewers |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
