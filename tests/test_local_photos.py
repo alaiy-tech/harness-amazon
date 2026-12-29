@@ -3,7 +3,7 @@ import threading
 import pytest
 
 from PIL import Image
-from harness import remote, run
+from harness import chinese, remote, run
 
 
 def test_local_photo_work_never_calls_modal(monkeypatch):
