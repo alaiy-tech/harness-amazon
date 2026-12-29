@@ -134,6 +134,8 @@ Write this JSON to `write` (an example; use your own product's values and real p
 More than 4 variants: write each colour's and each size's values once under `"shared"` and name them in `use`, never the same values per variant:
 `"shared": {"pink": {"photo": "a.jpg", "main": {...}, "color": "Pink"}, "s1": {"size_text": "45 x 100 cm", "dims": [100, 45], "length": 100, "width": 45}},
 "variants": {"<id>": {"use": ["pink", "s1"]}, "<id>": {"use": ["pink", "s2"]}}`. `"dropped"` gives a shared reason in a few words.
+Clothes (pets too) with a size table: add `{"kind": "size_chart", "photo": "{built_main}", "rows": [["Size", "Chest", "Back", "Neck"], ["XS", "28 cm", "20 cm", "16 cm"]], "note": "This listing: size {size}"}`
+with the supplier's own figures, and put the size and chest in `size_text`. The weight is the table's plus 15 g for the bag.
 A value used alone in quotes (`"{dims}"`, `"{length}"`) keeps its type (a list, a number).
 
 ## kind: verdict (look at what was built)

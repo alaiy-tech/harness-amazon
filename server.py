@@ -732,7 +732,8 @@ def _unclean(paths, draft):
     if len(set(paths)) < MIN_LIST_PHOTOS:
         return f"{len(set(paths))} images: at least {MIN_LIST_PHOTOS} are needed"
     chinese.prefetch(paths)
-    found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5)]
+    # the reader takes our own size image's height arrow for this one character
+    found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5) if not (t["text"] == "中" and Path(p).name == "size.jpg")]
     words = " ".join([draft["title"], *draft["bullets"], draft["description"], draft["keywords"]])
     if any(map(chinese.HAN.search, [*found, words])):
         return "Chinese text in the images or the listing"
