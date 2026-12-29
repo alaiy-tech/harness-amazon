@@ -130,3 +130,4 @@ Write: `{"ok": ["<variant id>", ...], "drop": {"<variant id>": "<why>"}, "redo":
 `"doubt": "<what>"` when a brand, character or what-ships question needs a second look.
 A plain word on a tag or the product ("STORAGE", "HOME", a size) is not a brand. Drop for a brand only when you can read
 a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
+- Clothes: `apparel_size` codes are x_s, s, m, l, x_l, xx_l, 3x_l, 4x_l, without `size_to`; always give `item_dimensions`, `care_instructions`, and `closure` as [{"type": [{"value": "Zipper", "language_tag": "en_IN"}]}] (Pull On, Open Front...).
