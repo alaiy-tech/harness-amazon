@@ -31,5 +31,33 @@
   "per_product": 40,
   "pages": 6,
   "target": 1500
+ },
+ "01": {
+  "terms": [
+   "dog clothes",
+   "dog dress",
+   "dog t shirt",
+   "dog shirt",
+   "dog hoodie",
+   "dog sweater",
+   "cat clothes",
+   "pet vest",
+   "puppy clothes",
+   "dog jacket"
+  ],
+  "wide": [
+   "dog pajamas",
+   "dog raincoat",
+   "dog recovery suit",
+   "cat hoodie",
+   "dog overalls",
+   "large dog clothes",
+   "dog jumpsuit",
+   "dog costume"
+  ],
+  "skip": "collar|bandana|doll|toy|electric|reindeer|newborn|necktie|bow tie|shoes|sock",
+  "per_product": 40,
+  "pages": 6,
+  "target": 1500
  }
 }
