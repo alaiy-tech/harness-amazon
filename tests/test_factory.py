@@ -233,6 +233,14 @@ def test_held_products_get_no_more_and_three_stop_the_batch(world, monkeypatch):
     factory.save(factory.state("p5") | {"stage": "ready"})
     assert factory.send("29", force=True) == 0  # same search term as the held product: waits
     assert not factory.source("29") and "holds" in factory.meta("29")["supply"]
+    # the hold is over but nobody can buy it yet: it is read again, not left marked "held"
+    hold, world.listings = world.listings, {"p2a": {"summaries": [{"asin": "B1", "productType": "STORAGE_BOX", "status": ["DISCOVERABLE"]}]}}
+    factory.save(factory.state("p2") | {"read_at": 0})
+    factory.readback("29")
+    s = factory.state("p2")
+    assert s["variants"]["p2a"]["s"] == "sent" and s["stage"] != "done"
+    world.listings = hold
+    factory.save(s | {"stage": "held"} | {"variants": s["variants"] | {"p2a": s["variants"]["p2a"] | {"s": "held"}}})
     world.listings |= {v: world.listings["p2a"] for v in ("p3a", "p4a")}
     for pid in ("p3", "p4"):
         factory.save(factory.state(pid) | {"stage": "sent", "read_at": 0, "variants": {pid + "a": {"s": "sent"}, pid + "b": {"s": "live"}}})

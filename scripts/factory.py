@@ -808,7 +808,7 @@ def readback(batch):
                 v.update(s="failed", why="; ".join(f"{i.get('code')} {str(i.get('message'))[:80]}" for i in errors), asin=summary.get("asin"))
             elif summary.get("asin") and "BUYABLE" not in (summary.get("status") or []):
                 # on Amazon but nobody can buy it yet: the offer follows the listing, usually within hours
-                v.update(asin=summary["asin"], listed_at=v.get("listed_at") or int(now))
+                v.update(s="sent", asin=summary["asin"], listed_at=v.get("listed_at") or int(now))
                 if now - v.get("at", now) > NOT_BUYABLE_AFTER:
                     v.update(s="failed", why="not buyable 24 hours after the send")
             elif summary.get("asin"):

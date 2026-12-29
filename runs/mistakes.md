@@ -21,6 +21,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | One weight for every size of a film sold from 15 x 40 to 45 x 500 cm | For sheets and rolls, weigh by area; look at any product with sizes that differ and one weight |
 | 30 Dec | Wands with a white rod built, then dropped: on a white main the head and handle float apart | Brief: drop such a variant at the first review |
 | 30 Dec | Moved a BLUETAILS film to STICKER_DECAL on Amazon's title match; the preview refused it (8560, barcode) | Exemption goes by brand and type: read `runs/amazon-errors-*.md` before changing a type; refused types go in `avoid_types` in rules/factory.json |
+| 30 Dec | After Amazon cleared a hold, listings not yet buyable kept the mark "held" and were never read again | The read-back puts them back to "sent" until they are buyable; test added |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
