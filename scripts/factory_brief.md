@@ -97,3 +97,5 @@ use `"main": {"mode": "pad"}` on a white photo or another photo; a wrong size ar
 `"redo": {"<variant id>": "<exactly what to change>"}` instead of `drop`; the product is then built once more.
 Write: `{"ok": ["<variant id>", ...], "drop": {"<variant id>": "<why>"}, "redo": {}, "drop_images": {"*": ["inuse1.jpg"]}}`, and
 `"doubt": "<what>"` when a brand, character or what-ships question needs a second look.
+A plain word on a tag or the product ("STORAGE", "HOME", a size) is not a brand. Drop for a brand only when you can read
+a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
