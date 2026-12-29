@@ -414,3 +414,9 @@ def test_variants_written_inside_the_template_are_moved_out(world):
     review("box2", "spec", {"template": given["template"] | {"variants": given["variants"]}})
     factory.advance("box2", "claude")
     assert not (factory.WORK / "box2/fix.json").exists() and factory.read(factory.WORK / "box2/spec.json")["variants"]
+
+
+def test_kitty_in_our_own_text_becomes_kitten():
+    d = {"title": "Kitty Toy", "description": "For a kitty.", "bullets": ["kitty fun"], "keywords": "kitten kitty cat"}
+    factory.no_kitty(d)
+    assert d == {"title": "Kitten Toy", "description": "For a kitten.", "bullets": ["kitten fun"], "keywords": "kitten cat"}
