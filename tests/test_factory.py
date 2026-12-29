@@ -371,3 +371,20 @@ def test_reviewer_is_told_what_we_already_sell(monkeypatch):
         {"listed_title": "BlueSailor Foam Wall Panel | Brick", "state": "live"}, {"listed_title": "BlueSailor Foam Wall Panel | Stone", "state": "failed"},
         {"listed_title": "BlueSailor Hair Clip", "state": "live"}])
     assert factory.already_sold("3D foam brick wall sticker") == ["BlueSailor Foam Wall Panel | Brick"]
+
+
+def test_size_image_is_drawn_on_the_finished_main():
+    made = {"template": {"images": [{"kind": "size", "photo": "{photo}", "crop": [0, 0, 1, 1]}, {"kind": "inuse", "photo": "{photo}"}, {"kind": "size", "photo": "other.jpg"}]},
+            "variants": {"a": {"photo": "p.jpg"}}}
+    assert [i["photo"] for i in factory.clean_size_photo(made)["template"]["images"]] == ["{built_main}", "{photo}", "other.jpg"]
+
+
+def test_nothing_is_sent_before_the_supervisor_has_looked(world):
+    factory.CONFIG.write_text(json.dumps({"look": True, "29": {"terms": ["box"], "wide": []}}))
+    factory.source("29")
+    to_ready("box2", world)
+    assert factory.state("box2")["stage"] == "ready"
+    assert not factory.send("29", force=True) and world.sent == []
+    (factory.WORK / "box2" / "seen").touch()
+    factory.send("29", force=True)
+    assert world.sent == [["box2a", "box2b"]]

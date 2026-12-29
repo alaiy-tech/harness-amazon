@@ -412,11 +412,23 @@ def text_problems(d):
     return out
 
 
+def clean_size_photo(made):
+    # the supplier's photo keeps its banners and dimension lines, which the arrows then measure: draw on the finished main
+    for i in made["template"]["images"]:
+        own = i.get("photo") == "{photo}" or {i.get("photo")} == {v["photo"] for v in made["variants"].values()}
+        if i.get("kind") == "size" and own:
+            i["photo"] = "{built_main}"
+            i.pop("crop", None)
+    return made
+
+
 def build(s, reviewer):
     folder = WORK / s["pid"]
+    write(folder / "spec.json", clean_size_photo(read(folder / "spec.json")))
     for vid in read(folder / "spec.json")["variants"]:  # a rebuild starts clean, so inuse1.jpg is always the first in-use image
         for old in [*(images.WORK / vid).glob("inuse*.jpg"), *[images.WORK / vid / f"{n}.jpg" for n in ("main", "size", "size_chart", "box", "features", "steps")]]:
             old.unlink(missing_ok=True)
+    (folder / "seen").unlink(missing_ok=True)  # new images: to be looked at again
     with _build:
         drafts, failed = steps.build(s["pid"], folder / "spec.json")
     for d in drafts.values():  # too long is cut at a sentence or a word; too short goes back to the reviewer
@@ -505,8 +517,10 @@ def verdict(s, reviewer):
         drop(s, [vid], "reviewer: not passed")
     bad = dict(got.get("drop_images") or {})
     # a drawn image states only what the supplier's data says: an estimated size is listed and flagged, never drawn
-    for vid, v in ((read(folder / "spec.json") or {}).get("variants") or {}).items():
-        if "estimat" in str(v.get("check", "")).lower():
+    made = read(folder / "spec.json") or {}
+    stated = any(i.get("kind") == "size" and i.get("height_cm") and not i.get("width_cm") for i in (made.get("template") or {}).get("images") or [])  # its length alone
+    for vid, v in (made.get("variants") or {}).items():
+        if not stated and "estimat" in str(v.get("check", "")).lower():
             bad[vid] = [*bad.get(vid, []), *[Path(p).name for p in (drafts.get(vid) or {}).get("photos", [])[1:] if Path(p).name.startswith("size")]]
     for vid, names in {v: [*bad.get("*", []), *bad.get(v, [])] for v in drafts if v not in redo}.items():
         if names:
@@ -642,6 +656,8 @@ def send(batch, group=100, force=False):
 def to_send(batch, group, force):
     held = held_terms(batch)
     ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["term"] not in held and s["pid"] not in _sending]
+    if (read(CONFIG) or {}).get("look"):  # the supervisor looks at each built set first: `factory.py seen <product>...`
+        ready = [s for s in ready if s["stage"] == "sending" or (WORK / s["pid"] / "seen").exists()]
     drafts = {}
     for s in ready:
         mine = {vid: d for vid, d in (read(WORK / s["pid"] / "drafts.json") or {}).items() if s["variants"][vid]["s"] == "ok"}
@@ -981,6 +997,9 @@ if __name__ == "__main__":
         run(plain, flags.get("reviewer", "both"), int(flags.get("workers", 3)), int(flags.get("group", 100)))
     elif command == "status":
         status(plain)
+    elif command == "seen":
+        for pid in plain:
+            (WORK / pid / "seen").touch()
     elif command == "queue":
         queue(plain[0] if plain else None)
     elif command == "sample":

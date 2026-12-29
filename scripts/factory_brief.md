@@ -37,6 +37,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
   out by the factory from its text reading: write no `inpaint` for them. Other printed words: use the `_plain` copy if
   listed. Arrows or dimension lines that cross the product: choose another photo of this variant if there is one. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
+  The main shows exactly what one unit holds: a stack of sheets, a pile or a pair for a listing of one is never the main. A variant with only such
+  photos is left out ("photos show a stack, one ships"), unless the option says that is the pack.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product
   shows and the cutout is clean; never count the animal as an item or name it as sold. Whenever an image shows an animal,
   make the last image `inuse` captioned "Pet shown for illustration only. Not included.". A sewn label or tag you cannot
@@ -71,7 +73,8 @@ Text (the `draft`; `{name}` is filled from each variant's values). It must sell,
 - `hsn`: the 8-digit HSN code. `product_type`: one from `hints.product_types`, and in `extra` every attribute it lists,
   in the shape shown there (plain English values; `{color}` etc. allowed; `material` only what the packet or photos say,
 else the plain word that fits, such as Fabric or Plastic).
-- Clean English names for options ("Yellow daisy [steel frame model + hardened base plate] large quantity" becomes
+- Name the colour and design you see in the photo when the supplier's option name is wrong or odd ("Cultural Brick White" on beige stacked stone
+  is "Beige Stone"). Clean English names for options ("Yellow daisy [steel frame model + hardened base plate] large quantity" becomes
   "Yellow Daisy"). Never mention the supplier, 1688, wholesale, factory or anything in Chinese. Say exactly what one
   unit is: never more pieces than the variant has.
 
@@ -104,6 +107,11 @@ file each tile is, in order) and every sheet named in it. Identical images are s
 Contents shown inside an organiser, box or bag (folded clothes) are fine, on the main too. A task that carries a `doubt`
 and a `draft` is a second look: read the draft, settle the doubt from the images and write the final answer without a doubt.
 A size image that mixes the product's size with the parcel's (a film marked 100 x 45 x 2.5 cm) is a `redo`.
+Go through every size image on its own: nothing but the product, our figures and our arrows (no banner, coloured bar or triangle, second set of
+figures or leftover lines), and each arrow starts and ends exactly at the product's edges. Anything else is a `redo`: `"photo": "{built_main}"`.
+A main showing more units than the title sells (a stack for one sheet) is a `drop`. A cutout with holes or missing panels is a `redo`.
+Compare every main with its title: a colour or design name that is not what you see (a red-brown brick called Dark Coffee, stone called brick)
+is a `redo` naming the right words, whoever chose the name.
 Text on an image that is cut off at an edge, garbled or half erased is a bad image. Pass a variant only if: its main shows the whole product, nothing cut off or missing, on white, with no added text (a slogan printed on the product itself is fine), logo or
 other item, and it is the colour and design its title names; every other image is sharp, shows this product, has no
 Chinese, brand, logo, watermark, character or "Made in China" label, no cut-through product and no misspelt caption; the
