@@ -46,6 +46,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 29 Dec | Reviewers wait up to 8 minutes to fill up to 4 products (`fill_minutes` in `rules/factory.json`) | 1 product used 117,000 to 140,000 tokens of context, 2 used 135,000 to 151,000 |
 | 29 Dec | Reviewers on Haiku; the supervisor looks at brand doubts and samples the rest | Cheaper for the same task |
 | 29 Dec | The watcher speaks only when a reviewer can be filled, something was sent or something broke | Each wake-up re-reads the whole conversation |
+| 29 Dec | Makers known to print their logo on the product are dropped before photo work (`logo_brands` in `rules/factory.json`); add each new one | 3 of 4 products in one review were such drops; the supplier's brand field often names the maker |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |

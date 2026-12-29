@@ -289,6 +289,11 @@ def advance(pid, reviewer):
 
 def photograph(s, reviewer):
     folder = WORK / s["pid"]
+    # makers known to print their logo on the product: dropped before any photo work or review
+    plain = lambda x: re.sub(r"[^a-z0-9]", "", str(x or "").lower())
+    brand = plain((read(folder / "packet.json") or {}).get("brand_field"))
+    if brand and brand in map(plain, (read(CONFIG) or {}).get("logo_brands", [])):
+        return move(s, "dropped", why=f"maker prints its logo on the product: {brand}")
     steps.photos(s["pid"])
     short = [v["id"] for v in read(folder / "photos.json") if not v["photos"]]  # 1 or 2 list with our drawn images
     drop(s, short, "no photo left after cleaning")

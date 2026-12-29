@@ -383,3 +383,12 @@ def test_queue_waits_to_fill_a_subagent(world, capsys):
         os.utime(p, (time.time() - 500, time.time() - 500))
     factory.queue()
     assert [x["products"] for x in lines(capsys)] == [["box2"]]
+
+
+def test_maker_known_for_its_logo_is_dropped_before_the_photo_work(world, monkeypatch):
+    factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"]}, "logo_brands": ["Bao Bao Hui"]}))
+    factory.source("29")
+    factory.write(factory.WORK / "box2/packet.json", (factory.read(factory.WORK / "box2/packet.json") or {}) | {"brand_field": "BAOBAOHUI"})
+    monkeypatch.setattr(factory.steps, "photos", lambda pid: pytest.fail("photo work was started"))
+    factory.advance("box2", "claude")
+    assert factory.state("box2")["stage"] == "dropped"
