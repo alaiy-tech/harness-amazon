@@ -89,6 +89,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | A pouch's size arrow said 14 cm across its 25.5 cm side, and its black colour was dropped for printed size arrows | Reviewer took width for the upright side; did not know a cutout removes arrows | caught at the look gate; both lines are in `scripts/factory_brief.md` |
 | 29 Dec 2026 | Reviews and photo cleaning went to products with 1 to 6 variants while ones with 40 waited | Products were taken in the order they were found; a review costs about 45,000 tokens whatever the number of variants | code: the product with the most variants goes first within a theme (`to_clean`) |
 | 29 Dec 2026 | Five listings nearly made of one mudguard set, sold as two products with "models" that look the same | Supplier model names are not differences a buyer sees | one listing is kept when photos are the same and the options are only model names; caught at the look gate |
+| 29 Dec 2026 | Reviewer passed garlands draped over baskets, cages and ladders, and unframed canvas shown in a frame, as main images | It judged the product, not what else is in the photo | brief: frame, hanger or stand that does not ship is no main; a set of prints is cropped out of its frames and laid side by side on white |
+| 29 Dec 2026 | A good review was sent back because each design had its own image list | The code took one shared list only | code: `spread()` in scripts/factory.py |
 | 29 Dec 2026 | Amazon removed one wallpaper for trademark misuse (18146: 101000047564900012, B0HY98MX3X) after a hold | Amazon does not say which mark; the likely one is the paper plane design and its name, as the other listings of the same product are clean | `paper plane` is in the brand list of `rules/excluded.json`, for every theme; that listing is not sent again |
 | 29 Dec 2026 | Themes 10, 14, 04 and 26 stood still for half an hour | Each restart for a code change threw away the photo cleaning under way | habit: collect code changes and restart once, between two cleanings |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
@@ -113,3 +115,5 @@ Measured on 29 Dec 2026, whole subagent, Haiku unless said:
 - Drop off-theme and duplicate products before a reviewer sees them, never after.
 - Verdicts and specs now share a reviewer (6 tasks): the first mixed one cost 50,000 a task.
 - A photo of a 10-piece stack loses most variants of tile and sticker products: listing the pack that is shown (`<variant>-10PK`) could save them; not tried yet.
+
+Review tokens per product, 29 Dec evening: 42,000 (group of 5), 31,000 (5), 55,000 (3), 34,000 (2, one dropped at once). Groups of 5 are the cheapest so far.
