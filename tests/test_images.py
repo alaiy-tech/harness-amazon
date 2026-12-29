@@ -87,3 +87,10 @@ def test_a_pale_product_on_pure_white_keeps_its_surface():
     a[50:150, 50:150] = 247
     out = np.array(images._trim_white(a))
     assert out.shape[:2] == (100, 100) and (out == 247).all()
+
+
+def test_description_photos_never_fetch_from_1688(monkeypatch, tmp_path):
+    monkeypatch.setattr(images, "WORK", tmp_path)
+    monkeypatch.setattr(images, "fetch", lambda v: v["images"])
+    html = '<img src="https://ma.m.1688.com/touch/code/sCode?id=1"/><img src="https://cbu01.alicdn.com/a.jpg"/>'
+    assert images.description_photos({"id": "1", "description": html}) == ["https://cbu01.alicdn.com/a.jpg"]

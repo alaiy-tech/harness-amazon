@@ -39,7 +39,7 @@ def fetch(variant):
 def description_photos(variant, limit=12):
     """The supplier's description images (size tables, details), skipping shop banners' thumbnails."""
     urls = [u.split("?")[0] for u in re.findall(r'src="([^"]+)"', variant.get("description") or "")
-            if "310x310" not in u and "gview" not in u][:limit]
+            if "310x310" not in u and "gview" not in u and "1688.com" not in u][:limit]  # 1688.com: a shop QR code, never fetched
     folder = WORK / variant["id"] / "description"
     folder.mkdir(parents=True, exist_ok=True)
     return fetch({"id": f"{variant['id']}/description", "images": urls})
