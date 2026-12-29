@@ -17,3 +17,8 @@ handles). One product held, under the 3-product limit. No more of it or other me
 Other refusals by the harness, none sent: Chinese read on an image (mostly OCR misreads; that image dropped), over the price
 cap (6 two-packs), 90220 is_dishwasher_safe on 2 FOOD_STRAINER (added, then accepted). Amazon answered 429 QuotaExceeded on
 a hold check (rerun with backoff).
+
+03:28 to 04:30 UTC 29 Dec: 254 live (33 products), hold check clean: 0 held, 0 problems. All earlier 100521 holds cleared.
+Fixed: 90220 size on 5 spoon rests (added, accepted); 90244, "Default" refused as merchant_shipping_group on one spoon
+(field left out, accepted). Never put that field in a draft. 8 basting brushes (product 1010000389627) refused by the
+harness: SKU already on Amazon, so not overwritten.
