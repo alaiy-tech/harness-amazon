@@ -17,8 +17,9 @@ Then Read every image in `hints.sheets`: tiles are numbered "n file name"; a var
 
 Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character, smiley face print or Chinese text printed on the
 product itself or its packaging; needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
-worn; a copy of a famous design; fewer than 3 usable photos; not a kind of the theme or a neighbouring kind. Never for low
-demand, price or a missing size. A suspicion you can't settle from the photos (is that mark a brand? what exactly ships? a
+worn; a copy of a famous design; no usable photo of the product at all; not a kind of the theme or a neighbouring kind. Never for low
+demand, price, a missing size or few photos: 1 or 2 clean photos list when the main plus our drawn images (size from the
+supplier's figures, box, features cropped from the real photos) reach 3, and drawn images state only facts from the supplier's data. A suspicion you can't settle from the photos (is that mark a brand? what exactly ships? a
 character?): write your best spec and add `"doubt": "<what to look at>"`. Only for those three questions: it costs a second
 review. Never for weight, material, a size, or how a built image may turn out: decide those yourself.
 Volume matters: list every variant that honestly passes. An organiser, box, bag or hanger shown filled or in use (folded
