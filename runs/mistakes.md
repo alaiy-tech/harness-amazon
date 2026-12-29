@@ -12,7 +12,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Size image kept the supplier's teal banner and its arrow measured the banner; Haiku called it clean | Size images were drawn on the supplier's marked-up photo | code: drawn on the finished main (`clean_size_photo`); brief |
 | 29 Dec 2026 | White film lost patches of its surface in the main | The background whitening reached into near-white products | code: narrow reach when the background is already pure white (`_trim_white`) |
 | 29 Dec 2026 | Main showed a stack of sheets, one ships | Nobody compared the main with the unit count; the factory's own check counts separate items, not a stack | brief |
-| 29 Dec 2026 | Black tile cutout came out with empty panels | Background removal took dark panels for background | brief (`redo`); open in code |
+| 29 Dec 2026 | White patches inside dark and pale products; a black tile came out with empty panels | Background removal cut holes inside the product (19% of one panel) | code: `_fill_holes` puts back what the product encloses from the photo; a real opening (a handle) stays |
 | 29 Dec 2026 | Skirting strip mains showed only a plant leaf from the room photo | Background removal keeps what it thinks is the subject in a room scene | brief; open in code: a main should come from a photo already on white |
 | 29 Dec 2026 | Strips and rolls cut off straight by the photo's edge | The supplier's own photo is cropped there | brief; Haiku caught a gold roll and passed a pink strip, so the look before sending stays on |
 | 29 Dec 2026 | Size image mixed product and parcel size (film 100 x 45 x 2.5 cm) | The packet's `dimensions` are the packed parcel | brief |

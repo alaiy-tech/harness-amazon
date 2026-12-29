@@ -143,8 +143,33 @@ def product_mask(im):
     return _masks[key]
 
 
+def _fill_holes(photo, rgba):
+    # the cutter eats bright or dark patches inside a product: put back what the product encloses, unless it is the plain
+    # background seen through a real opening (a handle, a ring). A room scene has no plain background to compare with.
+    rgb, alpha = photo.astype(int), rgba[:, :, 3]  # the cutter blanks the colours it cuts, so they come from the photo
+    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+    plain = np.median(border, axis=0)
+    if (np.abs(border - plain).max(1) < 25).mean() < 0.6:
+        return rgba
+    h, w = alpha.shape
+    k = max(3, max(h, w) // 60)
+    solid = cv2.morphologyEx(np.pad((alpha >= 128).astype(np.uint8), k), cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))  # thin gaps at the edge
+    outside = np.pad(1 - solid[k:-k, k:-k], 1, constant_values=1)
+    cv2.floodFill(outside, None, (0, 0), 2)
+    inside = outside[1:-1, 1:-1] != 2
+    n, labels = cv2.connectedComponents((inside & (alpha < 250)).astype(np.uint8), connectivity=8)
+    away = np.abs(rgb - plain).max(2) >= 25
+    size = np.bincount(labels.ravel(), minlength=n)
+    opening = np.bincount(labels.ravel(), weights=(~away).ravel(), minlength=n) > 0.8 * size
+    opening[0] = True
+    out = rgba.copy()
+    fill = ~opening[labels]
+    out[fill] = np.dstack([photo, np.full((h, w), 255, np.uint8)])[fill]
+    return out
+
+
 def _cutout(im):
-    rgba = _remove(im)
+    rgba = _fill_holes(np.array(im.convert("RGB")), _remove(im))
     solid = (rgba[:, :, 3] > 20).astype(np.uint8)
     n, labels, stats, _ = cv2.connectedComponentsWithStats(solid, 8)
     if n > 2:  # drop stray blobs (dimension text, arrows) unless big or inside the product's outline

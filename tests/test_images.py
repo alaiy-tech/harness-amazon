@@ -94,3 +94,16 @@ def test_description_photos_never_fetch_from_1688(monkeypatch, tmp_path):
     monkeypatch.setattr(images, "fetch", lambda v: v["images"])
     html = '<img src="https://ma.m.1688.com/touch/code/sCode?id=1"/><img src="https://cbu01.alicdn.com/a.jpg"/>'
     assert images.description_photos({"id": "1", "description": html}) == ["https://cbu01.alicdn.com/a.jpg"]
+
+
+def test_holes_eaten_into_a_product_are_filled_but_a_real_opening_stays():
+    photo = np.full((200, 200, 3), 255, np.uint8)
+    photo[40:160, 40:160] = 30
+    photo[110:140, 110:140] = 255  # a handle: the white background shows through
+    alpha = np.zeros((200, 200), np.uint8)
+    alpha[40:160, 40:160] = 255
+    alpha[110:140, 110:140] = 0
+    alpha[60:80, 60:80] = 0  # eaten
+    rgba = np.dstack([np.where(alpha[..., None] > 0, photo, 0), alpha])  # the cutter blanks what it cuts
+    out = images._fill_holes(photo, rgba)
+    assert (out[60:80, 60:80] == (30, 30, 30, 255)).all() and (out[110:140, 110:140, 3] == 0).all() and (out[:40, :, 3] == 0).all()
