@@ -452,7 +452,8 @@ def _build(vid, template, values):
         if kind == "size" and image["photo"] != main and not images.is_white(image["photo"]):
             image |= {"photo": main, "crop": None, "body": "auto" if image.get("body") else None}  # the arrows would span the background
         built.append(BUILDERS[kind](vid, **image))
-    return _fill(template["draft"], values) | {"photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
+    own = {k: values[k] for k in ("weight_g", "weight_source") if values.get(k)}  # a variant's own weight counts even when the template doesn't name it
+    return own | _fill(template["draft"], values) | {"photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
 
 
 @mcp.tool()

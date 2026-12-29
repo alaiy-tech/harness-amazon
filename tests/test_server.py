@@ -151,11 +151,14 @@ def test_build_product_fills_one_template_for_every_variant(tmp_path, monkeypatc
                 "draft": DRAFT | {"title": "BlueSailor Box, {color}", "weight_g": "{grams}", "extra": {"color": [{"value": "{color}"}]}}}
     variants = {v: {"photo": own[v], "color": c, "grams": 90} for v, c in {"V1": "Red", "V2": "Blue", "V3": "Green"}.items()}
     del variants["V3"]["grams"]
+    del template["draft"]["weight_g"]  # a variant's own weight must reach its draft without the template naming it
+    template["draft"]["style"] = "{grams}"
+    variants["V2"] |= {"weight_g": 90, "weight_source": "estimate: by size"}
     out = server.build_product("P1", template, variants)
     drafts = json.loads(open(out["drafts"]).read())
     assert set(drafts) == {"V1", "V2"} and "grams" in out["failed"]["V3"] and out["built"] == 2
     d = drafts["V2"]
-    assert d["title"] == "BlueSailor Box, Blue" and d["weight_g"] == 90 and d["extra"] == {"color": [{"value": "Blue"}]}
+    assert d["title"] == "BlueSailor Box, Blue" and (d["weight_g"], d["weight_source"]) == (90, "estimate: by size") and d["extra"] == {"color": [{"value": "Blue"}]}
     assert d["photo_notes"] == "Blue from its own photo" and len(d["photos"]) == 4 and all("/V2/" in p for p in d["photos"])
     assert out["sheets"][0]["shows"][:2] == ["V1 main.jpg", "V2 main.jpg"] and template["images"][0]["kind"] == "inuse"
     pixels = lambda p: open(p, "rb").read()

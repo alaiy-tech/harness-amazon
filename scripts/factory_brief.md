@@ -57,6 +57,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   template a features or in-use image as well, or it falls under 3 images. A weight a photo states wins (`"weight_g": n, "weight_source": "<file name>"` in the draft).
   When the supplier's weight (packet) is missing, a placeholder (1 g, 50 g) or plainly wrong, estimate the shipping weight from
   photos, size and material, packaging included, rounded up: `"weight_g": n, "weight_source": "estimate: <how>"`, and add a `check`.
+  Variants of clearly different size never share one weight: give each its own in its values (a sheet, mat or roll by its area).
 
 Text (the `draft`; `{name}` is filled from each variant's values). It must sell, not only pass: write it for the shopper searching for this product.
 - `brand`: BLUETAILS for animal products, BLUEGEARS for car and bike items, BlueSailor for everything else. The title

@@ -17,6 +17,8 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Size arrow wrong: the ball's 3.2 cm drawn across the wide feathers | The figure must be the width of everything the arrow spans; reviewers look for it at the last check, no automatic check |
 | 30 Dec | Two products handed out for review by a command run only to look at them, so no reviewer had them for 15 minutes | `factory.py queue` hands out: run it only to start reviewers |
 | 30 Dec | Stool covers filed under cat furniture: the reviewer could choose only from the search term's product types | `product_types` asks Amazon with the product's own title and puts its pick first |
+| 30 Dec | Weights the reviewer wrote per variant were ignored unless the template named them: 5 coin purses went live priced at 50 g instead of 60 to 70 g (flagged with check_bet) | The builder now always carries a variant's own `weight_g` into its draft; test added |
+| 30 Dec | One weight for every size of a film sold from 15 x 40 to 45 x 500 cm | For sheets and rolls, weigh by area; look at any product with sizes that differ and one weight |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
