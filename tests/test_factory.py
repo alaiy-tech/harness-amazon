@@ -446,3 +446,16 @@ def test_amazons_pick_for_the_title_comes_before_the_terms_types(monkeypatch):
         {"name": n} for n in (["FURNITURE_COVER"] if "itemName" in q else ["PET_TOY", "HOME"])]})
     assert list(factory.product_types("21", "cat sofa", "Stool cover")) == ["FURNITURE_COVER", "PET_TOY", "HOME"]
     assert list(kept["types"]["cat sofa"]) == ["PET_TOY", "HOME"]
+
+
+def test_a_part_must_be_sold_as_a_part(world):
+    factory.source("29")
+    factory.advance("box2", "claude")
+    packet = factory.read(factory.WORK / "box2/packet.json")
+    packet["variants"][0]["options"] = {"Style": "Small arched replacement board single"}
+    factory.write(factory.WORK / "box2/packet.json", packet)
+    review("box2", "spec", spec("box2", world))
+    factory.advance("box2", "claude")
+    problems = factory.read(factory.WORK / "box2/fix.json")["problems"]
+    assert "part only" in json.dumps(problems["box2a"]) and "box2b" not in problems
+    assert factory.part_only("Pearl feather replacement head") and not factory.part_only("Wand + 5 replacement heads")

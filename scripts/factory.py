@@ -453,7 +453,10 @@ def build(s, reviewer):
     backed = json.dumps([read(folder / "packet.json"), [v.get("text") for v in read(folder / "photos.json")]], ensure_ascii=False).lower()
     unlabelled = [i.get("caption", "in-use image") for i in made["template"]["images"] if i.get("kind") == "inuse" and "{" not in str(i.get("photo"))
                   and not i.get("shown_in") and len({v["photo"] for v in made["variants"].values()}) > 1]
+    options = {v["id"]: " ".join(map(str, (v.get("options") or {}).values())) for v in read(folder / "packet.json")["variants"]}
     for vid, d in drafts.items():
+        if part_only(options.get(vid, "")) and not PART.search(d["title"]):
+            exact.setdefault(vid, []).append(f'the option sold is a part only ("{options[vid][:80]}"): title, text and main must show that part, not the whole product; no photo of the part alone: drop it')
         words = " ".join([d["title"], *d["bullets"], d["description"], json.dumps(made["template"]["images"])]).lower()
         if claims := sorted({m for m in CLAIMS.findall(words) if re.sub(r"[- ]", "", m) not in re.sub(r"[- ]", "", backed)}):
             exact.setdefault(vid, []).append(f"claims the supplier's data does not state, remove them from the text and captions: {claims}")
@@ -641,6 +644,14 @@ def unpark(batch, log_file):
     edit_meta(batch, lambda m: m.update(skip=[p for p in m["skip"] if p not in back], retry=(m.get("retry") or {}) | back,
                                         supply="" if back else m["supply"]))
     print(json.dumps({"batch": batch, "unparked": len(back)}))
+
+
+PART = re.compile(r"\b(replacement|refill|spare)\b", re.I)
+
+
+def part_only(option):
+    # "arched replacement board", not "wand + 5 replacement heads"
+    return bool(PART.search(option)) and not re.search(r"\+|\b(set|with|and|including)\b", option, re.I)
 
 
 def held_terms(batch):
