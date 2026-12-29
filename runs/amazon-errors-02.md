@@ -9,3 +9,9 @@ stock 1, handling 21 days and no issues. Two families made (COLOR).
 
 ## Not Amazon
 - Nayaglobal RATE_LIMITED on 5 of 6 in one list_bets call while a photo fetch ran beside it: retried a minute later, all live.
+
+<!-- factory -->
+| code | message | product type | cause | fix | count |
+|---|---|---|---|---|---|
+| 5561 | Your Search Terms contains Trademarked terms [SAKURA]. Remove any trademark terms and resubmit your listing. | KEYCHAIN | first on 101000058927400003 (preview, 29 Dec 23:42) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+<!-- /factory -->
