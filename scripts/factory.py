@@ -356,6 +356,8 @@ def spec(s, reviewer):
     if t["draft"].get("product_type") and '"Standard"' in json.dumps(amazon._schema(t["draft"]["product_type"])["properties"].get("special_size_type")):
         # hats and clothes: Amazon asks for it depending on the other fields
         t["draft"]["extra"].setdefault("special_size_type", [{"value": "Standard", "language_tag": "en_IN"}])
+        if t["draft"]["product_type"] == "HAT":
+            t["draft"]["extra"].setdefault("headwear_size", [{"size_system": "as5", "size_class": "alpha", "size": "one_size", "size_to": "one_size"}])
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
     write(folder / "spec.json", got)
