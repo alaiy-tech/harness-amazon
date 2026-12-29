@@ -446,7 +446,7 @@ def test_a_nameless_variant_without_its_own_photo_is_not_reviewed(tmp_path, monk
 def test_a_spec_corrected_by_hand_is_used_and_brings_no_dropped_variant_back(world):
     pid = "shelf1"
     factory.write(factory.WORK / pid / "packet.json", {"variants": [{"id": pid + "a"}, {"id": pid + "b"}], "sheets": {}})
-    s = {"pid": pid, "batch": "02", "stage": "photographed", "at": {}, "fixes": 0, "variants": {pid + "a": {"s": "new"}, pid + "b": {"s": "dropped", "why": "x"}}}
+    s = {"pid": pid, "batch": "02", "stage": "photographed", "at": {}, "fixes": 0, "variants": {pid + "a": {"s": "dropped", "why": "build: cut off"}, pid + "b": {"s": "dropped", "why": "reviewer: x"}}}
     factory.write(factory.WORK / pid / "spec.json", spec(pid, world))
     factory.write(factory.WORK / pid / "mine.json", spec(pid, world, notes="mine"))
     factory.write(factory.WORK / pid / "photos.json", [])

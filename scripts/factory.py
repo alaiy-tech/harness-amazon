@@ -287,6 +287,9 @@ def corrected(s):
     write(folder / "spec.json", mine)
     for name in ("mine.json", "fix.json", "verdict.json"):
         (folder / name).unlink(missing_ok=True)
+    for vid in mine["variants"]:  # what only failed to build gets another try; what a reviewer dropped stays out
+        if str((s["variants"].get(vid) or {}).get("why", "")).startswith("build"):
+            s["variants"][vid] = {"s": "new"}
     move(s, "specced", why="spec corrected by hand")
 
 
