@@ -45,7 +45,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   own drawn images first, a `translated` photo only when there would otherwise be fewer than 3; in this order when the photos allow): `inuse` (a real photo of it being used, one
   line caption; the frame trims the top and bottom of a square photo, so pick one with no text overlay, or `crop` the text off; if it shows another colour or design add `"shown_in": "<that colour>"`), `features` (2-4 close-ups, each
   `{photo, title, text}`, only what the photos show), `size` (`dims` in cm as stated on a photo or in the option name, and
-  `width_cm` = the side that lies horizontal in the size photo, which the arrow under the product shows; values that differ per variant go in the variant's values, e.g. `"dims": "{dims}"`), `box`
+  `width_cm` = the side that lies horizontal in the size photo, which the arrow under the product shows; values that differ per variant go in the variant's values, e.g. `"dims": "{dims}"`; only the upright length is stated, as for a hanging plant or strap: `"dims": ["{height}"], "height_cm": "{height}"` and no `width_cm`), `box`
   (`[{"photo": "{built_main}", "count": 1, "name": "<what it is>"}]`: exactly what the buyer gets). `crop` (optional, any
   image): `[left, top, right, bottom]` fractions; never cut through the product. Never the same photo or view twice, never
   a photo showing only another variant except as `inuse` with `shown_in`.

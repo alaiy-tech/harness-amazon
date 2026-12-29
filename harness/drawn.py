@@ -52,7 +52,7 @@ def dims_text(dims):
     return " x ".join(f"{float(d):g}" for d in dims) + " cm"
 
 
-def size_image(photo, out, dims, width_cm, height_cm=None, crop=None):
+def size_image(photo, out, dims, width_cm=None, height_cm=None, crop=None):
     colour = accent(photo)
     product = _fit(_cut(photo, crop), SIZE * 0.6, SIZE * 0.55)
     canvas = Image.new("RGB", (SIZE, SIZE), "white")
@@ -61,8 +61,9 @@ def size_image(photo, out, dims, width_cm, height_cm=None, crop=None):
     x0, y0 = (SIZE - product.width) // 2 - (80 if height_cm else 0), 260 + (round(SIZE * 0.55) - product.height) // 2
     canvas.paste(product, (x0, y0))
     x1, y1 = x0 + product.width, y0 + product.height
-    _arrow(draw, (x0, y1 + 70), (x1, y1 + 70), colour)
-    draw.text(((x0 + x1) / 2, y1 + 150), f"{float(width_cm):g} cm", fill=colour, font=_font(64), anchor="mm")
+    if width_cm:
+        _arrow(draw, (x0, y1 + 70), (x1, y1 + 70), colour)
+        draw.text(((x0 + x1) / 2, y1 + 150), f"{float(width_cm):g} cm", fill=colour, font=_font(64), anchor="mm")
     if height_cm:
         _arrow(draw, (x1 + 70, y0), (x1 + 70, y1), colour)
         draw.text((x1 + 110, (y0 + y1) / 2), f"{float(height_cm):g} cm", fill=colour, font=_font(64), anchor="lm")

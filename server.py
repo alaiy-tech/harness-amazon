@@ -238,7 +238,7 @@ def prep_photo(src: str, out: str, mode: str = "cutout", crop: list[float] | Non
 
 
 @mcp.tool()
-def size_photo(variant_id: str, photo: str, dims: list[float], width_cm: float, height_cm: float | None = None,
+def size_photo(variant_id: str, photo: str, dims: list[float], width_cm: float | None = None, height_cm: float | None = None,
                crop: list[float] | None = None) -> str:
     """Draw a size image from a real photo: all dims (cm) on top, a width arrow under the product, and a height arrow
     beside it only when the photo is side-on. Use dimensions you checked (description, a photo's figures), not a guess."""

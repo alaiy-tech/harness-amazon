@@ -73,3 +73,10 @@ def test_qa_main_passes_straight_edged_product(tmp_path):
     d.polygon([(700, 1300), (900, 1300), (800, 1400)], fill=(150, 150, 200))
     im.save(p)
     assert images.qa_main(str(p)) == []
+
+
+def test_size_image_with_only_a_height(tmp_path):
+    from harness import drawn
+    out = str(tmp_path / "size.jpg")
+    drawn.size_image(picture(tmp_path / "a.png", (100, 50, 200, 550), (300, 600)), out, [72], height_cm=72)
+    assert Image.open(out).size == (1600, 1600)
