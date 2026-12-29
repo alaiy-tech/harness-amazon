@@ -9,7 +9,7 @@ full paths you read, never invented. A note in your context may tell "this sessi
 Read in the folder: `packet.json` (product, variants, prices), `photos.json` (per variant: its cleaned `photos`, which are
 `already_white`, what was `dropped`, the `text` OCR read off them, `translated` = Chinese machine-replaced by English),
 `hints.json` (theme, search term, `sheets` to look at, `product_types` with the attributes each needs, earlier Amazon errors and
-their fixes, attributes that passed) and `fix.json` if it is there. With `fix.json`: copy its `previous_spec`, change
+their fixes, attributes that passed) and `fix.json` if it is there. With `fix.json`: copy its `previous_spec` word for word (never write the text or colour names again), change
 only what its problems need, keep only its `only_variants`. A task that carries a `doubt` and a `draft` is a second look:
 read the draft, look at the photos it doubts, drop what really shows a brand or character, and write the final spec
 with no `doubt`.
@@ -35,6 +35,7 @@ and no garbled or misspelt English (check every `translated` photo: any leftover
 a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - A variant with empty `options`: the supplier gave no names, and its first photo alone says what it is. Name its colour, design and count only from that
   photo, and add `"check": "no option name from the supplier: named from its photo"`. Leave it out if the photo does not settle what ships (how many, which one).
+- A photo taken in the dark (glowing dots or stars on black) is never a main: use one in daylight, or leave the variant out. It may be the in-use image.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
   out by the factory from its text reading: write no `inpaint` for them. Other printed words: use the `_plain` copy if

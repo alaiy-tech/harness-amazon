@@ -118,3 +118,15 @@ def test_a_product_running_out_of_the_photo_is_seen():
     panel = np.zeros((200, 200), bool)
     panel[10:190] = True
     assert images.cut_by_photo(strip) and not images.cut_by_photo(whole) and not images.cut_by_photo(panel)
+
+
+def test_a_cutout_that_loses_part_of_a_product_on_black_is_seen():
+    photo = np.zeros((200, 200, 3), np.uint8)
+    photo[40:160, 40:120] = photo[120:150, 150:180] = (60, 250, 150)
+    whole = np.where(photo.max(2) > 0, 255, 0)
+    without_moon = whole.copy()
+    without_moon[:, 140:] = 0
+    assert images.lost_on_dark(photo, whole) == 0 and images.lost_on_dark(photo, without_moon) > 0.03
+    assert images.lost_on_dark(255 - photo, without_moon) == 0
+    photo[[0, -1]] = photo[:, [0, -1]] = 255  # a white frame line
+    assert images.lost_on_dark(photo, without_moon) > 0.03

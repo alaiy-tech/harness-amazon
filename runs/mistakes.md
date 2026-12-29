@@ -45,6 +45,9 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | "Live" was reported for listings Amazon had only accepted | Our store sets `live` on acceptance | code: `scripts/done.py` counts buyable, clean at 48 hours, clean at 7 days |
 | 29 Dec 2026 | A rule of ours (900 characters, R51) was about to be loosened to save a review | Took the quick way out | rule: fix the output, never the rule; near misses are finished in code |
 | 29 Dec 2026 | `unpark` gave the same products to two themes | Batches log side by side in one file | code: only what that batch itself passed over |
+| 29 Dec 2026 | Glow stars emptied and a moon missing from the main; Haiku passed the stars | Cutouts of glowing products on black lose parts, and a thin white frame line hid the black background from our checks | code: `lost_on_dark` refuses such a main; background read just inside the edge; brief: no dark photo as main |
+| 29 Dec 2026 | "3 mm foam" refused as a protected brand (mm Foam) | The pattern took a thickness for the name | rule: not after a figure, with a test |
+| 29 Dec 2026 | A fix round for two keywords rewrote the whole text and brought back a wrong colour name | Haiku wrote it again instead of copying | brief: copy word for word; looked at before sending |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

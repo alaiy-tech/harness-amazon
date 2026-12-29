@@ -403,3 +403,9 @@ def test_variants_without_option_names_need_their_own_photos():
     v = lambda photo: {"image": photo, "options": {}}
     assert batch.told_apart([v("a"), v("b")]) and batch.told_apart([v(None)])
     assert not batch.told_apart([v("a"), v("a")]) and not batch.told_apart([v("a"), v(None)])
+
+
+def test_a_thickness_of_foam_is_not_a_brand():
+    from harness import rules
+    assert rules.text_reject("a soft 3 mm foam face") is None and rules.text_reject("a soft 3mm foam face") is None
+    assert rules.text_reject("MM Foam panel") == "brand"
