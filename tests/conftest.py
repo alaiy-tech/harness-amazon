@@ -25,6 +25,12 @@ def nayaglobal_files(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def photo_readings(monkeypatch, tmp_path):
+    from harness import chinese
+    monkeypatch.setattr(chinese, "READ", tmp_path / "ocr")
+
+
+@pytest.fixture(autouse=True)
 def claude_login(monkeypatch, tmp_path):
     (tmp_path / ".claude.json").write_text('{"oauthAccount": {"displayName": "Asha", "emailAddress": "asha@example.com"}}')
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))

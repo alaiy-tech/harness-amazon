@@ -1,4 +1,5 @@
 import hashlib
+import json
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -8,11 +9,13 @@ import numpy as np
 from PIL import Image
 
 from . import remote
+from .config import ROOT
 
 HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 _raw = {}  # md5 of the photo -> [[text, score, box], ...]
 
 
+READ = ROOT / "work" / "ocr"  # what was read on this machine, by the photo's md5: a restart does not read it again
 _model, _loading = None, threading.Lock()
 
 
@@ -30,6 +33,18 @@ def _key(path):
 
 
 def _local(path):
+    kept = READ / f"{_key(path)}.json"
+    if kept.exists():
+        return json.loads(kept.read_text())
+    out = _read_here(path)
+    READ.mkdir(parents=True, exist_ok=True)
+    part = kept.with_suffix(f".{threading.get_ident()}")
+    part.write_text(json.dumps(out, ensure_ascii=False))
+    part.replace(kept)
+    return out
+
+
+def _read_here(path):
     ocr = _ocr()
     with remote.gate():
         out = ocr(str(path))
