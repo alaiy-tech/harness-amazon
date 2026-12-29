@@ -356,6 +356,8 @@ def spec(s, reviewer):
             v["main"] = {**main, "mode": "key" if main.get("mode") == "key" else "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
+    if t["draft"].get("weight_g") and not t["draft"].get("weight_source"):  # the supplier's own weight copied over: it is used anyway
+        t["draft"].pop("weight_g")
     # clothes sizes in Amazon.in's codes (90004205 for any other, 90248 for a range)
     code = lambda z: SIZES.get(re.sub(r"\W|_", "", str(z)).lower(), z)
     for z in t["draft"]["extra"].get("apparel_size") or []:
