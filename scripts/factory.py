@@ -969,8 +969,8 @@ def queue(batch=None, n=None):
     for path in sorted(tasks, key=lambda p: (not p.name.startswith("verdict"), p.stat().st_mtime)):
         t = tasks[path]
         if now - t.get("handed", 0) >= HANDED:
-            groups.setdefault((t["kind"], claude.get("model") or t["model"]), []).append(path)
-    for (kind, model), paths in groups.items():
+            groups.setdefault(claude.get("model") or t["model"], []).append(path)  # both kinds together: a subagent's fixed cost is most of its bill
+    for model, paths in groups.items():
         for at in range(0, len(paths), claude["per_subagent"]):
             if n <= 0:
                 return
@@ -978,7 +978,7 @@ def queue(batch=None, n=None):
             stamp = int(now) + n  # one stamp per subagent, so the ones still out can be counted
             for path in group:
                 write(path, tasks[path] | {"handed": stamp})
-            print(json.dumps({"model": model, "kind": kind, "products": [tasks[p]["pid"] for p in group],
+            print(json.dumps({"model": model, "kind": "+".join(sorted({tasks[p]["kind"] for p in group})), "products": [tasks[p]["pid"] for p in group],
                               "prompt": PROMPT.format(brief=BRIEF, tasks="\n".join(f"{i}. {p}" for i, p in enumerate(group, 1)))}))
             n -= 1
 

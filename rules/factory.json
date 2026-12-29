@@ -3,7 +3,7 @@
  "claude": {
   "day": 5,
   "night": 5,
-  "per_subagent": 4
+  "per_subagent": 6
  },
  "01": {
   "terms": [
