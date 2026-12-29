@@ -357,3 +357,17 @@ def test_price_line(tmp_path, monkeypatch):
     monkeypatch.setattr(factory.server, "demand", lambda term: {"prices": [100, 200, 900]})
     assert factory.line("29", "box") == factory.price.MAX_ASP
     assert factory.line("10", "box") == 400
+
+
+def test_source_passes_over_another_computers_products(world, monkeypatch):
+    monkeypatch.setattr(factory.claims, "taken", lambda ids: {"box2": {}} if "box2" in ids else {})
+    factory.source("29")
+    assert not factory.state("box2") and "box2" not in factory.meta("29")["skip"]
+
+
+def test_reviewer_is_told_what_we_already_sell(monkeypatch):
+    monkeypatch.setattr(factory, "_sold", {"at": 0, "titles": []})
+    monkeypatch.setattr(factory.bets, "load", lambda: [
+        {"listed_title": "BlueSailor Foam Wall Panel | Brick", "state": "live"}, {"listed_title": "BlueSailor Foam Wall Panel | Stone", "state": "failed"},
+        {"listed_title": "BlueSailor Hair Clip", "state": "live"}])
+    assert factory.already_sold("3D foam brick wall sticker") == ["BlueSailor Foam Wall Panel | Brick"]

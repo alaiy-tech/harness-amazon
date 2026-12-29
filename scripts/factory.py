@@ -37,7 +37,7 @@ import cv2
 import numpy as np
 import server
 from PIL import Image
-from harness import amazon, bets, chinese, images, nayaglobal, price, remote
+from harness import amazon, bets, chinese, claims, images, nayaglobal, price, remote
 
 WORK = steps.WORK
 META = WORK / "_factory"
@@ -187,6 +187,19 @@ def product_types(batch, term):
     return known
 
 
+_sold = {"at": 0, "titles": []}
+
+
+def already_sold(title, n=25):
+    # our live listings most like this product, for the reviewer to spot a duplicate (R86)
+    if time.time() - _sold["at"] > 1800:
+        _sold.update(titles=sorted({b["listed_title"] for b in bets.load() if b.get("listed_title") and b.get("state") in ("live", "winning")}), at=time.time())
+    words = lambda t: set(re.findall(r"[a-z]{4,}", t.lower()))
+    mine = words(title)
+    near = sorted(((len(mine & words(t)), t) for t in _sold["titles"]), reverse=True)[:n]
+    return [t for score, t in near if score >= 2]
+
+
 def ticket(s, kind, **more):
     # for the claude reviewer; `queue` hands these out
     m = meta(s["batch"])
@@ -199,6 +212,7 @@ def ticket(s, kind, **more):
         packet = read(folder / "packet.json")["sheets"]
         write(folder / "hints.json", {
             "batch": s["batch"], "theme": THEMES[s["batch"]], "term": s["term"], "variants_to_list": left(s),
+            "we_already_sell": already_sold((read(folder / "packet.json").get("title") or "") + " " + s["term"]),
             "sheets": [*sheets.values(), *[packet[k] for k in ("variants", "description") if packet.get(k)]],
             "product_types": product_types(s["batch"], s["term"]), "attributes_that_passed": m["examples"],
             "amazon_fixes": [{"code": k.split(" ")[0], "product_type": k.split(" ")[-1], "message": c["message"]}
@@ -538,6 +552,8 @@ def source(batch):
         known = set(m["skip"])
         fresh = [r for r in rows if r["id"] not in known and not (WORK / r["id"]).exists() and want.search(r["title"]) and not skip.search(r["title"])
                  and (r.get("variant_count") != 1 or m.get("singles"))]
+        others = claims.taken([r["id"] for r in fresh]) if fresh else {}  # another computer's: no request spent on them
+        fresh = [r for r in fresh if r["id"] not in others]
         fresh.sort(key=lambda r: -(r.get("variant_count") or 1))  # more variants for each read of Nayaglobal
         if not fresh:
             t = {"page": t["page"] + 1, "done": not more or t["page"] >= c["pages"]}
