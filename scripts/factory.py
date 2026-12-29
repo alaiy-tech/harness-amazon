@@ -48,6 +48,7 @@ BRIEF = ROOT / "scripts/factory_brief.md"
 LEDGERS = ROOT / "runs"
 THEMES = json.loads((ROOT / "rules/batches.json").read_text())
 HOLD = "100521"
+SIZES = {"xs": "x_s", "s": "s", "m": "m", "l": "l", "xl": "x_l"} | {k: f"{n}x_l" for n in range(2, 7) for k in (f"{n}xl", f"{n}x", "x" * n + "l")}
 HATS = [("bucket", "bucket_hat"), ("fisherman", "bucket_hat"), ("cowboy", "cowboy_hat"), ("baseball", "baseball_cap"), ("beanie", "beanie"), ("newsboy", "newsboy_cap"), ("fedora", "fedora")]
 OPEN = ("sourced", "photographed", "specced", "checked")  # stages before ready: a worker moves these on
 AHEAD = 30          # products in work before more are sourced: reviewers are the slow part, and claims last 12 hours
@@ -355,6 +356,14 @@ def spec(s, reviewer):
             v["main"] = {**main, "mode": "key" if main.get("mode") == "key" else "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
+    # clothes sizes in Amazon.in's codes (90004205 for any other, 90248 for a range)
+    code = lambda z: SIZES.get(re.sub(r"\W|_", "", str(z)).lower(), z)
+    for z in t["draft"]["extra"].get("apparel_size") or []:
+        z.pop("size_to", None)
+        z["size"] = code(z.get("size"))
+        if key := re.fullmatch(r"{(\w+)}", str(z["size"])):
+            for v in got["variants"].values():
+                v[key[1]] = code(v.get(key[1]))
     for c in t["draft"]["extra"].get("closure") or []:  # reviewers write it flat; Amazon wants the words inside "type" (90220)
         word = c.pop("value", None) or c.get("type")
         if isinstance(word, str):

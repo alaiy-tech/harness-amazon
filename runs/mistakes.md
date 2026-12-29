@@ -96,7 +96,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | A reviewer naming many prints from one numbered sheet slipped a row: 14 of 33 names belonged to another design | Its count of sheet cells drifted. With over 16 look-alike options, check every name against the picture before building; give sheets of 16 at most |
 | 30 Dec | Amazon 90220 'Closure Type' missing on arm sleeves although the reviewer gave a closure | Three reviewers wrote three different wrong shapes; `factory.py` `spec()` now puts any of them into Amazon's shape |
 | 30 Dec | Wrong Amazon fields on clothes were found only after all 40 variants were built | Run `scripts/preflight.py <pid>` on every spec.json first: one variant, Amazon's preview, 15 seconds, no Claude use |
-| 30 Dec | Clothes sizes refused (90004205, 90248) | Amazon's codes are x_s, s, m, l, x_l, xx_l, 3x_l, 4x_l (not xs, xl, 2x), with no `size_to`; jackets need `closure` and `item_dimensions`; kimonos `care_instructions` and `size` |
+| 30 Dec | Clothes sizes refused (90004205, 90248) | Amazon's codes are x_s, s, m, l, x_l, 2x_l, 3x_l, 4x_l (not xs, xl, 2x), with no `size_to`; jackets need `closure` and `item_dimensions`; kimonos `care_instructions` and `size` |
 | 30 Dec | Amazon 100730: identical title, colour and brand already being processed | Text reused from a sister product needs its own title (name what differs). Reuse saved a 150,000-token reviewer on 3 gloves |
 | 30 Dec | Main cut flat at the bottom: a crop meant to leave out a colour label sliced the product | When the label does not touch the product, paint it out with an `inpaint` box and leave `crop` alone |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
