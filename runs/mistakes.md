@@ -55,6 +55,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | A star sheet's main came out as two green scraps | Background removal can't tell flat stickers on white from the background | code: a cutout that loses most of the product is refused; brief: crop and pad |
 | 29 Dec 2026 | Builds of many sizes took minutes, and each restart began them again | The same photo was cut out once per size (35 times for one film) | code: `prep_once` makes a photo's main once and copies it |
 | 29 Dec 2026 | A white tile with bulges at two sides | Painting out size text that touched the product smeared into it; pad bleached the tile instead | code: `"mode": "crop"` keeps a rectangular panel as photographed; brief: use it for panels, tiles and sheets |
+| 29 Dec 2026 | A tile's main showed only its middle, though its spec had a correct crop | The code that paints out printed sizes forced a cutout on every photo with figures, also when the crop left them out | code: figures outside the crop change nothing, `crop` mode is never overridden |
+| 29 Dec 2026 | Torn edges on 3 of 8 colours of a foam tile (12 of 32 listings) | Cutouts of light panels on white | `crop` along the panel's edges; seen at the look before sending |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

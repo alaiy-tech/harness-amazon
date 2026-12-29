@@ -423,3 +423,9 @@ def test_a_shared_fault_is_written_once(tmp_path, monkeypatch):
     factory.verdict(s, "claude")
     assert asked["reviewer of the built images"] == {"b": "no height; wrong name", "c": "no height"}
     assert s["variants"]["a"]["s"] == "passed"
+
+
+def test_figures_outside_the_crop_do_not_change_the_main():
+    crop = [0.18, 0.13, 0.78, 0.72]
+    assert not factory.inside([0.8, 0.33, 0.98, 0.46], crop) and not factory.inside([0.37, 0.7, 0.59, 0.81], crop)
+    assert factory.inside([0.3, 0.3, 0.5, 0.4], crop) and factory.inside([0.8, 0.33, 0.98, 0.46], None)

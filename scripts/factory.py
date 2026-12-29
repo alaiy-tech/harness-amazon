@@ -316,6 +316,14 @@ def photograph(s, reviewer):
     return True
 
 
+def inside(box, crop):
+    # figures the crop leaves out need no painting; a sliver at its edge is not on the product
+    if not crop:
+        return True
+    w, h = min(box[2], crop[2]) - max(box[0], crop[0]), min(box[3], crop[3]) - max(box[1], crop[1])
+    return w > 0 and h > 0 and w * h > 0.3 * (box[2] - box[0]) * (box[3] - box[1])
+
+
 def spec(s, reviewer):
     folder = WORK / s["pid"]
     got = answer(s, "spec", reviewer)
@@ -345,7 +353,9 @@ def spec(s, reviewer):
     # size figures printed on a main are painted out from the text reading: a reviewer's guessed boxes smear the product
     for v in got["variants"].values():
         main = {**(t.get("main") or {}), **(v.get("main") or {})}
-        if printed := figures(v["photo"]):  # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
+        if main.get("mode") == "crop":
+            continue
+        if printed := [b for b in figures(v["photo"]) if inside(b, main.get("crop"))]:  # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
             small = [b for b in main.get("inpaint") or [] if len(b) == 4 and (b[2] - b[0]) * (b[3] - b[1]) < .02]
             both = [*small, *printed]
             # dimension lines come with the figures: only a cutout takes them off (pad keeps the whole photo)
