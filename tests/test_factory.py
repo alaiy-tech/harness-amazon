@@ -539,3 +539,13 @@ def test_a_variant_left_out_by_hand_is_dropped(monkeypatch, tmp_path):
     s = {"pid": "9", "batch": "18", "stage": "checked", "at": {}, "variants": {"1": {"s": "ok"}, "2": {"s": "ok"}}}
     factory.corrected(s)
     assert s["stage"] == "specced" and s["variants"]["2"] == {"s": "dropped", "why": "Chinese"}
+
+
+def test_a_wrongly_dropped_variant_comes_back_only_when_named(monkeypatch, tmp_path):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    (tmp_path / "9").mkdir()
+    (tmp_path / "9" / "mine.json").write_text(json.dumps({"template": {"images": [], "draft": {}}, "variants": {"1": {"photo": "p"}, "2": {"photo": "p"}}, "revive": ["2"]}))
+    s = {"pid": "9", "batch": "18", "stage": "checked", "at": {}, "variants": {"1": {"s": "dropped", "why": "reviewer: x"}, "2": {"s": "dropped", "why": "reviewer: y"}}}
+    factory.corrected(s)
+    assert s["variants"]["1"]["s"] == "dropped" and s["variants"]["2"] == {"s": "new"}
+    assert "revive" not in json.loads((tmp_path / "9" / "spec.json").read_text())

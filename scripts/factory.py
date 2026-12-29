@@ -379,12 +379,13 @@ def corrected(s):
     folder = WORK / s["pid"]
     if s["stage"] not in ("photographed", "specced", "checked") or not (mine := read(folder / "mine.json")):
         return
+    revive = mine.pop("revive", [])  # dropped by mistake: only ids named here come back
     mine["template"] = {"photo_notes": "built by the factory from the supplier's own photos", "notes": f"Batch {s['batch']} {THEMES.get(s['batch'])}"} | mine["template"]
     write(folder / "spec.json", merged(mine, {p for v in read(folder / "photos.json") or [] for p in v["photos"]}))
     for name in ("mine.json", "fix.json", "verdict.json"):
         (folder / name).unlink(missing_ok=True)
     for vid in mine["variants"]:  # what only failed to build gets another try; what a reviewer dropped stays out
-        if str((s["variants"].get(vid) or {}).get("why", "")).startswith("build"):
+        if vid in revive or str((s["variants"].get(vid) or {}).get("why", "")).startswith("build"):
             s["variants"][vid] = {"s": "new"}
     for vid in [v for v in left(s) if v not in mine["variants"]]:
         drop(s, [vid], str((mine.get("dropped") or {}).get(vid, "left out by hand"))[:150])
