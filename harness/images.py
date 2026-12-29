@@ -289,10 +289,9 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
 
 
 LEAFY = {"ARTIFICIAL_PLANT", "ARTIFICIAL_TREE", "ARTIFICIAL_FLOWER"}  # foliage has a ragged outline by nature
-RAGGED = LEAFY | {"WINDOW_FILM", "WALLPAPER"}  # and so has a pale pattern cropped to its edge
 
 
-def qa_main(path, product_type=None):
+def qa_main(path, product_type=None, cropped=False):
     a = np.asarray(_rgb(path).resize((400, 400)))
     issues = []
     corners = np.concatenate([a[:4, :4], a[:4, -4:], a[-4:, :4], a[-4:, -4:]]).reshape(-1, 3)
@@ -316,7 +315,8 @@ def qa_main(path, product_type=None):
     opened = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
     if (m & ~opened).sum() > 0.012 * m.sum():
         issues.append("ragged_edge")
-    return [x for x in issues if not (x == "ragged_edge" and product_type in RAGGED)]
+    # a rectangle cropped as photographed has no outline to break: a pale pattern running to its edge only looks ragged
+    return [x for x in issues if not (x == "ragged_edge" and (cropped or product_type in LEAFY))]
 
 
 def _spent():

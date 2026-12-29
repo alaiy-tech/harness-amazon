@@ -178,7 +178,7 @@ def build(pid, spec):
     def one(vid):
         try:
             built = server._build(vid, s["template"], s["variants"][vid])
-            if issues := images.qa_main(built["photos"][0], s["template"]["draft"].get("product_type")):
+            if issues := images.qa_main(built["photos"][0], built.get("product_type"), built.get("cropped")):
                 return "main image: " + ", ".join(issues)
             if len(set(built["photos"])) < server.MIN_LIST_PHOTOS:
                 return "fewer than 3 images"

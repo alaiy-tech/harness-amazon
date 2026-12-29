@@ -465,7 +465,8 @@ def _build(vid, template, values):
     draft = _fill(template["draft"], values)
     if values.get("weight_g"):  # a weight written beside the variant prices it too: left out, 20 wallpapers went out at a third of their price
         draft = {"weight_source": "estimate: by the reviewer from size and material"} | draft | {k: values[k] for k in ("weight_g", "weight_source") if values.get(k)}
-    return draft | {"photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
+    cropped = (values.get("main") or template.get("main") or {}).get("mode") == "crop"
+    return draft | {"cropped": cropped, "photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
 
 
 @mcp.tool()
@@ -752,7 +753,7 @@ def _prepare(variant_id, bet, draft, taken, who):
         return refuse("no demand notes saved")
     if not 900 <= len(draft["description"]) <= 1100:
         return refuse(f"description is {len(draft['description'])} characters; R51 wants 900-1,100")
-    issues = images.qa_main(bet["photos"][0], draft.get("product_type"))
+    issues = images.qa_main(bet["photos"][0], draft.get("product_type"), draft.get("cropped"))
     if issues:
         return refuse("main image: " + ", ".join(issues))
     if why := _unclean(bet["photos"], draft):
