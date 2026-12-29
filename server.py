@@ -443,6 +443,8 @@ def _build(vid, template, values):
     built, values = [main], values | {"built_main": main}
     for image in _fill(template["images"], values):
         kind = image.pop("kind")
+        if "items" in image or "steps" in image:
+            image.pop("photo", None)  # each item names its own; reviewers often add one here too
         if image.get("shown_in") and image["shown_in"] == values.get("color"):
             image["shown_in"] = None  # it does show the colour sold
         if kind == "size" and image["photo"] != main and not images.is_white(image["photo"]):
