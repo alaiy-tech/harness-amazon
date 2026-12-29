@@ -388,3 +388,11 @@ def test_nothing_is_sent_before_the_supervisor_has_looked(world):
     (factory.WORK / "box2" / "seen").touch()
     factory.send("29", force=True)
     assert world.sent == [["box2a", "box2b"]]
+
+
+def test_a_description_just_short_is_finished_here(world, monkeypatch):
+    monkeypatch.setitem(SPEC["template"]["draft"], "description", "d" * 880)
+    factory.source("29")
+    to_ready("box2", world)
+    drafts = factory.read(factory.WORK / "box2" / "drafts.json")
+    assert all(900 <= len(d["description"]) <= 1100 for d in drafts.values()) and factory.state("box2")["fixes"] == 0

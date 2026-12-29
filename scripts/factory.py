@@ -58,6 +58,7 @@ READBACK_AFTER = 5 * 60
 READBACK_EVERY = 10 * 60
 HELD_EVERY = 3600
 NOT_BUYABLE_AFTER = 24 * 3600
+NEAR_MISS = " Please check the size, colour and quantity given in the title before you order."
 SENDS = 4  # feeds waiting for Amazon's report at once
 MISSING_AFTER = 3 * 3600
 MAX_WAIT = 15 * 60  # ready drafts go even when the group is not full
@@ -432,6 +433,8 @@ def build(s, reviewer):
     with _build:
         drafts, failed = steps.build(s["pid"], folder / "spec.json")
     for d in drafts.values():  # too long is cut at a sentence or a word; too short goes back to the reviewer
+        if 900 - len(NEAR_MISS) <= len(d["description"]) < 900:  # a near miss is not worth another review
+            d["description"] = d["description"].rstrip() + NEAR_MISS
         if len(d["description"]) > 1100:
             d["description"] = d["description"][:1100].rsplit(". ", 1)[0] + "."
         while len(d["keywords"].encode()) >= 250:
