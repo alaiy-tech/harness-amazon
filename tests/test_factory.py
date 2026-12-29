@@ -498,6 +498,15 @@ def test_values_several_variants_share_are_filled_in():
     assert got["variants"] == {"1": {"photo": "/w/a", "color": "Pink", "length": 100, "check": "x"}, "2": {"photo": "/w/a", "color": "Rose"}, "3": {"photo": "b"}}
 
 
+def test_images_given_per_design_become_one_template():
+    im = lambda photo, dims: [{"kind": "size", "photo": photo, "dims": dims}, {"kind": "inuse", "photo": photo, "caption": "Room"}]
+    got = factory.merged({"template": {"images": "{imgs}", "draft": {}}, "shared": {"x": {"imgs": im("a", [1])}, "y": {"imgs": im("b", [2])}}, "variants": {"1": {"use": "x", "photo": "a"}, "2": {"use": "y", "photo": "b"}}})
+    assert got["template"]["images"] == [{"kind": "size", "photo": "{img0_photo}", "dims": "{img0_dims}"}, {"kind": "inuse", "photo": "{img1_photo}", "caption": "Room"}]
+    assert got["variants"]["2"] == {"photo": "b", "img0_photo": "b", "img0_dims": [2], "img1_photo": "b"}
+    got = factory.merged({"template": {"images": ["{one}", {"kind": "box"}]}, "variants": {"1": {"one": {"kind": "size", "dims": [1]}}, "2": {"one": {"kind": "size", "dims": [2]}}}})
+    assert got["template"]["images"] == [{"kind": "size", "dims": "{img0_dims}"}, {"kind": "box"}]
+
+
 def test_themes_take_turns_and_builds_come_first():
     s = lambda pid, stage, n=1: {"pid": pid, "stage": stage, "variants": {str(i): {"s": "new"} for i in range(n)}}
     a, b = [s("a1", "photographed"), s("a2", "sourced"), s("a3", "sourced")], [s("b1", "sourced"), s("b2", "sourced")]

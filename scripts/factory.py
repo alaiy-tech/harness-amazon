@@ -241,6 +241,35 @@ def merged(spec, photos=()):
         names = v.pop("use", [])
         base = {k: x for name in ([names] if isinstance(names, str) else names) for k, x in (shared.get(name) or {}).items()}
         spec["variants"][vid] = base | v
+    return spread(spec)
+
+
+def spread(spec):
+    """A reviewer may give each design its own images ("images": "{imgs}" or ["{size_img}", ...]): written out as one template
+    whose differing values are the variants' own."""
+    images, variants = ((spec or {}).get("template") or {}).get("images"), list(((spec or {}).get("variants") or {}).values())
+    name = lambda x: x.strip("{}") if isinstance(x, str) else None
+    if not variants or not (name(images) or isinstance(images, list) and any(map(name, images))):
+        return spec
+    if name(images):
+        lists = [v.pop(name(images), None) or [] for v in variants]
+        images = [[one[n] for one in lists] for n in range(min(map(len, lists)))]
+    else:
+        images = [[v.pop(name(i), None) for v in variants] if name(i) else i for i in images]
+    out = []
+    for n, each in enumerate(images):
+        if isinstance(each, dict):
+            out.append(each)
+        elif all(isinstance(i, dict) and i.get("kind") == each[0].get("kind") for i in each):
+            one = {}
+            for k in {k: 1 for i in each for k in i}:
+                values = [i.get(k) for i in each]
+                same = all(x == values[0] for x in values)
+                one[k] = values[0] if same else f"{{img{n}_{k}}}"
+                for v, x in zip(variants, values):
+                    v.update({} if same else {f"img{n}_{k}": x})
+            out.append(one)
+    spec["template"]["images"] = out
     return spec
 
 
