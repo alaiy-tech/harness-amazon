@@ -607,7 +607,7 @@
    "desk drawer organizer",
    "laundry basket foldable"
   ],
-  "skip": "vacuum pump|electric|toy",
+  "skip": "vacuum pump|electric|toy|beach|travel|luggage|suitcase",
   "per_product": 40,
   "pages": 6,
   "target": 1500
