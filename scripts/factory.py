@@ -384,6 +384,20 @@ def advance(pid, reviewer):
             chinese._raw.clear()
 
 
+def shorter(title):
+    # a few characters over 150 is not worth another review: words go from the end of the longest part between the bars
+    parts = title.split(" | ")
+    while 150 < len(" | ".join(parts)) <= 165 and len(parts) > 2:
+        n = max(range(1, len(parts)), key=lambda i: len(parts[i]))
+        words = parts[n].split(" ")[:-1]
+        while words and words[-1].lower() in ("for", "and", "with", "of", "in", "to", "the", "a", "&"):
+            words.pop()
+        if len(words) < 2:
+            break
+        parts[n] = " ".join(words)
+    return " | ".join(parts)
+
+
 def photograph(s, reviewer):
     folder = WORK / s["pid"]
     # the theme's skip words may have grown since it was sourced: cleaning is the slow step
@@ -558,6 +572,7 @@ def build(s, reviewer):
             d["description"] = d["description"].rstrip() + NEAR_MISS
         if len(d["description"]) > 1100:
             d["description"] = d["description"][:1100].rsplit(". ", 1)[0] + "."
+        d["title"] = shorter(d["title"])
         while len(d["keywords"].encode()) >= 250:
             d["keywords"] = d["keywords"].rsplit(" ", 1)[0]
     write(folder / "drafts.json", drafts)
@@ -1037,12 +1052,13 @@ def quick_variant():
 
 def to_clean(by_batch, busy, workers):
     """The next products whose photos to clean. One machine does it all, so reviewed products are built before new photos are cleaned,
-    and each theme gets its turn: the one with the fewest products under way goes first."""
+    and each theme gets its turn: the one with the fewest products under way goes first. A review costs about the same for 2 variants
+    as for 40, so within a theme the product with the most goes first."""
     every = [s for all_ in by_batch.values() for s in all_]
     cleaning = lambda s: s["stage"] == "sourced" and s["pid"] in busy and not busy[s["pid"]].done()
     room = (1 if any(s["stage"] == "specced" for s in every) else workers) - sum(map(cleaning, every))
     under_way = {b: sum(s["stage"] in ("photographed", "specced", "checked") or cleaning(s) for s in all_) for b, all_ in by_batch.items()}
-    waiting, out = {b: [s for s in all_ if s["stage"] == "sourced" and not cleaning(s)] for b, all_ in by_batch.items()}, []
+    waiting, out = {b: sorted((s for s in all_ if s["stage"] == "sourced" and not cleaning(s)), key=lambda s: -len(left(s))) for b, all_ in by_batch.items()}, []
     while len(out) < room and any(waiting.values()):
         b = min((b for b in waiting if waiting[b]), key=under_way.get)
         out.append(waiting[b].pop(0))

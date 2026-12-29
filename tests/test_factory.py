@@ -252,6 +252,14 @@ def test_a_hold_that_ended_in_a_removal_frees_its_term(world):
     assert not factory.held_terms("29")
 
 
+def test_a_title_a_few_characters_over_is_cut_at_a_word():
+    title = "BlueSailor Gold Line Flower Canvas Painting | Modern Flower Wall Art Print for Living Room | Unframed Canvas Core | 70 x 100 cm | Black and Gold and Teal and Blue"
+    assert 150 < len(title) <= 165
+    cut = factory.shorter(title)
+    assert len(cut) <= 150 and "70 x 100 cm" in cut and " for |" not in cut
+    assert factory.shorter("Short | title") == "Short | title"
+
+
 def test_a_redo_keeps_what_passed(world):
     factory.source("29")
     factory.advance("box2", "claude")
@@ -491,8 +499,9 @@ def test_values_several_variants_share_are_filled_in():
 
 
 def test_themes_take_turns_and_builds_come_first():
-    s = lambda pid, stage: {"pid": pid, "stage": stage}
+    s = lambda pid, stage, n=1: {"pid": pid, "stage": stage, "variants": {str(i): {"s": "new"} for i in range(n)}}
     a, b = [s("a1", "photographed"), s("a2", "sourced"), s("a3", "sourced")], [s("b1", "sourced"), s("b2", "sourced")]
+    assert [x["pid"] for x in factory.to_clean({"18": [s("few", "sourced", 2), s("many", "sourced", 40)]}, {}, 1)] == ["many"]
     assert [x["pid"] for x in factory.to_clean({"18": a, "10": b}, {}, 3)] == ["b1", "a2", "b2"]
     assert [x["pid"] for x in factory.to_clean({"18": [*a, s("a4", "specced")], "10": b}, {}, 3)] == ["b1"]
 

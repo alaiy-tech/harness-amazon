@@ -45,6 +45,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Flat wall decals (trees, animals, letters) pictured only stuck on a room wall have no true main: a cutout loses pieces. List only the designs with a photo of the
   sheet or set on a plain background; none has one: drop the product at once, without writing text. A flat printed sticker is never "raised" or "3D".
 - Look at what stands around the product in a room photo too: a character lamp or toy (Miffy's rabbit lamp), a branded box or book: crop it out or leave the photo.
+- Variants with the same photo whose options are only a maker's model name ("Feilong", "EF1") are one listing: keep the cheapest, drop the rest as "same as <id>".
+- A photo with a frame, hanger or stand that does not ship is no main: crop inside it, or use another photo; otherwise drop the variant.
 - Size arrows or colour labels printed beside the product don't drop a variant: `"main": {"mode": "cutout", "crop": [...]}` takes them off. That same photo, cropped to
   the product and its arrows, is also the best size image: use it as an `inuse` with a caption ("Bag size: 25.5 x 14 cm") instead of drawing one.
 - A product photographed at an angle, or with a strap sticking out, gets no drawn arrow: the figure would be wrong. Give `dims` without `width_cm`.
