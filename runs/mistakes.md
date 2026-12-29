@@ -13,6 +13,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | White film lost patches of its surface in the main | The background whitening reached into near-white products | code: narrow reach when the background is already pure white (`_trim_white`) |
 | 29 Dec 2026 | Main showed a stack of sheets, one ships | Nobody compared the main with the unit count; the factory's own check counts separate items, not a stack | brief |
 | 29 Dec 2026 | Black tile cutout came out with empty panels | Background removal took dark panels for background | brief (`redo`); open in code |
+| 29 Dec 2026 | Skirting strip mains showed only a plant leaf from the room photo | Background removal keeps what it thinks is the subject in a room scene | brief; open in code: a main should come from a photo already on white |
+| 29 Dec 2026 | Strips and rolls cut off straight by the photo's edge | The supplier's own photo is cropped there | brief: Haiku now catches it (`redo`) |
 | 29 Dec 2026 | Size image mixed product and parcel size (film 100 x 45 x 2.5 cm) | The packet's `dimensions` are the packed parcel | brief |
 | 29 Dec 2026 | No size image for hanging plants though the length is stated | The size drawing needed a width | code: a length alone is enough |
 | 29 Dec 2026 | Fine-leaved plant refused as `ragged_edge` | The edge check reads thin leaves as a bad cutout | open: use another variant; never switch the check off |
@@ -39,6 +41,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Reviewers called banned tools (archive a session, send a message, Bash); the first two were refused, the third only listed files | Told "Read and Write only", but given every tool | `.claude/agents/listing-reviewer.md` has only Read and Write: use it as the subagent type (loads when a session starts) |
 | 29 Dec 2026 | The photo downloader tried a 1688 address | A QR code in the supplier's description | code: such links are skipped |
 | 29 Dec 2026 | Haiku passed images that were not fit to send | Its image check is weaker than its text work | code: `"look": true` in `rules/factory.json` holds every product until `factory.py seen <product>` |
+| 29 Dec 2026 | "Live" was reported for listings Amazon had only accepted | Our store sets `live` on acceptance | code: `scripts/done.py` counts buyable, clean at 48 hours, clean at 7 days |
+| 29 Dec 2026 | A rule of ours (900 characters, R51) was about to be loosened to save a review | Took the quick way out | rule: fix the output, never the rule; near misses are finished in code |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 
@@ -52,9 +56,12 @@ Measured on 29 Dec 2026, whole subagent, Haiku unless said:
 | 3 | 249,000 | 83,000 |
 | 4 | 221,000 | 55,000 |
 | 1 (verdict) | 90,000 | 90,000 |
+| 3 (2 verdicts, 1 spec) | 149,000 | 50,000 |
+| 3 (specs, 1 a fix round) | 285,000 | 95,000 |
 
 - Most of it is fixed cost, so never start a reviewer for one product when more are coming: wait for 4, or about 7 minutes.
 - Every second round costs as much as the first: a rule that code can check or fix belongs in code.
 - Restrict the tools (`listing-reviewer`): the tool descriptions are part of the fixed cost. Its saving is not measured yet.
 - Drop off-theme and duplicate products before a reviewer sees them, never after.
-- Next to try, measured before and after: 6 to 8 products a subagent; verdicts for several products together.
+- Verdicts and specs now share a reviewer (6 tasks): the first mixed one cost 50,000 a task.
+- A photo of a 10-piece stack loses most variants of tile and sticker products: listing the pack that is shown (`<variant>-10PK`) could save them; not tried yet.
