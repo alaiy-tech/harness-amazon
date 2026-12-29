@@ -143,8 +143,38 @@ def product_mask(im):
     return _masks[key]
 
 
+def _mend(rgba, src):
+    # the background remover eats patches out of the product: an enclosed gap that looks like the product round it goes back in
+    see = rgba[:, :, 3] < 200
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(see.astype(np.uint8), 4)
+    if n < 3:
+        return rgba
+    lab = cv2.cvtColor(np.asarray(src), cv2.COLOR_RGB2LAB).astype(np.float32)
+    outer = set(np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]])))
+    behind = np.isin(labels, [i for i in outer if i]) & see
+    if not behind.any():
+        return rgba
+    backdrop, product = np.median(lab[behind], axis=0), (~see).sum()
+    for i in range(1, n):
+        x, y, w, h, area = stats[i]
+        if i in outer or area < 4 or area > 0.05 * product:  # a big gap is a strap or a handle
+            continue
+        y0, y1, x0, x1 = max(0, y - 8), y + h + 8, max(0, x - 8), x + w + 8
+        gap, clear = (labels[y0:y1, x0:x1] == i), see[y0:y1, x0:x1]
+        ring = (cv2.dilate(gap.astype(np.uint8), np.ones((9, 9))) > 0) & ~clear
+        if not ring.any():
+            continue
+        inside = np.median(lab[y0:y1, x0:x1][gap], axis=0)
+        if np.linalg.norm(inside - np.median(lab[y0:y1, x0:x1][ring], axis=0)) < 0.4 * np.linalg.norm(inside - backdrop):
+            part = rgba[y0:y1, x0:x1]
+            grown = cv2.dilate(gap.astype(np.uint8), np.ones((5, 5))) > 0
+            part[grown, 3] = 255
+            part[grown, :3] = np.asarray(src)[y0:y1, x0:x1][grown]
+    return rgba
+
+
 def _cutout(im):
-    rgba = _remove(im)
+    rgba = _mend(_remove(im), im)
     solid = (rgba[:, :, 3] > 20).astype(np.uint8)
     n, labels, stats, _ = cv2.connectedComponentsWithStats(solid, 8)
     if n > 2:  # drop stray blobs (dimension text, arrows) unless big or inside the product's outline

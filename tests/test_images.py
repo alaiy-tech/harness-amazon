@@ -73,3 +73,17 @@ def test_qa_main_passes_straight_edged_product(tmp_path):
     d.polygon([(700, 1300), (900, 1300), (800, 1400)], fill=(150, 150, 200))
     im.save(p)
     assert images.qa_main(str(p)) == []
+
+
+def test_cutout_mends_patches_but_keeps_real_gaps(monkeypatch):
+    src = np.full((200, 200, 3), 235, np.uint8)
+    src[20:180, 20:180] = (150, 180, 190)
+    src[120:150, 120:150] = 235  # a real gap: the backdrop shows through
+    rgba = np.dstack([src, np.zeros((200, 200), np.uint8)])
+    rgba[20:180, 20:180, 3] = 255
+    rgba[120:150, 120:150, 3] = 0
+    rgba[40:55, 40:60, 3] = 0  # a patch the remover ate
+    monkeypatch.setattr(images, "_remove", lambda im: rgba.copy())
+    out = np.array(images._cutout(Image.fromarray(src)))
+    assert abs(out[27, 30].astype(int) - (150, 180, 190)).max() < 3
+    assert (out[115, 115] == 255).all()
