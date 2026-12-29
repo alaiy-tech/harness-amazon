@@ -87,6 +87,8 @@ Write this JSON to `write` (an example; use your own product's values and real p
 A value used alone in quotes (`"{dims}"`, `"{length}"`) keeps its type (a list, a number).
 
 ## kind: verdict (look at what was built)
+Answer for EVERY variant id in `drafts.json`: each goes in `ok`, `drop` or `redo`. One left out is dropped by the factory. A
+variant whose images are not on a sheet shares them with another (identical images are shown once): judge it by those.
 Read `drafts.json` (each variant's final text and `photos`, main first), `built.json` (for each sheet, which variant and
 file each tile is, in order) and every sheet named in it. Identical images are shown once.
 Contents shown inside an organiser, box or bag (folded clothes) are fine, on the main too. A task that carries a `doubt`
