@@ -423,7 +423,7 @@ def test_kitty_in_our_own_text_becomes_kitten():
 
 
 def test_a_spec_that_drops_every_variant_drops_the_product(world, monkeypatch):
-    s = {"pid": "p", "stage": "photographed", "at": {}, "variants": {"pa": {"s": "new"}}}
+    s = {"pid": "p", "batch": "29", "stage": "photographed", "at": {}, "variants": {"pa": {"s": "new"}}}
     monkeypatch.setattr(factory, "answer", lambda *a: {"template": {}, "variants": {}, "dropped": {"pa": "no photo of one ball"}})
     factory.spec(s, None)
     assert s["stage"] == "dropped" and "one ball" in s["why"]
