@@ -327,7 +327,8 @@ def spec(s, reviewer):
         if printed := figures(v["photo"]):  # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
             small = [b for b in main.get("inpaint") or [] if len(b) == 4 and (b[2] - b[0]) * (b[3] - b[1]) < .02]
             both = [*small, *printed]
-            v["main"] = {**main, "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
+            # dimension lines come with the figures: only a cutout takes them off (pad keeps the whole photo)
+            v["main"] = {**main, "mode": "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
