@@ -622,10 +622,10 @@ def take(batch, c, ids, term, wide):
 
 
 def unpark(batch, log_file):
-    # products an earlier run passed over only because the supplier gives no weight: they are estimated now
+    # products an earlier run passed over only for no weight (estimated now) or no option names (their own photos tell them apart)
     back, waiting = {}, []
     for line in Path(log_file).open(errors="replace"):
-        if (m := re.match(r"(\d{10,}) nothing (\{.*?\}) taken", line)) and re.fullmatch(r"\{'no weight': \d+(, 'tried': \d+)?\}", m[2]):
+        if (m := re.match(r"(\d{10,}) nothing (\{.*?\}) taken", line)) and re.fullmatch(r"\{\}|\{'no weight': \d+(, 'tried': \d+)?\}", m[2]):
             waiting.append(m[1])
         elif m := re.search(rf" {batch} sourced (.+?) \d+ of \d+ products", line):
             back |= {pid: m[1] for pid in waiting}

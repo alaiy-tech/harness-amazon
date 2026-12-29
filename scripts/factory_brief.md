@@ -33,6 +33,8 @@ Photos you may use: only paths listed under `photos` in photos.json (never a num
 nothing under `dropped`), sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
 and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
 a weak photo, not the variant, while the variant keeps a main and 2 more images.
+- A variant with empty `options`: the supplier gave no names, and its first photo alone says what it is. Name its colour, design and count only from that
+  photo, and add `"check": "no option name from the supplier: named from its photo"`. Leave it out if the photo does not settle what ships (how many, which one).
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
   out by the factory from its text reading: write no `inpaint` for them. Other printed words: use the `_plain` copy if

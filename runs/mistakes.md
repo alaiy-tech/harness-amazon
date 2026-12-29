@@ -33,6 +33,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 |---|---|---|---|
 | 29 Dec 2026 | A finished sample turned out to be a product we already sell | Checked for duplicates last | code: reviewers get our nearest live titles (`we_already_sell`) |
 | 29 Dec 2026 | Requests spent on products another computer held, which were then skipped for good | Claims were checked after fetching | code: passed over before fetching, and not marked as skipped |
+| 29 Dec 2026 | 42 products (1,268 variants) dropped in silence, logged as `nothing {}` | Nayaglobal sends no option names for them, and the drop had no reason | code: kept when every variant has its own photo (`told_apart`); the rest are counted as "no option names". To ask Rahul: send the option names |
 | 29 Dec 2026 | A dog leash reviewed under "running belt" | Nayaglobal's search is loose | open: tighten the theme's `want` / `skip` words as they show up |
 
 ## Running it

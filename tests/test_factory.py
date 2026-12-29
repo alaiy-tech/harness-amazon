@@ -396,3 +396,10 @@ def test_a_description_just_short_is_finished_here(world, monkeypatch):
     to_ready("box2", world)
     drafts = factory.read(factory.WORK / "box2" / "drafts.json")
     assert all(900 <= len(d["description"]) <= 1100 for d in drafts.values()) and factory.state("box2")["fixes"] == 0
+
+
+def test_variants_without_option_names_need_their_own_photos():
+    import batch
+    v = lambda photo: {"image": photo, "options": {}}
+    assert batch.told_apart([v("a"), v("b")]) and batch.told_apart([v(None)])
+    assert not batch.told_apart([v("a"), v("a")]) and not batch.told_apart([v("a"), v(None)])
