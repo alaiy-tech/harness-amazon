@@ -45,6 +45,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   (`[{"photo": "{built_main}", "count": 1, "name": "<what it is>"}]`: exactly what the buyer gets). `crop` (optional, any
   image): `[left, top, right, bottom]` fractions; never cut through the product. Never the same photo or view twice, never
   a photo showing only another variant except as `inuse` with `shown_in`.
+  The size photo shows the product alone (the white cutout or studio shot the main uses), never an in-use or lifestyle scene: the arrows span the whole picture.
 - No size stated anywhere: estimate length, width, height from the photos for the attributes, skip the `size` image and
   add `"check": "dimensions estimated from the photos"`. An estimated size is never drawn: that variant gets no size image, so give the
   template a features or in-use image as well, or it falls under 3 images. A weight a photo states wins (`"weight_g": n, "weight_source": "<file name>"` in the draft).

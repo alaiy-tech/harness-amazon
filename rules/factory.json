@@ -233,7 +233,7 @@
    "coin purse"
   ],
   "want": "bag|pouch|case|organi[sz]er|holder|cover|pillow|storage|wallet|box",
-  "skip": "ziplock|zip lock|self-?sealing|\\bopp\\b|disposable|packaging|packing box|hotel|gift bag|sticker|key ?ring|bead chain|wire rope|backpack|suitcase|luggage|trolley|plastic bag|steam|eye mask|bear|cartoon|kitty|cat face|capybara|children|kids|student|electric|led\\b|battery|usb|glass\\b|ceramic|jewelry packaging|frosted|bubble|mobile phone shell|empty bottle|buckle|hardware|mesh bath|bath bag|shower basket|picnic|custom(ized)? logo|logo custom",
+  "skip": "bath basket|beach bag|ziplock|zip lock|self-?sealing|\\bopp\\b|disposable|packaging|packing box|hotel|gift bag|sticker|key ?ring|bead chain|wire rope|backpack|suitcase|luggage|trolley|plastic bag|steam|eye mask|bear|cartoon|kitty|cat face|capybara|children|kids|student|electric|led\\b|battery|usb|glass\\b|ceramic|jewelry packaging|frosted|bubble|mobile phone shell|empty bottle|buckle|hardware|mesh bath|bath bag|shower basket|picnic|custom(ized)? logo|logo custom",
   "per_product": 24,
   "pages": 4,
   "target": 1380
