@@ -448,7 +448,8 @@ def spec(s, reviewer):
     t["images"] = [i for i in t["images"] if i.get("kind") != "features" or len(i["items"]) > 1]
     # the image ladder: clean photos and our own drawn images first; a translated photo only while there are fewer than 3; 4 at most
     translated = {p for v in read(folder / "photos.json") for p in v.get("translated") or []}
-    uses = lambda image: bool(translated & set(re.findall(r'"photo": "([^"]+)"', json.dumps(image))))
+    # an in-use photo cropped clear of its text is a clean lifestyle image
+    uses = lambda image: not (image.get("kind") == "inuse" and image.get("crop")) and bool(translated & set(re.findall(r'"photo": "([^"]+)"', json.dumps(image))))
     clean_ones = [i for i in t["images"] if not uses(i)]
     t["images"] = (clean_ones + [i for i in t["images"] if uses(i)][:max(0, 2 - len(clean_ones))])[:3]
     # size figures printed on a main are painted out from the text reading: a reviewer's guessed boxes smear the product
@@ -463,6 +464,9 @@ def spec(s, reviewer):
             v["main"] = {**main, "mode": "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
+    extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
+    if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):
+        extra["item_dimensions"] = size
     if t["draft"].get("product_type") == "STICKER_DECAL":  # without it Amazon warns 18448
         t["draft"]["extra"].setdefault("recommended_uses_for_product", [{"value": "Wall", "language_tag": "en_IN"}])
     if t["draft"].get("product_type") in images.LEAFY:  # Amazon asks for it, reviewers forget it
