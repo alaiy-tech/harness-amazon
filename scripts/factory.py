@@ -494,7 +494,8 @@ def source(batch):
             continue
         rows, more = nayaglobal.search(term, t["page"], steps.run.platform())
         known = set(m["skip"])
-        fresh = [r for r in rows if r["id"] not in known and not (WORK / r["id"]).exists() and want.search(r["title"]) and not skip.search(r["title"])]
+        fresh = [r for r in rows if r["id"] not in known and not (WORK / r["id"]).exists() and want.search(r["title"]) and not skip.search(r["title"])
+                 and (r.get("variant_count") != 1 or m.get("singles"))]
         fresh.sort(key=lambda r: -(r.get("variant_count") or 1))  # more variants for each read of Nayaglobal
         if not fresh:
             t = {"page": t["page"] + 1, "done": not more or t["page"] >= c["pages"]}
@@ -504,6 +505,10 @@ def source(batch):
                 return True  # the next page, next round
             continue
         return take(batch, c, [r["id"] for r in fresh[:TAKE]], term, wide)
+    if not m.get("singles") and not held:
+        # one-variant products come last: 9 of 214 were usable in batch 29 (one photo, no weight), each a Nayaglobal request
+        edit_meta(batch, lambda m: m.update(singles=True, terms={}))
+        return True
     edit_meta(batch, lambda m: m.update(supply="exhausted: add terms to rules/factory.json" if not held else "waiting for holds to clear"))
     return False
 

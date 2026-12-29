@@ -23,7 +23,7 @@ def world(tmp_path, monkeypatch, cloud):
     photo.write_text("x")
     w.photo = str(photo)
     monkeypatch.setattr(factory.nayaglobal, "search", lambda term, page, platform: (
-        [{"id": f"{term}{n}", "title": term, "variant_count": n} for n in (1, 2)] if page == 1 else [], False))
+        [{"id": f"{term}{n}", "title": term, "variant_count": n + 1} for n in (1, 2)] if page == 1 else [], False))
 
     def source(path):
         c = json.loads(path.read_text())
@@ -325,3 +325,13 @@ def test_no_supplier_weight_asks_for_an_estimate_and_counts_it(world, capsys):
     factory.advance("box2", "claude")
     s = factory.state("box2")
     assert s["stage"] == "checked" and s["est"] == ["box2a", "box2b"]
+
+
+def test_one_variant_products_are_sourced_last(world, monkeypatch):
+    factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"]}}))
+    monkeypatch.setattr(factory.nayaglobal, "search", lambda term, page, platform: ([{"id": "p1", "title": "x", "variant_count": 1}, {"id": "p2", "title": "x", "variant_count": 3}] if page == 1 else [], False))
+    factory.source("29")
+    assert [s["pid"] for s in factory.products("29")] == ["p2"]
+    while factory.source("29") and len(factory.products("29")) < 2:
+        pass
+    assert sorted(s["pid"] for s in factory.products("29")) == ["p1", "p2"]
