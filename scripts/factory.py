@@ -432,6 +432,8 @@ def photograph(s, reviewer):
     # the theme's skip words may have grown since it was sourced: cleaning is the slow step
     if hit := re.search(config(s["batch"])["skip"], (read(folder / "packet.json") or {}).get("title") or "", re.I):
         return move(s, "dropped", why=f"theme leaves out: {hit.group()}")
+    if (cover := read(folder / "cover.json") or {}).get("drop"):  # scripts/covers.py: seen on the cover sheet
+        return move(s, "dropped", why=f"cover photos: {cover['drop']}")
     steps.photos(s["pid"])
     short = [v["id"] for v in read(folder / "photos.json") if not v["photos"]]  # 1 or 2 list with our drawn images
     drop(s, short, "no photo left after cleaning")
