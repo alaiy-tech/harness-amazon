@@ -2,6 +2,7 @@ import threading
 
 import pytest
 
+from PIL import Image
 from harness import remote, run
 
 
