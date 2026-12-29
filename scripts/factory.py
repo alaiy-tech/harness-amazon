@@ -311,6 +311,10 @@ def spec(s, reviewer):
     uses = lambda image: bool(translated & set(re.findall(r'"photo": "([^"]+)"', json.dumps(image))))
     clean_ones = [i for i in t["images"] if not uses(i)]
     t["images"] = (clean_ones + [i for i in t["images"] if uses(i)][:max(0, 2 - len(clean_ones))])[:3]
+    for v in got["variants"].values():  # size figures printed on a main are painted out here, not left to a reviewer's guess
+        main = {**(t.get("main") or {}), **(v.get("main") or {})}
+        if printed := figures(v["photo"]):
+            v["main"] = {**main, "inpaint": [*(main.get("inpaint") or []), *printed]}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
@@ -318,6 +322,16 @@ def spec(s, reviewer):
     write(folder / "spec.json", got)
     move(s, "specced")
     return True
+
+
+def figures(photo):
+    try:
+        found = chinese.read(photo)
+    except Exception as e:
+        print("no text read from", photo, e, flush=True)
+        return []
+    return [[round(max(0, b[0] - .015), 3), round(max(0, b[1] - .015), 3), round(min(1, b[2] + .015), 3), round(min(1, b[3] + .015), 3)]
+            for b in (p["box"] for p in found if re.search(r"\d", p["text"]))]
 
 
 def shape(got, vids, clean=()):
