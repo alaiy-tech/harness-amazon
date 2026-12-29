@@ -1,8 +1,5 @@
 import os
 from pathlib import Path
-from urllib.request import getproxies
-
-import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -23,8 +20,3 @@ def env(name):
     if not os.environ.get(name):
         raise RuntimeError(f"{name} is not set")
     return os.environ[name]
-
-
-def retrying(retries):
-    # httpx ignores HTTPS_PROXY once a client is given its own transport, and the cloud has no way out but its proxy
-    return httpx.HTTPTransport(retries=retries, proxy=getproxies().get("https"))

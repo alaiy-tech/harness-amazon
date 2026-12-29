@@ -7,6 +7,10 @@ Goal: 100 orders/day on Amazon.in (account eshwar) by February 2027. A bet is on
 the tracker; for winners, add up to 3 similar variants as new bets. Read `rules` (the tool) before any photo or
 listing work. Code style: KISS, DRY, no docstrings, short comments only where non-obvious.
 
+## Branches
+`Pradyun` is where Pradyun's listing work runs (from 28 Dec 2026). Commit new rules and code here. Only a rule meant for
+everyone goes to `main`. Bring `main`'s changes in with `git merge origin/main`.
+
 ## Before any harness work (Varun's rule)
 1. `run_options`, then ask Varun which source to take products from, listing the `sources` it returns (what the harness
    can already use). Wherever he names, sourcing starts there; filtering and everything after follow from it.
@@ -22,8 +26,107 @@ With 100 or more drafts ready use `list_feed` (one Amazon bulk feed), not `list_
 short-lived subagent per product with only the rules and that product's packet: never one long-lived reviewer.
 
 ## Never overwrite a listing
+An N-pack of one variant is its own bet and SKU, `<variant id>-<N>PK`: the listing code prices and weighs N units (the fixed fee
+once), sets the unit count to N, and `build_product` draws the main with N of them.
 The account holds far more SKUs than the bets store knows. A new listing or family parent goes only to a SKU that
 `amazon.listing(sku)` says is free; `list_bet`, `list_bets` and `list_feed` check it. Own scripts that put or feed must too.
+
+## Running the 20 batches: holds and stops (28 Dec 2026)
+One session per batch, up to 5 review subagents at once. Amazon code 100521 (listing held for review) clears by itself:
+record it, send no more of the held product or ones like it, carry on. Stop listing and report if at least 3 products are
+held at once and they are over 5% of the session's listed products (not listings), a hold lasts over 48 hours, any other
+error code comes back after its fix, Amazon sends an account warning, or a usage or spend limit is reached. Error ledger: `runs/amazon-errors-<batch>.md`; read the others' before
+listing. Before a listing goes: no brand, patch, character or "Made in China" label in any image, the main shows the whole
+product, and no SKU is overwritten. Don't post to Slack unless asked.
+Price over twice the term median: skipped in batch 10 only (the user, 28 Dec). Other batches note it with check_bet.
+
+## Volume first (the user, 28 Dec 2026: the goal is 30,000, the number one objective)
+On this branch gate only on what is necessary: category and product restrictions, no brand, character or Chinese content, at
+least 3 true images, price formula and caps (margin and landed cost), real weight, no overwriting, the hold and stop rules.
+Everything else never drops a product:
+- No size figure: estimate the dimensions from the photos, list, `check_bet` it.
+- No real weight (the user, 29 Dec 2026: the supplier doesn't give real weights, so Rahul can't either): when Nayaglobal's
+  weight is missing, a placeholder (1 g, 50 g, a round figure many unlike products share) or plainly wrong for the product
+  (a soft hat at 1.3 kg by package volume), estimate the shipping weight from the photos, size and material, packaging
+  included, and round up, since a low estimate sells below cost. Put it in `weight_g` with `weight_source` "estimate: <how>",
+  price on it and `check_bet` it. A weight or size shown on an image still beats an estimate (R96). The Rs 3,000 and 2 kg
+  caps apply to the estimate. This replaces "never price on an estimate" on this branch.
+- Demand: don't skip terms or products for low sales and don't spend time searching demand; a one-line note is enough.
+- A doubtful or weak image: drop that image, not the variant, while 3 good ones remain. Drop for a brand or Chinese that is
+  really there on the product, not for a suspicion or an OCR misreading you have looked at.
+- Review once per product and reuse it across its variants; per variant, check only what differs. List every passing variant.
+- Theme supply short: widen to neighbouring kinds within the theme before calling it finished.
+
+## Claude usage limit: day and night (the user, 28 Dec 2026)
+Night (7 PM to 9 AM India time): use the whole 5-hour limit; reaching it is not a stop, carry on after it resets.
+Day (9 AM to 7 PM India time): use at most 75% of each 5-hour limit, including a window that began before 9 AM.
+A session can't read the percentage, so the parent session paces the day by how many batches run.
+
+## Animals in photos, and cost per listing (the user, 29 Dec 2026)
+- Exception to R44 and "only what ships": a pet bed, garment or accessory may show an animal using it or wearing it, main
+  image included, wherever that makes the product or its use clearer (dog clothes especially). The animal is not sold:
+  no animal in the title, bullets or unit count as an item, and add a later image captioned "Pet shown for illustration
+  only. Not included." White background, no brand, logo or Chinese text still apply. Send 5 first and check holds and issues.
+- Bike and car items: BLUEGEARS. Where Amazon's preview refuses BLUEGEARS (8560), keep the draft, don't switch brand.
+- The goal is the final listing count, so spend Claude usage carefully: Haiku subagents do first-pass review and
+  mechanical work, Sonnet takes only doubtful cases (brand, character, what ships) and checks a sample of 20 per batch;
+  review once per product; send with list_feed; keep each subagent's context to its own products.
+- Tell every subagent in its brief: review only; never call claude-code-remote tools (no archive_session, no
+  send_message); return the result to the session that asked.
+
+## Fable usage (the user, 29 Dec 2026: "I have a lot of Fable usage. You can use that 100%.")
+Review subagents run on Fable (`"claude": {"model": "fable"}` in `rules/factory.json`; `factory.py queue` prints it), up to
+5 at once day and night: the daytime 75% cap no longer applies to Fable work. Outside the factory, start review subagents
+with model fable too. He added: "Because Fable is very powerful, you can batch and do like gigantic sets at the same time. Like max out its
+capacity." So each Fable subagent takes a large set of products (`per_subagent`, 12 to start; raise it while results stay
+complete and correct, lower it if a subagent runs out of context or skips products). Review only, no session tools.
+
+## Image ladder and reviewer (the user, 29 Dec 2026)
+Build each listing's images in this order and stop as soon as there are 3 to 4 good ones:
+1. Photos with no Chinese on them: white background (cutout) for the main, upscaled if small; all done locally where possible.
+2. Our own drawn images in English: size and dimensions, then features or what's in the box, stating only attributes we
+   know are true (from the supplier's data or measured), never a guess.
+3. Only if still under 3: a photo whose Chinese is translated and written back.
+4. Only if that fails too: image generation (OpenRouter), as already ruled.
+One or two clean photos are enough when steps 1 and 2 together reach 3 images (this replaces "at least 3 true images"
+in Volume first): a true main on white plus drawn size and box or features images.
+A photo with Chinese text is not used while steps 1 and 2 give 3 images. Chinese on the product itself drops the photo.
+Reviewer: Haiku subagents while Claude usage allows, OpenRouter automatically when the limit is hit, so a run never
+stops on a limit. The daytime 75% cap stays. Upscaling stays on the GPU until the user has seen the comparison samples.
+
+## Running a batch with the factory (29 Dec 2026)
+`scripts/factory.py` does a batch unattended; a session only supervises. Start it once per container, in the background:
+`nohup uv run python scripts/factory.py run <batch> [<batch>...] >> logs/factory.log 2>&1 &` (after `start_run`). It sources
+from the batch's terms in `rules/factory.json` (`terms`, then `wide` when they run dry; edit them any time), cleans photos,
+builds, runs our gates and Amazon's preview, sends with `list_feed`, reads back, and writes `runs/amazon-errors-<batch>.md`.
+Every step is saved in `runs/batch/<product>/state.json`: after a kill or restart, run the same command and it goes on.
+- Supervise with `uv run python scripts/factory.py status`: one JSON line per batch (products, waiting_spec, waiting_verdict,
+  ready, sent, live, held, dropped by reason, codes, per_hour, peak_mb, `stopped`, `supply`). Don't read its log into context.
+- Feed the reviewer: `uv run python scripts/factory.py queue <batch>` prints one JSON line per subagent you may start now
+  (it keeps to `claude.day` / `claude.night` in `rules/factory.json`, with `claude.per_subagent` products each, 4 by
+  default: a subagent's fixed cost is about 105,000 tokens, so several products share one). For each line start one
+  subagent with the line's `model` and exactly its `prompt`, nothing added. When `queue` has not been called for 10 minutes
+  (the usage limit), the factory sends waiting tasks to `harness.review` (OpenRouter) by itself, and comes back to Claude
+  when `queue` is called again. That needs `harness/review.py` on the branch: while it is missing (29 Dec, being written),
+  tasks simply wait for a subagent, and a batch stalls at the usage limit.
+- The build step itself refuses a main that is not on white, a main with three or more separate items for a listing of
+  one, claims the supplier's data does not state (waterproof, dustproof...) and a fixed in-use photo with no "Shown in".
+- A product with no supplier weight is priced on the reviewer's estimate (`est_weight` in status counts those listed).
+  `factory.py unpark <batch> <log file>`, with the factory stopped, brings back products skipped earlier for no weight.
+- Photos: text reading and masks run on this machine and translation is one small OpenRouter call per product (the
+  defaults, `PHOTO_READ=local PHOTO_TRANSLATE=openrouter`: SETUP.md "Photo work without Modal"); upscaling stays on the GPU.
+  One factory process per container.
+- `live` counts only listings Amazon marks buyable, which follows the send by minutes to hours; `on_amazon` has an ASIN.
+- `stopped` is set by the hold and stop rules (3 products held and over 5%, a hold over 48 hours, an Amazon code back after
+  its fix, the bets store or photo spend failing): report it to the user; `factory.py resume <batch>` only after a person decides.
+  `supply: exhausted`: add terms. A held product's search term is paused until the hold clears.
+- `factory.py sample <batch>` lists 20 sent products for the Sonnet check. Commit the ledger after each session.
+## One-call review (tested 29 Dec 2026, used only when asked for)
+`scripts/review_one.py review <product id>`: the script cleans the photos, one OpenRouter call (`harness/onecall.py`, Haiku 5.5,
+about $0.003 a product) returns the product and variant decisions, image picks and draft text as JSON. It lists nothing. Results on
+50 decided products: `runs/onecall-test/RESULTS.md`. Good as the first-pass brand, character and Chinese check; its image picks
+still need a look, and a variant whose own photo the cleaning dropped needs a hand repair.
+
 
 ## Batches
 The 20 approved themes are in `rules/batches.json`, about 1,500 listings each. Put the theme's number in the draft as `batch`
@@ -125,15 +228,17 @@ orders, cancels and the notes saying why we bet. Don't guess numbers; they come 
    - In use (R70, R97): add the best 1-2 lifestyle photos with `inuse_photo` (caption what's happening) and one
      how-it-works image with `steps_photo` (2-4 numbered steps cut from real in-use photos). They may show another
      colour of the product: pass `shown_in`. Lifestyle photos beat drawn images; look at each one built.
-   - No real or recoloured photo of the sold colour: drop the variant. (`ai_edit` recolouring is not implemented yet: no
-     OpenRouter key. When it is, use it from the real photos, say which part carries the colour, then
-     pad it and say "AI-edited image" in the notes. The spend cap stops it at $10.)
+   - No real or recoloured photo of the sold colour: drop the variant.
+   - `ai_edit` (paid image generation through OpenRouter) is the last resort, only when the main can't be made by
+     cropping or a white-background cutout, or a listing badly needs a fourth image. Work from the variant's real photos,
+     compare the result with them (drop it if the product differs at all) and say "AI-edited image" in the notes. The
+     spend cap stops it at $10 (`AI_IMAGE_CAP_USD`).
    - Short of 5 good images (`short`): draw more from real data. `size_photo` with dimensions you checked (the
      description's 尺寸, a figure on a photo; the API's are often the package), the height arrow only on a side-on
      photo. `box_photo` with what the description says is in the box. `features_photo`: 2-4 close-ups cropped from
      the real photos, each framing one whole detail (not a straight cut across the product), captioned only with what
      the photos or description back up. Look at each. Aim for 5-6 good images; 3-4 is enough to list; fewer than 3: drop.
-     Never AI-generate an image. No dimensions anywhere is never a
+     No dimensions anywhere is never a
      reason to drop: skip the size image and list with the weight.
      Otherwise `save_photo_verdict(variant_id, [main, ...], notes)`; several at once: `save_photo_verdicts`.
    - Anything Varun should look at (estimated dimensions, weight or price doubt, near-duplicate listings, unsure

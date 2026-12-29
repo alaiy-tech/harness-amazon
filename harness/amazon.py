@@ -1,5 +1,7 @@
+import functools
 import gzip
 import json
+import random
 import re
 import threading
 import time
@@ -9,6 +11,7 @@ import httpx
 from jsonschema import Draft202012Validator
 
 from .config import env
+from .price import unit_of
 
 IN = "A21TJRUUN4KGV"
 HOST = "https://sellingpartnerapi-eu.amazon.com"
@@ -40,7 +43,7 @@ def _signed_in():
 
 def call(method, path, params=None, json=None):
     url = HOST + path.format(seller=env("ESHWAR_SELLER_ID"))
-    for attempt in range(6):
+    for attempt in range(12):
         try:
             reply = httpx.request(method, url, params={"marketplaceIds": IN, **(params or {})}, json=json, timeout=60,
                                   headers={"x-amz-access-token": _signed_in()})
@@ -51,7 +54,7 @@ def call(method, path, params=None, json=None):
             continue
         if reply.status_code != 429:
             break
-        time.sleep(2 ** attempt)
+        time.sleep(min(2 ** attempt, 30) + random.random())  # the quota is shared by every session
     if reply.status_code == 404 and method == "GET":
         return None
     if reply.status_code >= 400:
@@ -73,9 +76,22 @@ def product_type(keywords):
     return found[0]["name"] if found else "HOME"
 
 
-def required(ptype, listing):
+@functools.cache
+def _schema(ptype):
     found = call("GET", f"/definitions/2020-09-01/productTypes/{ptype}", {"requirements": "LISTING", "locale": "en_IN"})
-    return _required(httpx.get(found["schema"]["link"]["resource"], timeout=60).json(), listing)
+    return httpx.get(found["schema"]["link"]["resource"], timeout=60).json()
+
+
+def required(ptype, listing):
+    return _required(_schema(ptype), listing)
+
+
+def missing(ptype, attributes):
+    # 90220 caught before anything is sent; Amazon takes a listing without a shipping group
+    gaps = [a for a in required(ptype, attributes) if a not in attributes and a != "merchant_shipping_group"]
+    if any(not {"length", "width", "height"} <= d.keys() for d in attributes.get("item_dimensions", [])):
+        gaps.append("item_dimensions (length, width and height)")
+    return gaps
 
 
 def _required(schema, listing):
@@ -176,8 +192,8 @@ def listing_attributes(sku, draft, brand_name, asp, image_urls):
         "model_number": _value(sku),
         "part_number": _value(sku),
         "supplier_declared_dg_hz_regulation": _value("not_applicable"),
-        "number_of_items": _value(1),
-        "unit_count": [{"value": 1.0, "type": {"value": "count", "language_tag": "en_IN"}, "marketplace_id": IN}],
+        "number_of_items": _value(unit_of(sku)[1]),
+        "unit_count": [{"value": float(unit_of(sku)[1]), "type": {"value": "count", "language_tag": "en_IN"}, "marketplace_id": IN}],
         "item_weight": [{"value": draft["weight_g"], "unit": "grams", "marketplace_id": IN}],
         "item_type_name": _text("Not Applicable"),
         "country_of_origin": _value("CN"),

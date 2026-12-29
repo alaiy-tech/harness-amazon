@@ -1,0 +1,1880 @@
+{
+ "1010000567563": {
+  "claude": "listed",
+  "why": "batch 01, 24 live",
+  "variants": [
+   "101000056756300002",
+   "101000056756300003",
+   "101000056756300004",
+   "101000056756300005",
+   "101000056756300006",
+   "101000056756300007",
+   "101000056756300008",
+   "101000056756300009"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "No brand, logo, character or Chinese print is on the sweater in A1, A2 or the B photos; the Chinese text is only in the D description images, which do not ship.",
+   "listed": [
+    "101000056756300002",
+    "101000056756300003",
+    "101000056756300004",
+    "101000056756300005",
+    "101000056756300006",
+    "101000056756300007",
+    "101000056756300008",
+    "101000056756300009"
+   ],
+   "dropped": {},
+   "usd": 0.0026965,
+   "prompt_tokens": 8800,
+   "completion_tokens": 3633,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 39.4,
+   "peak_mb": 411
+  }
+ },
+ "1010000597800": {
+  "claude": "listed",
+  "why": "batch 02, 6 live",
+  "variants": [
+   "101000059780000001",
+   "101000059780000002",
+   "101000059780000003",
+   "101000059780000004",
+   "101000059780000005",
+   "101000059780000006"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plain resin five-petal flower keychain charms with no brand, character or Chinese on the product in A or B photos; the Chinese text is only on D banners and captions.",
+   "listed": [
+    "101000059780000001",
+    "101000059780000002",
+    "101000059780000003",
+    "101000059780000005",
+    "101000059780000006"
+   ],
+   "dropped": {
+    "101000059780000004": "own photo A3 shows a purple charm, not blue"
+   },
+   "usd": 0.0039762,
+   "prompt_tokens": 10962,
+   "completion_tokens": 5760,
+   "calls": 2,
+   "text_problems": [
+    "description 893 characters"
+   ],
+   "photo_seconds": 91.4,
+   "peak_mb": 321
+  }
+ },
+ "1010000600730": {
+  "claude": "listed",
+  "why": "batch 03, 5 live",
+  "variants": [
+   "101000060073000001",
+   "101000060073000002",
+   "101000060073000003",
+   "101000060073000004",
+   "101000060073000005"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "No brand, logo or Chinese text is printed on the blanket in A1, A2 or the clean B2 photo; the supplier shop name and the '1688' marks appear only as banners or watermarks on B1 and D1.",
+   "listed": [
+    "101000060073000001",
+    "101000060073000002",
+    "101000060073000003",
+    "101000060073000004",
+    "101000060073000005"
+   ],
+   "dropped": {},
+   "usd": 0.0040913,
+   "prompt_tokens": 9458,
+   "completion_tokens": 6291,
+   "calls": 2,
+   "text_problems": [],
+   "photo_seconds": 86.4,
+   "peak_mb": 316
+  }
+ },
+ "1010000378090": {
+  "claude": "listed",
+  "why": "batch 04, 14 live",
+  "variants": [
+   "101000037809000002",
+   "101000037809000003",
+   "101000037809000004",
+   "101000037809000005",
+   "101000037809000006",
+   "101000037809000007",
+   "101000037809000008",
+   "101000037809000009"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "No brand, logo, character or Chinese is visible on the product in the A photos or the cleaned B photos; the only Chinese is in the D description images, which are not used as listing images.",
+   "listed": [
+    "101000037809000002",
+    "101000037809000003",
+    "101000037809000004",
+    "101000037809000005",
+    "101000037809000006",
+    "101000037809000007",
+    "101000037809000008",
+    "101000037809000009"
+   ],
+   "dropped": {},
+   "usd": 0.0034125,
+   "prompt_tokens": 12850,
+   "completion_tokens": 4255,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 80.6,
+   "peak_mb": 462
+  }
+ },
+ "1010000104088": {
+  "claude": "listed",
+  "why": "batch 05, 7 live",
+  "variants": [
+   "101000010408800001",
+   "101000010408800002",
+   "101000010408800003",
+   "101000010408800004",
+   "101000010408800005",
+   "101000010408800006",
+   "101000010408800007"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plain PU leather DIY card holder kit with no brand, character or Chinese on the product in the A or cleaned B photos; the Chinese only appears in D description images, which are not listing images.",
+   "listed": [
+    "101000010408800001",
+    "101000010408800002",
+    "101000010408800003",
+    "101000010408800004",
+    "101000010408800005",
+    "101000010408800006",
+    "101000010408800007"
+   ],
+   "dropped": {},
+   "usd": 0.0034475,
+   "prompt_tokens": 14175,
+   "completion_tokens": 4060,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 111.1,
+   "peak_mb": 348
+  }
+ },
+ "1010000809239": {
+  "claude": "listed",
+  "why": "batch 06, 6 live",
+  "variants": [
+   "101000080923900002",
+   "101000080923900004",
+   "101000080923900006",
+   "101000080923900008",
+   "101000080923900010",
+   "101000080923900012"
+  ],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "The photo_text and photos_dropped_by_code show a maker's name (深圳市奥特拓…有限公司) printed on the product itself in several photos, and the supplier brand field reads \"You sheng\"; this is a Chinese maker's name on the goods, which also makes it Chinese script on the product.",
+   "listed": [],
+   "dropped": {
+    "101000080923900002": "no own photo",
+    "101000080923900004": "no own photo",
+    "101000080923900006": "no own photo",
+    "101000080923900008": "no own photo",
+    "101000080923900010": "no own photo",
+    "101000080923900012": "no own photo"
+   },
+   "usd": 0.0016467,
+   "prompt_tokens": 9642,
+   "completion_tokens": 1365,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 75.7,
+   "peak_mb": 358
+  }
+ },
+ "1010000407777": {
+  "claude": "listed",
+  "why": "batch 07, 7 live",
+  "variants": [
+   "101000040777700001",
+   "101000040777700002",
+   "101000040777700003",
+   "101000040777700004",
+   "101000040777700005",
+   "101000040777700006",
+   "101000040777700008"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Product is a plain hanging toiletry bag with no brand, character, Chinese or battery on any clean photo; the 生活精致派 text on D photos and the 'fuyou' supplier field do not appear on the product itself.",
+   "listed": [
+    "101000040777700001",
+    "101000040777700002",
+    "101000040777700003",
+    "101000040777700004",
+    "101000040777700005",
+    "101000040777700006",
+    "101000040777700008"
+   ],
+   "dropped": {},
+   "usd": 0.0036801,
+   "prompt_tokens": 11756,
+   "completion_tokens": 5009,
+   "calls": 2,
+   "text_problems": [
+    "Chinese in the text"
+   ],
+   "photo_seconds": 126.7,
+   "peak_mb": 410
+  }
+ },
+ "1010000030026": {
+  "claude": "listed",
+  "why": "batch 08, 5 live",
+  "variants": [
+   "101000003002600001",
+   "101000003002600002",
+   "101000003002600003",
+   "101000003002600004",
+   "101000003002600005"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plain textured tote-style bag with no brand, character or Chinese printed on the product in the A or B photos; the Chinese appears only on the D description sheets.",
+   "listed": [
+    "101000003002600001",
+    "101000003002600002",
+    "101000003002600003",
+    "101000003002600004",
+    "101000003002600005"
+   ],
+   "dropped": {},
+   "usd": 0.0029424,
+   "prompt_tokens": 12564,
+   "completion_tokens": 3372,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 66.9,
+   "peak_mb": 394
+  }
+ },
+ "1010000524403": {
+  "claude": "listed",
+  "why": "batch 10, 5 live",
+  "variants": [
+   "101000052440300001",
+   "101000052440300002",
+   "101000052440300003",
+   "101000052440300005",
+   "101000052440300006"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Silicone honeycomb candle mold with no brand, character, Chinese text or battery on the product in the A and B photos; the supplier banner in D1 is a shop name and is ignored.",
+   "listed": [
+    "101000052440300001",
+    "101000052440300002",
+    "101000052440300003",
+    "101000052440300005",
+    "101000052440300006"
+   ],
+   "dropped": {},
+   "usd": 0.0030748,
+   "prompt_tokens": 14323,
+   "completion_tokens": 3285,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 68.8,
+   "peak_mb": 963
+  }
+ },
+ "1010000104466": {
+  "claude": "listed",
+  "why": "batch 12, 4 live",
+  "variants": [
+   "101000010446600001",
+   "101000010446600002",
+   "101000010446600003",
+   "101000010446600004"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Faux leather zip card holders with no brand, logo or character on the product; the Chinese text is on a prop card in B1 and D3, not on the item, so those photos are dropped.",
+   "listed": [
+    "101000010446600001",
+    "101000010446600002",
+    "101000010446600003",
+    "101000010446600004"
+   ],
+   "dropped": {},
+   "usd": 0.0040931,
+   "prompt_tokens": 11466,
+   "completion_tokens": 5893,
+   "calls": 2,
+   "text_problems": [
+    "description 897 characters"
+   ],
+   "photo_seconds": 95.2,
+   "peak_mb": 481
+  }
+ },
+ "1010000089883": {
+  "claude": "listed",
+  "why": "batch 13, 1 live",
+  "variants": [
+   "101000008988300006"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Black lace arm sleeve on A1 with no brand, logo, character or Chinese on the product; the Chinese text is only on the D4 colour-chart description image.",
+   "listed": [
+    "101000008988300006"
+   ],
+   "dropped": {},
+   "usd": 0.0028615,
+   "prompt_tokens": 8705,
+   "completion_tokens": 3982,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 36.1,
+   "peak_mb": 449
+  }
+ },
+ "1010000019453": {
+  "claude": "listed",
+  "why": "batch 14, 6 live",
+  "variants": [
+   "101000001945300014",
+   "101000001945300015",
+   "101000001945300017",
+   "101000001945300018",
+   "101000001945300019",
+   "101000001945300023"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "No brand, character or Chinese is printed on the bag in the A photos or the clean B2 photo; the 'Ambusher' supplier field does not appear on any product photo.",
+   "listed": [
+    "101000001945300014",
+    "101000001945300015",
+    "101000001945300017",
+    "101000001945300018",
+    "101000001945300019",
+    "101000001945300023"
+   ],
+   "dropped": {},
+   "usd": 0.0030366,
+   "prompt_tokens": 12401,
+   "completion_tokens": 3593,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 89.1,
+   "peak_mb": 450
+  }
+ },
+ "1010000289291": {
+  "claude": "listed",
+  "why": "batch 18, 2 live",
+  "variants": [
+   "101000028929100002",
+   "101000028929100016"
+  ],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "The description photo D1 is headed by the mark \"RSZSCLGC\" with a colour-dot logo above \"高端玻璃贴\", which reads as the product's own brand name rather than a generic word.",
+   "listed": [],
+   "dropped": {
+    "101000028929100002": "Own photo A1 shows a single frosted film matching the option; the product itself is dropped.",
+    "101000028929100016": "Own photo A1 shows a single frosted film matching the option; the product itself is dropped."
+   },
+   "usd": 0.0016332,
+   "prompt_tokens": 8812,
+   "completion_tokens": 1504,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 35.1,
+   "peak_mb": 561
+  }
+ },
+ "1010000841394": {
+  "claude": "listed",
+  "why": "batch 21, 21 live",
+  "variants": [
+   "101000084139400008",
+   "101000084139400009",
+   "101000084139400011",
+   "101000084139400012",
+   "101000084139400013",
+   "101000084139400014",
+   "101000084139400015",
+   "101000084139400016"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "No brand, character or Chinese is printed on the product or its packing in the A photos or the cleaned B photos; the Chinese text is only in the uncleaned D description images, which do not count.",
+   "listed": [
+    "101000084139400008",
+    "101000084139400009",
+    "101000084139400011",
+    "101000084139400012",
+    "101000084139400013",
+    "101000084139400014",
+    "101000084139400015",
+    "101000084139400016"
+   ],
+   "dropped": {},
+   "usd": 0.0029388,
+   "prompt_tokens": 10483,
+   "completion_tokens": 3781,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 103.3,
+   "peak_mb": 546
+  }
+ },
+ "1010000333310": {
+  "claude": "listed",
+  "why": "batch 22, 1 live",
+  "variants": [
+   "101000033331000002"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plastic coconut tree model set with no brand, character or Chinese printed on the trees; the shop name in the D photo footers is a watermark and is ignored.",
+   "listed": [
+    "101000033331000002"
+   ],
+   "dropped": {},
+   "usd": 0.0037175999999999997,
+   "prompt_tokens": 9826,
+   "completion_tokens": 5470,
+   "calls": 2,
+   "text_problems": [],
+   "photo_seconds": 63.0,
+   "peak_mb": 553
+  }
+ },
+ "1010000439943": {
+  "claude": "listed",
+  "why": "batch 23, 18 live",
+  "variants": [
+   "101000043994300014",
+   "101000043994300015",
+   "101000043994300016",
+   "101000043994300017"
+  ],
+  "model": {
+   "decision": "dropped",
+   "reason": "other",
+   "why": "Every variant's only own photo (A1) shows all eight colours together in one image, so no variant has a single-colour photo to list.",
+   "listed": [],
+   "dropped": {
+    "101000043994300014": "own photo A1 shows several colours together, not Blue alone",
+    "101000043994300015": "own photo A1 shows several colours together, not Green alone",
+    "101000043994300016": "own photo A1 shows several colours together, not Orange alone",
+    "101000043994300017": "own photo A1 shows several colours together, not Yellow alone"
+   },
+   "usd": 0.0017198,
+   "prompt_tokens": 11218,
+   "completion_tokens": 1196,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 60.6,
+   "peak_mb": 544
+  }
+ },
+ "1010000136206": {
+  "claude": "listed",
+  "why": "batch 25, 38 live",
+  "variants": [
+   "101000013620600004",
+   "101000013620600005",
+   "101000013620600006",
+   "101000013620600007",
+   "101000013620600008",
+   "101000013620600009",
+   "101000013620600010",
+   "101000013620600011"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Stainless steel toilet paper holder in black, gold and silver; no brand, character, Chinese or restricted feature is visible on the product in A1-A8 or B2-B4.",
+   "listed": [
+    "101000013620600004",
+    "101000013620600005",
+    "101000013620600006",
+    "101000013620600007",
+    "101000013620600008",
+    "101000013620600009",
+    "101000013620600010",
+    "101000013620600011"
+   ],
+   "dropped": {},
+   "usd": 0.0042227,
+   "prompt_tokens": 13302,
+   "completion_tokens": 5785,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 133.0,
+   "peak_mb": 405
+  }
+ },
+ "1010000567615": {
+  "claude": "listed",
+  "why": "batch 26, 60 live",
+  "variants": [
+   "101000056761500002",
+   "101000056761500003",
+   "101000056761500004",
+   "101000056761500005",
+   "101000056761500006",
+   "101000056761500007",
+   "101000056761500008",
+   "101000056761500009"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plain grey mesh dog vest with an original cartoon face print; no brand, logo, character or Chinese text on the product in A1 or the clean B photos.",
+   "listed": [
+    "101000056761500002",
+    "101000056761500003",
+    "101000056761500004",
+    "101000056761500005",
+    "101000056761500006",
+    "101000056761500007",
+    "101000056761500008",
+    "101000056761500009"
+   ],
+   "dropped": {},
+   "usd": 0.0035253,
+   "prompt_tokens": 10938,
+   "completion_tokens": 4863,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 75.4,
+   "peak_mb": 901
+  }
+ },
+ "1010000458680": {
+  "claude": "listed",
+  "why": "batch 27, 3 live",
+  "variants": [
+   "101000045868000002",
+   "101000045868000003",
+   "101000045868000004"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "The LAURENCLAY logo sits in the top-left corner of the A and B photos on plain background, clear of the hat, so it is a corner watermark rather than a mark on the product.",
+   "listed": [
+    "101000045868000002",
+    "101000045868000003",
+    "101000045868000004"
+   ],
+   "dropped": {},
+   "usd": 0.0035313000000000002,
+   "prompt_tokens": 8938,
+   "completion_tokens": 5275,
+   "calls": 2,
+   "text_problems": [],
+   "photo_seconds": 40.0,
+   "peak_mb": 399
+  }
+ },
+ "1010000585006": {
+  "claude": "listed",
+  "why": "batch 29, 5 live",
+  "variants": [
+   "101000058500600013",
+   "101000058500600021",
+   "101000058500600025",
+   "101000058500600053",
+   "101000058500600085"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Mesh underwear and trouser organiser boxes with no brand, character or Chinese on the product in A1 to A4; the Chinese and text overlays are on the B and D photos only.",
+   "listed": [
+    "101000058500600013",
+    "101000058500600021",
+    "101000058500600053"
+   ],
+   "dropped": {
+    "101000058500600025": "Own photo A3 appears to show a 7-compartment beige-frame box, not the 11-grid socks box its option names.",
+    "101000058500600085": "no own photo"
+   },
+   "usd": 0.003001,
+   "prompt_tokens": 9615,
+   "completion_tokens": 4079,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 89.1,
+   "peak_mb": 406
+  }
+ },
+ "1010000022541": {
+  "claude": "listed",
+  "why": "batch 01, 19 live",
+  "variants": [
+   "101000002254100001",
+   "101000002254100002",
+   "101000002254100003",
+   "101000002254100005",
+   "101000002254100006",
+   "101000002254100007",
+   "101000002254100011",
+   "101000002254100012"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plain solid-colour hoodie with no brand, character or Chinese printed on the garment in A1, A2, B1 or B3; the Chinese text sits only on the photos and description sheets.",
+   "listed": [
+    "101000002254100001",
+    "101000002254100002",
+    "101000002254100003",
+    "101000002254100005",
+    "101000002254100006",
+    "101000002254100007",
+    "101000002254100011",
+    "101000002254100012"
+   ],
+   "dropped": {},
+   "usd": 0.0031816,
+   "prompt_tokens": 9366,
+   "completion_tokens": 4490,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 70.5,
+   "peak_mb": 495
+  }
+ },
+ "1010000152146": {
+  "claude": "listed",
+  "why": "batch 02, 4 live",
+  "variants": [
+   "101000015214600005",
+   "101000015214600006",
+   "101000015214600007",
+   "101000015214600008"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Beaded plumeria keychain with no brand, character or Chinese on the product itself; the 'Line Art' and 'Island' text sits on paper and book props in B1 and B4, and the Chinese on the scale in D2 is not on the product.",
+   "listed": [
+    "101000015214600005",
+    "101000015214600006",
+    "101000015214600007",
+    "101000015214600008"
+   ],
+   "dropped": {},
+   "usd": 0.0041469,
+   "prompt_tokens": 11234,
+   "completion_tokens": 6047,
+   "calls": 2,
+   "text_problems": [],
+   "photo_seconds": 60.8,
+   "peak_mb": 920
+  }
+ },
+ "1010000478698": {
+  "claude": "listed",
+  "why": "batch 03, 19 live",
+  "variants": [
+   "101000047869800001",
+   "101000047869800002",
+   "101000047869800004",
+   "101000047869800005",
+   "101000047869800006",
+   "101000047869800008",
+   "101000047869800009",
+   "101000047869800010"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "No brand, character or Chinese sits on the product in the A photos; the SHINE name is on a background magazine, and the Chinese text is on the supplier's sheets and background, not the bed.",
+   "listed": [
+    "101000047869800001",
+    "101000047869800002",
+    "101000047869800004",
+    "101000047869800005",
+    "101000047869800006",
+    "101000047869800008",
+    "101000047869800009",
+    "101000047869800010"
+   ],
+   "dropped": {},
+   "usd": 0.0032293,
+   "prompt_tokens": 12153,
+   "completion_tokens": 4028,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 87.9,
+   "peak_mb": 381
+  }
+ },
+ "1010000370403": {
+  "claude": "listed",
+  "why": "batch 04, 8 live",
+  "variants": [
+   "101000037040300001",
+   "101000037040300002",
+   "101000037040300003",
+   "101000037040300019",
+   "101000037040300020",
+   "101000037040300021",
+   "101000037040300023",
+   "101000037040300024"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Photos show a plain elastic running waist bag with no brand, character or Chinese on the product; the Chinese captions on B photos were cleaned by code.",
+   "listed": [
+    "101000037040300001",
+    "101000037040300002",
+    "101000037040300003",
+    "101000037040300019",
+    "101000037040300020",
+    "101000037040300021",
+    "101000037040300023",
+    "101000037040300024"
+   ],
+   "dropped": {},
+   "usd": 0.002992,
+   "prompt_tokens": 8925,
+   "completion_tokens": 4199,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 114.2,
+   "peak_mb": 116
+  }
+ },
+ "1010000513128": {
+  "claude": "listed",
+  "why": "batch 06, 19 live",
+  "variants": [
+   "101000051312800075",
+   "101000051312800076",
+   "101000051312800081",
+   "101000051312800082",
+   "101000051312800251",
+   "101000051312800252",
+   "101000051312800254",
+   "101000051312800255"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plain pastel ruled-paper notebook with no brand, character or Chinese printed on the product in A1, A2 or B1; the Zhongheng name appears only as a company banner in D1.",
+   "listed": [
+    "101000051312800081",
+    "101000051312800255"
+   ],
+   "dropped": {
+    "101000051312800075": "no own photo",
+    "101000051312800076": "no own photo",
+    "101000051312800082": "no own photo",
+    "101000051312800251": "no own photo",
+    "101000051312800252": "no own photo",
+    "101000051312800254": "no own photo"
+   },
+   "usd": 0.0043376,
+   "prompt_tokens": 11511,
+   "completion_tokens": 6373,
+   "calls": 2,
+   "text_problems": [
+    "Chinese in the text"
+   ],
+   "photo_seconds": 89.1,
+   "peak_mb": 388
+  }
+ },
+ "1010000319787": {
+  "claude": "listed",
+  "why": "batch 07, 8 live",
+  "variants": [
+   "101000031978700010",
+   "101000031978700011",
+   "101000031978700012",
+   "101000031978700013",
+   "101000031978700015",
+   "101000031978700016",
+   "101000031978700017",
+   "101000031978700018"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Product bags show no brand, character or Chinese on the bags in A1-A4 or the cleaned B photos; the Chinese zipper label was painted out by code.",
+   "listed": [
+    "101000031978700010",
+    "101000031978700011",
+    "101000031978700012",
+    "101000031978700013",
+    "101000031978700015",
+    "101000031978700016",
+    "101000031978700017",
+    "101000031978700018"
+   ],
+   "dropped": {},
+   "usd": 0.0046143,
+   "prompt_tokens": 12783,
+   "completion_tokens": 6672,
+   "calls": 2,
+   "text_problems": [
+    "Chinese in the text"
+   ],
+   "photo_seconds": 72.1,
+   "peak_mb": 582
+  }
+ },
+ "1010000034545": {
+  "claude": "listed",
+  "why": "batch 08, 1 live",
+  "variants": [
+   "101000003454500002"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "No brand, logo, character or Chinese print is visible on the bag or its pouch in A1, B1-B4 or D1-D8; the 'Fimi' supplier field does not appear on any photo.",
+   "listed": [
+    "101000003454500002"
+   ],
+   "dropped": {},
+   "usd": 0.0038946,
+   "prompt_tokens": 8716,
+   "completion_tokens": 6046,
+   "calls": 2,
+   "text_problems": [
+    "Chinese in the text"
+   ],
+   "photo_seconds": 31.8,
+   "peak_mb": 372
+  }
+ },
+ "1010000154973": {
+  "claude": "listed",
+  "why": "batch 10, 4 live",
+  "variants": [
+   "101000015497300001",
+   "101000015497300002",
+   "101000015497300004",
+   "101000015497300005"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Embroidered towel-fabric applique patches with no brand, character or Chinese on the product itself; the Chinese shop name appears only as a watermark on B1, B2 and B4 and on the D photos.",
+   "listed": [
+    "101000015497300001",
+    "101000015497300002",
+    "101000015497300004",
+    "101000015497300005"
+   ],
+   "dropped": {},
+   "usd": 0.0050469,
+   "prompt_tokens": 10074,
+   "completion_tokens": 8079,
+   "calls": 2,
+   "text_problems": [
+    "Chinese in the text"
+   ],
+   "photo_seconds": 98.1,
+   "peak_mb": 862
+  }
+ },
+ "1010000529691": {
+  "claude": "listed",
+  "why": "batch 12, 4 live",
+  "variants": [
+   "101000052969100001",
+   "101000052969100002",
+   "101000052969100003",
+   "101000052969100004"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plain printed canvas coin purses with a metal clasp; no brand, character, Chinese or battery on the product. The Chinese banner in D1-D8 is the shop's footer, which is ignored.",
+   "listed": [
+    "101000052969100001",
+    "101000052969100002",
+    "101000052969100003",
+    "101000052969100004"
+   ],
+   "dropped": {},
+   "usd": 0.0030372,
+   "prompt_tokens": 10297,
+   "completion_tokens": 4015,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 53.4,
+   "peak_mb": 292
+  }
+ },
+ "1010000583134": {
+  "claude": "listed",
+  "why": "batch 13, 14 live",
+  "variants": [
+   "101000058313400004",
+   "101000058313400005",
+   "101000058313400006",
+   "101000058313400007",
+   "101000058313400008",
+   "101000058313400009",
+   "101000058313400010",
+   "101000058313400011"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plain gradient ice-silk arm sleeves with no brand, character or Chinese on the product in photos A1, A2 and B1; the D1 and D6 customisation examples show other customers' logos and cartoons, not this product.",
+   "listed": [
+    "101000058313400009",
+    "101000058313400010"
+   ],
+   "dropped": {
+    "101000058313400004": "no own photo",
+    "101000058313400005": "no own photo",
+    "101000058313400006": "no own photo",
+    "101000058313400007": "no own photo",
+    "101000058313400008": "no own photo",
+    "101000058313400011": "no own photo"
+   },
+   "usd": 0.0027018,
+   "prompt_tokens": 9598,
+   "completion_tokens": 3484,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 76.4,
+   "peak_mb": 421
+  }
+ },
+ "1010000583457": {
+  "claude": "listed",
+  "why": "batch 14, 7 live",
+  "variants": [
+   "101000058345700001",
+   "101000058345700002",
+   "101000058345700004",
+   "101000058345700005",
+   "101000058345700006",
+   "101000058345700008",
+   "101000058345700010"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "No brand, character, Chinese print or restricted item is on the product in A1–A7 or B1–B5; CYCLE ZONE appears only as a shop logo on D1 thumbnails and a factory banner on D4, which are ignored.",
+   "listed": [
+    "101000058345700001",
+    "101000058345700002",
+    "101000058345700004",
+    "101000058345700005",
+    "101000058345700006"
+   ],
+   "dropped": {
+    "101000058345700008": "own photo A6 shows several colours and items together (blue and black), not the 4-piece set alone",
+    "101000058345700010": "own photo A7 shows several colours and items together (blue brush and black chain washer and scraper)"
+   },
+   "usd": 0.0035229,
+   "prompt_tokens": 13149,
+   "completion_tokens": 4416,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 105.9,
+   "peak_mb": 424
+  }
+ },
+ "1010000450777": {
+  "claude": "dropped",
+  "reason": "character",
+  "why": "colouring tote bags: children's activity with character drawings (L19)",
+  "variants": [
+   "101000045077700001",
+   "101000045077700005",
+   "101000045077700009",
+   "101000045077700013",
+   "101000045077700017",
+   "101000045077700021",
+   "101000045077700025",
+   "101000045077700029",
+   "101000045077700033",
+   "101000045077700037"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "restricted",
+   "why": "This is a DIY colouring tote for children: D3 says age 3+ and D2 calls it a 'DIY colouring bag' for kids, which falls under the children's colouring or craft kit restriction.",
+   "listed": [],
+   "dropped": {
+    "101000045077700001": "product dropped",
+    "101000045077700005": "product dropped",
+    "101000045077700009": "product dropped",
+    "101000045077700013": "product dropped",
+    "101000045077700017": "product dropped",
+    "101000045077700021": "product dropped",
+    "101000045077700025": "product dropped",
+    "101000045077700029": "product dropped",
+    "101000045077700033": "product dropped",
+    "101000045077700037": "product dropped"
+   },
+   "usd": 0.0022273,
+   "prompt_tokens": 14598,
+   "completion_tokens": 1535,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 131.8,
+   "peak_mb": 393
+  }
+ },
+ "1010000448492": {
+  "claude": "dropped",
+  "reason": "brand",
+  "why": "elastic shoelaces: SOMA in description images (L29)",
+  "variants": [
+   "101000044849200001",
+   "101000044849200003",
+   "101000044849200005",
+   "101000044849200007",
+   "101000044849200009",
+   "101000044849200011",
+   "101000044849200013",
+   "101000044849200015",
+   "101000044849200017",
+   "101000044849200019"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "The supplier's own name \"SOMA懒人鞋带\" heads description photo D5 as the product's name, and the title and supplier brand field both read SOMA.",
+   "listed": [],
+   "dropped": {
+    "101000044849200001": "product dropped (brand)",
+    "101000044849200003": "product dropped (brand)",
+    "101000044849200005": "product dropped (brand)",
+    "101000044849200007": "product dropped (brand)",
+    "101000044849200009": "product dropped (brand)",
+    "101000044849200011": "product dropped (brand)",
+    "101000044849200013": "product dropped (brand)",
+    "101000044849200015": "product dropped (brand)",
+    "101000044849200017": "product dropped (brand)",
+    "101000044849200019": "product dropped (brand)"
+   },
+   "usd": 0.0020291,
+   "prompt_tokens": 14606,
+   "completion_tokens": 1137,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 135.9,
+   "peak_mb": 527
+  }
+ },
+ "1010000527968": {
+  "claude": "dropped",
+  "reason": "brand",
+  "why": "YINYUAN medallion on crossbody bags (L8e6dbc)",
+  "variants": [
+   "101000052796800001",
+   "101000052796800011",
+   "101000052796800021",
+   "101000052796800035",
+   "101000052796800055",
+   "101000052796800075",
+   "101000052796800094",
+   "101000052796800104",
+   "101000052796800114",
+   "101000052796800124"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "Every variant carries a round rubber logo patch (star emblem with lettering around the rim) on the front flap, visible in A2, A4, A6, A10 and B2 to B5.",
+   "listed": [],
+   "dropped": {
+    "101000052796800001": "Logo patch on the front flap in A1 and A2 (round star emblem with lettering); product-level brand drop applies.",
+    "101000052796800011": "Logo patch on the front flap in A2; product-level brand drop applies.",
+    "101000052796800021": "Logo patch on the front flap in A3; product-level brand drop applies.",
+    "101000052796800035": "Logo patch on the front flap in A4; product-level brand drop applies.",
+    "101000052796800055": "Logo patch on the front flap in A5; product-level brand drop applies.",
+    "101000052796800075": "Logo patch on the front flap in A6; product-level brand drop applies.",
+    "101000052796800094": "Logo patch on the front flap in A7; product-level brand drop applies.",
+    "101000052796800104": "Logo patch on the front flap in A8; product-level brand drop applies.",
+    "101000052796800114": "Logo patch on the front flap in A9 area; product-level brand drop applies.",
+    "101000052796800124": "Logo patch on the front flap in A10; product-level brand drop applies."
+   },
+   "usd": 0.0022223,
+   "prompt_tokens": 14638,
+   "completion_tokens": 1517,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 167.1,
+   "peak_mb": 496
+  }
+ },
+ "1010000471081": {
+  "claude": "dropped",
+  "reason": "brand",
+  "why": "metal name plate on mini handbags (L8e6dbc)",
+  "variants": [
+   "101000047108100001",
+   "101000047108100002",
+   "101000047108100003",
+   "101000047108100004",
+   "101000047108100005",
+   "101000047108100006",
+   "101000047108100007",
+   "101000047108100009",
+   "101000047108100010",
+   "101000047108100011"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "The plaid on A3, A5 and B1 is a look-alike of the Burberry-style house check, and the oval metal plate on the front of every bag (A1 to A10) carries small text that could not be confirmed as unbranded.",
+   "listed": [],
+   "dropped": {
+    "101000047108100001": "product dropped: clover monogram pattern on A1 is a possible look-alike of a famous monogram; metal plate unverified",
+    "101000047108100002": "product dropped: clover pattern on A2 and metal plate with unverified text",
+    "101000047108100003": "product dropped: house-check plaid on A3 is a look-alike of a famous designer pattern; metal plate unverified",
+    "101000047108100004": "product dropped: metal plate with unverified text on A4 group shot",
+    "101000047108100005": "product dropped: black and white plaid on A5 is a house-check look-alike; metal plate unverified",
+    "101000047108100006": "product dropped: metal plate with unverified text on A6",
+    "101000047108100007": "product dropped: metal plate with unverified text on A7",
+    "101000047108100009": "product dropped: metal plate with unverified text on A8",
+    "101000047108100010": "product dropped: metal plate with unverified text on A9",
+    "101000047108100011": "product dropped: metal plate with unverified text on A10"
+   },
+   "usd": 0.0021081,
+   "prompt_tokens": 12066,
+   "completion_tokens": 1803,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 104.1,
+   "peak_mb": 346
+  }
+ },
+ "1010000026736": {
+  "claude": "dropped",
+  "reason": "brand",
+  "why": "DINYU on running belts (L8e6dbc)",
+  "variants": [
+   "101000002673600001",
+   "101000002673600004",
+   "101000002673600007",
+   "101000002673600010",
+   "101000002673600013",
+   "101000002673600016",
+   "101000002673600019",
+   "101000002673600022",
+   "101000002673600025",
+   "101000002673600028"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "The name \"DINYU\" is printed on the product's grey side tab in the A photos and on the rubber/leather patch shown in D8 (\"Dinyu\"), so the branded product cannot be relisted under our brand.",
+   "listed": [],
+   "dropped": {
+    "101000002673600001": "Brand name DINYU on the product (A1 side tab)",
+    "101000002673600004": "Brand name DINYU on the product (A2 side tab)",
+    "101000002673600007": "Brand name DINYU on the product (A3 side tab)",
+    "101000002673600010": "Brand name DINYU on the product (A4 side tab)",
+    "101000002673600013": "Brand name DINYU on the product (A5 side tab)",
+    "101000002673600016": "Brand name DINYU on the product (A6 side tab)",
+    "101000002673600019": "Brand name DINYU on the product (A7 side tab)",
+    "101000002673600022": "Brand name DINYU on the product (A8 side tab)",
+    "101000002673600025": "Brand name DINYU on the product (A9 side tab)",
+    "101000002673600028": "Brand name DINYU on the product (A10 side tab)"
+   },
+   "usd": 0.0018047,
+   "prompt_tokens": 12467,
+   "completion_tokens": 1116,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 116.4,
+   "peak_mb": 406
+  }
+ },
+ "1010000021302": {
+  "claude": "dropped",
+  "reason": "brand",
+  "why": "PETCIRCLE pet clothes, also no depth (Lee8e6d)",
+  "variants": [
+   "101000002130200001",
+   "101000002130200039",
+   "101000002130200076",
+   "101000002130200116",
+   "101000002130200154",
+   "101000002130200193",
+   "101000002130200231",
+   "101000002130200268",
+   "101000002130200311",
+   "101000002130200354"
+  ],
+  "live": [],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Denim pet jackets with embroidered or patch designs and no Chinese, character or battery on the product; the shop name TCIRCLE in the D1 footer is ignored.",
+   "listed": [
+    "101000002130200001",
+    "101000002130200039",
+    "101000002130200116",
+    "101000002130200154",
+    "101000002130200193",
+    "101000002130200231",
+    "101000002130200268",
+    "101000002130200311",
+    "101000002130200354"
+   ],
+   "dropped": {
+    "101000002130200076": "Own photo A3 shows a leather patch on the lower back that may carry a maker's name, which could not be confirmed at this size."
+   },
+   "usd": 0.0035038,
+   "prompt_tokens": 14093,
+   "completion_tokens": 4189,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 155.8,
+   "peak_mb": 496
+  }
+ },
+ "1010000021795": {
+  "claude": "dropped",
+  "reason": "brand",
+  "why": "LV/Burberry-style collars (L1a0265)",
+  "variants": [
+   "101000002179500001",
+   "101000002179500002",
+   "101000002179500003",
+   "101000002179500004",
+   "101000002179500005",
+   "101000002179500006",
+   "101000002179500007",
+   "101000002179500008",
+   "101000002179500009",
+   "101000002179500010"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "The collars and leashes copy famous designer patterns: a monogram canvas with flower motifs (B1, D2, A8 GG-style, A1 plaid, A3/A7 house-check style), and A4/D7 carry a 'DOTE ON' leather tag that reads as a brand name on the product.",
+   "listed": [],
+   "dropped": {
+    "101000002179500001": "Product dropped: plaid pattern is a copy of a famous designer check (A1).",
+    "101000002179500002": "Product dropped: plaid pattern is a copy of a famous designer check (A2).",
+    "101000002179500003": "Product dropped: checked pattern is a look-alike of a famous house check (A1 variant, own photo A1).",
+    "101000002179500004": "Product dropped: pattern is a look-alike of a designer print (A2 variant, own photo A2).",
+    "101000002179500005": "Product dropped: dark gray plaid is a copy of a famous house check (A3).",
+    "101000002179500006": "Product dropped: flower print on the tag and set is a designer look-alike (A4).",
+    "101000002179500007": "Product dropped: off-white plaid is a copy of a famous house check (A5).",
+    "101000002179500008": "Product dropped: brown monogram flowers are a copy of a famous monogram canvas (A6).",
+    "101000002179500009": "Product dropped: dark coffee check is a look-alike of a famous house check (A7).",
+    "101000002179500010": "Product dropped: GG-style print is a copy of a famous designer pattern (A8)."
+   },
+   "usd": 0.0017114,
+   "prompt_tokens": 10139,
+   "completion_tokens": 1395,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 65.4,
+   "peak_mb": 908
+  }
+ },
+ "1010000021925": {
+  "claude": "dropped",
+  "reason": "chinese",
+  "why": "bow ties carry a Chinese charm (L362ec4)",
+  "variants": [
+   "101000002192500001",
+   "101000002192500003",
+   "101000002192500005",
+   "101000002192500007",
+   "101000002192500009",
+   "101000002192500011",
+   "101000002192500013",
+   "101000002192500015",
+   "101000002192500017",
+   "101000002192500019"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "chinese",
+   "why": "The gold pendant on the bow carries the Chinese character 囍 (double happiness), visible on A1-A4 and B1, and it ships on every variant.",
+   "listed": [],
+   "dropped": {
+    "101000002192500001": "Pendant carries the Chinese character 囍 (A1)",
+    "101000002192500003": "Pendant carries the Chinese character 囍 (A1)",
+    "101000002192500005": "Pendant carries the Chinese character 囍 (A2)",
+    "101000002192500007": "Pendant carries the Chinese character 囍 (A3)",
+    "101000002192500009": "Pendant carries the Chinese character 囍 (A3)",
+    "101000002192500011": "Pendant carries the Chinese character 囍 (A4)",
+    "101000002192500013": "Pendant carries the Chinese character 囍 (A3)",
+    "101000002192500015": "Pendant carries the Chinese character 囍 (A4)",
+    "101000002192500017": "Pendant carries the Chinese character 囍 (A3)",
+    "101000002192500019": "Pendant carries the Chinese character 囍 (A4)"
+   },
+   "usd": 0.002017,
+   "prompt_tokens": 11630,
+   "completion_tokens": 1708,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 131.7,
+   "peak_mb": 397
+  }
+ },
+ "1010000067437": {
+  "claude": "dropped",
+  "reason": "brand",
+  "why": "sewn leather logo patch on the product (ledger 03)",
+  "variants": [
+   "101000006743700001",
+   "101000006743700009",
+   "101000006743700017",
+   "101000006743700025",
+   "101000006743700033",
+   "101000006743700041",
+   "101000006743700049",
+   "101000006743700057",
+   "101000006743700065",
+   "101000006743700073"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "Every variant's photo (A1 to A10) shows a sewn brown leather tag with a printed emblem and small lettering on the basket, and the same tag appears in B1 to B5 and D1 to D8.",
+   "listed": [],
+   "dropped": {
+    "101000006743700001": "product dropped: leather tag with emblem on the product",
+    "101000006743700009": "product dropped: leather tag with emblem on the product",
+    "101000006743700017": "product dropped: leather tag with emblem on the product",
+    "101000006743700025": "product dropped: leather tag with emblem on the product",
+    "101000006743700033": "product dropped: leather tag with emblem on the product",
+    "101000006743700041": "product dropped: leather tag with emblem on the product",
+    "101000006743700049": "product dropped: leather tag with emblem on the product",
+    "101000006743700057": "product dropped: leather tag with emblem on the product",
+    "101000006743700065": "product dropped: leather tag with emblem on the product",
+    "101000006743700073": "product dropped: leather tag with emblem on the product"
+   },
+   "usd": 0.0022884,
+   "prompt_tokens": 14209,
+   "completion_tokens": 1735,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 96.4,
+   "peak_mb": 359
+  }
+ },
+ "1010000462031": {
+  "claude": "dropped",
+  "reason": "brand-partial",
+  "why": "lunch bags: panda LUNCH BAG patch reads BRIVILAS, those colours drop (L30)",
+  "variants": [
+   "101000046203100001",
+   "101000046203100008",
+   "101000046203100015",
+   "101000046203100022",
+   "101000046203100029",
+   "101000046203100036",
+   "101000046203100043",
+   "101000046203100050",
+   "101000046203100057",
+   "101000046203100064"
+  ],
+  "live": [],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Listable after dropping variants whose own photos show the BRIVILAS print or patch (A2, A6, A8); the remaining variants carry no brand, character or Chinese on the product.",
+   "listed": [
+    "101000046203100001",
+    "101000046203100015",
+    "101000046203100029",
+    "101000046203100036",
+    "101000046203100050",
+    "101000046203100064"
+   ],
+   "dropped": {
+    "101000046203100008": "BRIVILAS brand patch on the product in own photo A2",
+    "101000046203100022": "no own photo",
+    "101000046203100043": "BRIVILAS brand patch on the product in own photo A6",
+    "101000046203100057": "BRIVILAS brand printed on the product in own photo A8"
+   },
+   "usd": 0.0045855,
+   "prompt_tokens": 15215,
+   "completion_tokens": 6128,
+   "calls": 2,
+   "text_problems": [],
+   "photo_seconds": 110.3,
+   "peak_mb": 372
+  }
+ },
+ "1010000031475": {
+  "claude": "dropped",
+  "reason": "brand-partial",
+  "why": "jute totes: drop Hello Kitty, Mickey, BYLLA, Merci, PaiPaiSong prints (Ld3382e)",
+  "variants": [
+   "101000003147500015",
+   "101000003147500016",
+   "101000003147500023",
+   "101000003147500037",
+   "101000003147500038",
+   "101000003147500039",
+   "101000003147500041",
+   "101000003147500042",
+   "101000003147500001",
+   "101000003147500004",
+   "101000003147500007",
+   "101000003147500010",
+   "101000003147500013",
+   "101000003147500018",
+   "101000003147500021",
+   "101000003147500025",
+   "101000003147500028",
+   "101000003147500031",
+   "101000003147500034",
+   "101000003147500040"
+  ],
+  "live": [
+   "101000003147500015",
+   "101000003147500016",
+   "101000003147500023",
+   "101000003147500037",
+   "101000003147500038",
+   "101000003147500039",
+   "101000003147500041",
+   "101000003147500042"
+  ],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Variants with Snoopy (A1), Mickey (A13) and a Pochacco-style dog (A11) are dropped, and B1 shows a BYLLA name on the product, so that photo is dropped; the remaining plain or generic designs are listable.",
+   "listed": [
+    "101000003147500004",
+    "101000003147500007",
+    "101000003147500010",
+    "101000003147500013",
+    "101000003147500015",
+    "101000003147500016",
+    "101000003147500018",
+    "101000003147500021",
+    "101000003147500023",
+    "101000003147500028",
+    "101000003147500037",
+    "101000003147500038",
+    "101000003147500039",
+    "101000003147500040",
+    "101000003147500041",
+    "101000003147500042"
+   ],
+   "dropped": {
+    "101000003147500001": "Snoopy character on own photo A1",
+    "101000003147500025": "Pochacco-style dog character on own photo A11",
+    "101000003147500031": "Snoopy character; own photo A1 is the Snoopy bag",
+    "101000003147500034": "Mickey character on own photo A13"
+   },
+   "usd": 0.0041702,
+   "prompt_tokens": 13232,
+   "completion_tokens": 5694,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 144.6,
+   "peak_mb": 357
+  }
+ },
+ "1010000140508": {
+  "claude": "dropped",
+  "reason": "photos",
+  "why": "supplier 3D renders only (ledger 03)",
+  "variants": [
+   "101000014050800001",
+   "101000014050800002",
+   "101000014050800003",
+   "101000014050800004",
+   "101000014050800005",
+   "101000014050800006",
+   "101000014050800007",
+   "101000014050800008",
+   "101000014050800009",
+   "101000014050800010"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "The D5 product information table lists the brand as \"BULUS/布鲁仕\" for this product, and the supplier brand field reads \"Brosh\"; a brand named for the product means it cannot be listed under our brand.",
+   "listed": [],
+   "dropped": {
+    "101000014050800001": "no own photo",
+    "101000014050800002": "no own photo",
+    "101000014050800003": "no own photo",
+    "101000014050800004": "no own photo",
+    "101000014050800005": "no own photo",
+    "101000014050800006": "no own photo",
+    "101000014050800007": "no own photo",
+    "101000014050800008": "no own photo",
+    "101000014050800009": "no own photo",
+    "101000014050800010": "no own photo"
+   },
+   "usd": 0.0016084,
+   "prompt_tokens": 8974,
+   "completion_tokens": 1422,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 72.7,
+   "peak_mb": 456
+  }
+ },
+ "1010000447966": {
+  "claude": "dropped",
+  "reason": "photos",
+  "why": "variant photos show a different product from the gallery (ledger 12)",
+  "variants": [
+   "101000044796600001",
+   "101000044796600002",
+   "101000044796600003",
+   "101000044796600004",
+   "101000044796600005",
+   "101000044796600006",
+   "101000044796600007",
+   "101000044796600008"
+  ],
+  "live": [],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Listable coin purse; the only brand-like text (XMYB, RETRO MAN BAG SHOP, Jun&Fei Studio) is a watermark stamped on B1, B3, B5, not on the product, and no Chinese is printed on the product.",
+   "listed": [
+    "101000044796600001",
+    "101000044796600002",
+    "101000044796600003",
+    "101000044796600004"
+   ],
+   "dropped": {
+    "101000044796600005": "own photo A5 shows a long envelope wallet in black, not this coin purse in brown",
+    "101000044796600006": "own photo A6 shows a long envelope wallet, not this coin purse",
+    "101000044796600007": "own photo A7 shows a long envelope wallet, not this coin purse",
+    "101000044796600008": "own photo A8 shows a long envelope wallet, not this coin purse"
+   },
+   "usd": 0.0030296,
+   "prompt_tokens": 12606,
+   "completion_tokens": 3538,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 99.7,
+   "peak_mb": 346
+  }
+ },
+ "1010000015303": {
+  "claude": "dropped",
+  "reason": "photos",
+  "why": "table runners drawn over a table, no white main (L19)",
+  "variants": [
+   "101000001530300001",
+   "101000001530300025",
+   "101000001530300049",
+   "101000001530300073",
+   "101000001530300097",
+   "101000001530300121",
+   "101000001530300145",
+   "101000001530300169",
+   "101000001530300193",
+   "101000001530300217"
+  ],
+  "live": [],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Christmas table runner photos (A1-A10, B2) show only seasonal prints with no brand, character or Chinese on the product itself.",
+   "listed": [
+    "101000001530300001",
+    "101000001530300025",
+    "101000001530300049",
+    "101000001530300073",
+    "101000001530300097",
+    "101000001530300121",
+    "101000001530300145",
+    "101000001530300169",
+    "101000001530300193",
+    "101000001530300217"
+   ],
+   "dropped": {},
+   "usd": 0.0048634,
+   "prompt_tokens": 13194,
+   "completion_tokens": 7088,
+   "calls": 2,
+   "text_problems": [
+    "Chinese in the text"
+   ],
+   "photo_seconds": 138.5,
+   "peak_mb": 460
+  }
+ },
+ "1010000580433": {
+  "claude": "dropped",
+  "reason": "photos",
+  "why": "bed sheets shot with pillows and toys, no main (L19)",
+  "variants": [
+   "101000058043300001",
+   "101000058043300040",
+   "101000058043300079",
+   "101000058043300118",
+   "101000058043300157",
+   "101000058043300196",
+   "101000058043300235",
+   "101000058043300274",
+   "101000058043300313",
+   "101000058043300352"
+  ],
+  "live": [],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Plain solid and checked cotton-blend flat sheets with pillowcases; the only character print (A9) is on its own variant, and no brand or Chinese text is on the shipped goods.",
+   "listed": [
+    "101000058043300001",
+    "101000058043300040",
+    "101000058043300079",
+    "101000058043300157",
+    "101000058043300196",
+    "101000058043300274",
+    "101000058043300352"
+   ],
+   "dropped": {
+    "101000058043300118": "A4 shows a yellow flat sheet on a bed, but the option is one pillowcase pair only.",
+    "101000058043300235": "Option says Jade colour but A7 shows a pink sheet, so the photo does not match the option.",
+    "101000058043300313": "A9 shows a cartoon character print (cat-character pattern on the sheet), which is a character design."
+   },
+   "usd": 0.0035747,
+   "prompt_tokens": 13537,
+   "completion_tokens": 4442,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 118.2,
+   "peak_mb": 414
+  }
+ },
+ "1010000015250": {
+  "claude": "dropped",
+  "reason": "photos",
+  "why": "marble wall film shown as room plus swatch (L19)",
+  "variants": [
+   "101000001525000001",
+   "101000001525000035",
+   "101000001525000069",
+   "101000001525000103",
+   "101000001525000137",
+   "101000001525000171",
+   "101000001525000205",
+   "101000001525000239",
+   "101000001525000273",
+   "101000001525000307"
+  ],
+  "live": [],
+  "model": {
+   "decision": "dropped",
+   "reason": "brand",
+   "why": "The supplier brand 橙萤家饰 (Orange fluorite, CHENYINGJIAJU) heads description photo D2 as the product's own brand name, matching the supplier_brand_field, and also appears in D4 and D5.",
+   "listed": [],
+   "dropped": {
+    "101000001525000001": "product dropped for brand",
+    "101000001525000035": "product dropped for brand",
+    "101000001525000069": "product dropped for brand",
+    "101000001525000103": "product dropped for brand",
+    "101000001525000137": "product dropped for brand",
+    "101000001525000171": "product dropped for brand",
+    "101000001525000205": "product dropped for brand",
+    "101000001525000239": "product dropped for brand",
+    "101000001525000273": "product dropped for brand",
+    "101000001525000307": "product dropped for brand"
+   },
+   "usd": 0.0019323,
+   "prompt_tokens": 11883,
+   "completion_tokens": 1488,
+   "calls": 1,
+   "text_problems": [],
+   "photo_seconds": 152.1,
+   "peak_mb": 415
+  }
+ },
+ "1010000577430": {
+  "claude": "dropped",
+  "reason": "photos",
+  "why": "vest: only a group photo and dog shots (L30ab53)",
+  "variants": [
+   "101000057743000002",
+   "101000057743000019",
+   "101000057743000034",
+   "101000057743000052",
+   "101000057743000068",
+   "101000057743000087",
+   "101000057743000101",
+   "101000057743000114",
+   "101000057743000132",
+   "101000057743000145"
+  ],
+  "live": [],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "Real photos of the listed vests show plain prints and no brand or Chinese on the variants' own photos; the unicorn variant is dropped separately for its printed name.",
+   "listed": [
+    "101000057743000002",
+    "101000057743000019",
+    "101000057743000034",
+    "101000057743000052",
+    "101000057743000087",
+    "101000057743000101",
+    "101000057743000114",
+    "101000057743000132",
+    "101000057743000145"
+   ],
+   "dropped": {
+    "101000057743000068": "Own photo A5 shows the printed name 'Little UNICORN' on the vest, which is a brand-like name on the product."
+   },
+   "usd": 0.0052077,
+   "prompt_tokens": 12847,
+   "completion_tokens": 7846,
+   "calls": 2,
+   "text_problems": [
+    "Chinese in the text"
+   ],
+   "photo_seconds": 118.9,
+   "peak_mb": 747
+  }
+ },
+ "1010000589950": {
+  "claude": "dropped",
+  "reason": "size",
+  "why": "felt bones: no thickness (L362ec4)",
+  "variants": [
+   "101000058995000001",
+   "101000058995000002",
+   "101000058995000003",
+   "101000058995000004",
+   "101000058995000005",
+   "101000058995000006",
+   "101000058995000007",
+   "101000058995000008",
+   "101000058995000009",
+   "101000058995000010"
+  ],
+  "live": [],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "No brand, character, Chinese or restricted feature is printed on the product in the A or B photos; 'Xinqi' appears only as the supplier company name in the D1 banner, which is ignored.",
+   "listed": [
+    "101000058995000001",
+    "101000058995000002",
+    "101000058995000003",
+    "101000058995000004",
+    "101000058995000005",
+    "101000058995000006",
+    "101000058995000008",
+    "101000058995000009",
+    "101000058995000010"
+   ],
+   "dropped": {
+    "101000058995000007": "Own photo A7 shows a silver-grey bone, not the white its option says"
+   },
+   "usd": 0.0046358,
+   "prompt_tokens": 15133,
+   "completion_tokens": 6245,
+   "calls": 2,
+   "text_problems": [
+    "Chinese in the text"
+   ],
+   "photo_seconds": 100.3,
+   "peak_mb": 492
+  }
+ },
+ "1010000827328": {
+  "claude": "dropped",
+  "reason": "size",
+  "why": "silk scrunchies: only 3.5 cm given (L14b6d7)",
+  "variants": [
+   "101000082732800001",
+   "101000082732800004",
+   "101000082732800007",
+   "101000082732800010",
+   "101000082732800013",
+   "101000082732800016",
+   "101000082732800019",
+   "101000082732800022",
+   "101000082732800025",
+   "101000082732800030"
+  ],
+  "live": [],
+  "model": {
+   "decision": "listed",
+   "reason": null,
+   "why": "All variants are plain satin scrunchies with no visible brand, character or Chinese on the product; B1's shop watermark and Chinese text are on the photo, not the product.",
+   "listed": [
+    "101000082732800001",
+    "101000082732800007",
+    "101000082732800010",
+    "101000082732800013",
+    "101000082732800016",
+    "101000082732800019",
+    "101000082732800022",
+    "101000082732800025",
+    "101000082732800030"
+   ],
+   "dropped": {
+    "101000082732800004": "A2 shows a grey-green scrunchie, not the dark blue its option states"
+   },
+   "usd": 0.0055534,
+   "prompt_tokens": 13844,
+   "completion_tokens": 8338,
+   "calls": 2,
+   "text_problems": [
+    "Chinese in the text"
+   ],
+   "photo_seconds": 198.1,
+   "peak_mb": 429
+  }
+ }
+}

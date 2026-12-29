@@ -57,12 +57,24 @@ email, chat or git. It is git-ignored. It holds:
 | `UPLOAD_URL`, `UPLOAD_KEY` | Endpoint that stores listing images for Amazon, and its secret key (a Lambda, `upload_lambda/`; `scripts/setup_upload.py` made it, once for all laptops: don't run it in setup) |
 | `BETS_URL`, `BETS_KEY` | Endpoint that reads and saves the bets, and its secret key: whoever has it can change any bet (`bets_lambda/`; `scripts/setup_bets.py` made it, once for all laptops: don't run it in setup) |
 | `MODAL_URL`, `MODAL_KEY` | Endpoint that runs the harness's photo work on Modal, and its secret key (a Lambda that holds the Modal token, `modal_lambda/`; `scripts/setup_modal.py` made it, once for all laptops: don't run it in setup) |
-| `OPENROUTER_API_KEY` | Optional: only for `ai_edit`, not set up yet |
+| `OPENROUTER_API_KEY` | Optional: only for `ai_edit` (last-resort image generation) |
 
 ## Photo work without Modal (an EC2)
 Add `PHOTO_WORK=local` to `.env`: text reading, background removal and translation then run on this machine, and photos
 are upscaled by a plain resize. Translation downloads its model from huggingface.co once. Don't run `gpu_server/worker.py`
 on a machine you keep: it shuts the machine down when idle.
+
+One job at a time can leave Modal instead (measured 29 Dec 2026, `runs/photo-compare/`). Reading and translation left Modal by default on 29 Dec 2026; upscaling stays on its GPU until Pradyun decides:
+
+| Setting | Values (first is the default) | What it does |
+|---|---|---|
+| `PHOTO_READ` | `local`, `modal` | Text reading and background masks on this machine: same results, no GPU needed, about 3.5 GB of memory |
+| `PHOTO_LOCAL_WORKERS` | `2` | Photos read at once here; more was no faster on 4 cores |
+| `PHOTO_TRANSLATE` | `openrouter`, `modal`, `erase`, `local` | `openrouter`: one cheap call per product (`PHOTO_TRANSLATE_MODEL`, spend in `logs/translate.jsonl`); `erase`: Chinese painted out, no English written |
+| `PHOTO_UPSCALE` | `gpu`, `main`, `resize`, `sharpen` | `main`: Modal's GPU for main images only, a plain resize for the rest; `resize`/`sharpen`: no GPU |
+| `PHOTO_GROUP`, `PHOTO_PARALLEL` | `8`, `8` | Photos per Modal job, and jobs sent at once |
+| `PHOTO_POOL_WAIT` | `0` | Seconds a job waits so products prepared side by side (threads of one process) share it |
+| `PHOTO_SCALEDOWN` | unset | Seconds Modal keeps this batch's containers warm (30 to 300); needs the Lambda in `modal_lambda/` redeployed |
 
 ## 4. Open it in Claude Code
 ```sh

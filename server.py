@@ -28,7 +28,13 @@ def _kept():
 
 
 def _variant(variant_id):
-    return next((v for v in _kept() if v["id"] == variant_id), None)
+    unit, n = price.unit_of(variant_id)
+    v = next((v for v in _kept() if v["id"] == unit), None)
+    if not v or n == 1:
+        return v
+    kg = round(v["kg"] * n, 3)
+    return v | {"id": variant_id, "unit_id": unit, "pack": n, "kg": kg, "weight_kg": v["weight_kg"] * n if v.get("weight_kg") else None,
+                "asp": price.asp(v["price"]["amount"] * n, kg)}
 
 
 @mcp.tool()
@@ -187,11 +193,14 @@ def _with_photos(kept):
     return out
 
 
+CARTON = re.compile(r"箱|outer box|carton", re.I)  # the supplier's shipping carton, not the parcel
+
+
 def _photo_kg(v):
     # a size printed on the photos ("61*40*9cm") that makes the parcel's volumetric weight too heavy; OCR often drops the
-    # unit, and a unitless side of 300 or more is millimetres ("600*50*0.9" on a resistance band), so it is left to the eye
-    sizes = [price.SIZE.search(t) for t in v["text"]]
-    return max([price.chargeable_kg(0, price.option_dims({"t": m[0]})) for m in sizes if m and (m[4] or float(max(m.groups()[:3], key=float)) < 300)] or [0])
+    # unit, and a unitless side of 100 or more is usually millimetres ("180*130*110" on a paper holder), so it is left to the eye
+    sizes = [price.SIZE.search(t) for t in v["text"] if not CARTON.search(t)]
+    return max([price.chargeable_kg(0, price.option_dims({"t": m[0]})) for m in sizes if m and (m[4] or float(max(m.groups()[:3], key=float)) < 100)] or [0])
 
 
 def _drop_branded(variants):
@@ -392,9 +401,9 @@ def check_main(path: str) -> list[str]:
 
 @mcp.tool()
 def ai_edit(prompt: str, refs: list[str], out: str) -> dict:
-    """Paid AI image edit grounded on real photos (recolouring). Not implemented yet: needs OPENROUTER_API_KEY."""
+    """Paid AI image edit grounded on real photos, through OpenRouter. Last resort only (CLAUDE.md)."""
     if not os.environ.get("OPENROUTER_API_KEY"):
-        return {"refused": "not implemented yet: no OpenRouter key. Drop variants with no real photo of their colour."}
+        return {"refused": "no OPENROUTER_API_KEY: drop variants that need a generated image."}
     return images.ai_edit(prompt, refs, out)
 
 
@@ -428,6 +437,8 @@ def _build(vid, template, values):
     # one variant's images and draft from the product's template
     main = str(images.WORK / vid / "main.jpg")
     images.prep(values["photo"], main, **({"mode": "cutout"} | _fill(values.get("main") or template.get("main") or {}, values)))
+    if (n := price.unit_of(vid)[1]) > 1:
+        drawn.pack_image(main, n, main)  # the main shows exactly what ships
     built, values = [main], values | {"built_main": main}
     for image in _fill(template["images"], values):
         kind = image.pop("kind")
@@ -460,8 +471,8 @@ def build_product(product_id: str, template: dict, variants: dict[str, dict]) ->
                 failed[vid] = built
             elif issues := images.qa_main(built["photos"][0]):
                 failed[vid] = "main image: " + ", ".join(issues)
-            elif len(built["photos"]) < 4:
-                failed[vid] = "fewer than 4 images"
+            elif len(built["photos"]) < MIN_LIST_PHOTOS:
+                failed[vid] = f"fewer than {MIN_LIST_PHOTOS} images"
             else:
                 drafts[vid] = built
     folder = images.WORK / product_id / "built"
@@ -510,6 +521,7 @@ def save_photo_verdicts(verdicts: dict[str, dict]) -> dict:
                 new |= more or {}
                 if not bets.add(items, {"variant_id": vid, "product_id": v["product_id"], "title": v["title"], "asp": v["asp"],
                                         "kg": v["kg"], "weight_kg": v.get("weight_kg"), "category": v.get("category", {}).get("top", ""),
+                                        **{k: v[k] for k in ("unit_id", "pack") if k in v},
                                         **new}):
                     bets.update(items, vid, **new)
                 out[vid] = {"queued": vid}
@@ -567,7 +579,7 @@ def required_attributes(product_type: str) -> list[str]:
 
 @mcp.tool()
 def list_bet(variant_id: str, draft: dict) -> dict:
-    """Publish a queued bet. draft: title, bullets (5), description, keywords, hsn, product_type, optional weight_g or
+    """Publish a queued bet. variant_id "<variant id>-<N>PK" lists an N-pack of that variant: price and weight are N units' (weight_g is the whole pack's). draft: title, bullets (5), description, keywords, hsn, product_type, optional weight_g or
     package_cm ([l, w, h] packed: volumetric, only for placeholder weights), each with weight_source (the photo or size
     table it was read from; never an estimate), and
     extra (attribute name -> list of values, e.g. color, size, item_length_width_height), brand when the rule picks wrong. Runs Amazon's preview first."""
@@ -655,7 +667,11 @@ def list_feed(drafts: dict[str, dict], run_name: str | None = None) -> dict:
     send, codes = [], {}
     count = lambda errors: [codes.update({str(e.get("code")): codes.get(str(e.get("code")), 0) + 1}) for e in errors]
     for ids in groups.values():
-        errors = amazon.errors(amazon.put_listing(ids[0], drafts[ids[0]]["product_type"], ready[ids[0]][0], preview=True))
+        try:
+            errors = amazon.errors(amazon.put_listing(ids[0], drafts[ids[0]]["product_type"], ready[ids[0]][0], preview=True))
+        except RuntimeError as e:  # a payload Amazon can't read costs this product, not the whole send
+            out |= {vid: {"error": str(e)[:300]} for vid in ids}
+            continue
         if errors:
             count(errors)
             out[ids[0]] = {"errors": errors}
@@ -728,7 +744,7 @@ def _prepare(variant_id, bet, draft, taken, who):
     # A bet with `sku` saved is one we sent ourselves, so it may be sent again
     if not bet.get("sku") and amazon.listing(variant_id) is not None:
         return refuse("SKU already on Amazon: not overwriting it")
-    supplied = nayaglobal.current(bet["product_id"], variant_id)
+    supplied = nayaglobal.current(bet["product_id"], bet.get("unit_id", variant_id))
     if not supplied:
         gone = {"state": "failed", "reason": "gone from Nayaglobal"}
         return (gone, gone), None
@@ -743,13 +759,16 @@ def _prepare(variant_id, bet, draft, taken, who):
         kg = round(draft["weight_g"] / 1000, 3) if draft.get("weight_g") else bet["kg"]
     draft = {"weight_g": round((bet.get("weight_kg") or kg) * 1000)} | draft
     source = draft.get("weight_source", "")
-    asp = price.asp(supplied["price"]["amount"], kg)
+    usd = supplied["price"]["amount"] * bet.get("pack", 1)
+    asp = price.asp(usd, kg)
     # the tracker shows this override and lets Varun go back to Nayaglobal's figure (revert_price)
-    override = {"supplier_kg": bet["kg"], "supplier_asp": price.asp(supplied["price"]["amount"], bet["kg"]),
+    override = {"supplier_kg": bet["kg"], "supplier_asp": price.asp(usd, bet["kg"]),
                 "checks": bet.get("checks", []) + [f"priced on {kg} kg ({'volumetric, packed ' + ' x '.join(map(str, box)) + ' cm' if box else 'weight'}, from {source}); Nayaglobal said {bet['kg']} kg"]} if kg != bet["kg"] else {}
     if asp >= price.MAX_ASP or kg >= price.MAX_KG:
         return refuse(f"Rs {asp} at {kg} kg chargeable is over the Rs {price.MAX_ASP} / {price.MAX_KG} kg caps")
     brand = draft.get("brand") or amazon.brand({"top": bet.get("category", "")}, bet["title"])
+    if gaps := amazon.missing(draft["product_type"], amazon.listing_attributes(variant_id, draft, brand, asp, ["u"])):
+        return refuse(f"missing required attributes (90220), add to extra: {', '.join(gaps)}")
     attributes = amazon.listing_attributes(variant_id, draft, brand, asp, images.upload(bet["photos"]))
     return None, (attributes, {
         "brand": brand, "sku": variant_id, "asp": asp, "kg": kg, "product_type": draft["product_type"], **override,
@@ -772,8 +791,8 @@ def _list(variant_id, bet, draft, taken, who):
 
 def _reprice(n, kg, note):
     bet = next((b for b in bets.load() if b["n"] == n), None)
-    supplied = nayaglobal.current(bet["product_id"], bet["variant_id"])
-    asp = price.asp(supplied["price"]["amount"], kg) if supplied else bet["supplier_asp"]
+    supplied = nayaglobal.current(bet["product_id"], bet.get("unit_id", bet["variant_id"]))
+    asp = price.asp(supplied["price"]["amount"] * bet.get("pack", 1), kg) if supplied else bet["supplier_asp"]
     ptype = bet.get("product_type") or ((amazon.listing(bet["sku"]) or {}).get("summaries") or [{}])[0].get("productType")
     offer = amazon.offer_attributes(asp)["purchasable_offer"]
     errors = amazon.errors(amazon.patch_listing(bet["sku"], ptype, [{"op": "replace", "path": "/attributes/purchasable_offer", "value": offer}]))
@@ -871,7 +890,7 @@ def listing_costs() -> dict:
                 b["cost"] = claude.get(b["variant_id"], {}) | {"modal_usd": modal.get(photos_id)}
     costed = [b["cost"] for b in items if b.get("cost")]
     return {"bets_costed": len(costed), "claude_usd": round(sum(c.get("claude_usd", 0) for c in costed), 2),
-            "modal_usd": round(sum(c["modal_usd"] or 0 for c in costed), 4)}
+            "modal_usd": round(sum(c.get("modal_usd") or 0 for c in costed), 4)}
 
 
 @mcp.tool()

@@ -6,6 +6,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -16,11 +17,11 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from . import remote
-from .config import ROOT, env, retrying
+from .config import ROOT, env
 
 WORK = ROOT / "work"
 AI_LOG = ROOT / "logs" / "ai_image.jsonl"
-_session = None
+_session, _loading = None, threading.Lock()
 
 
 def fetch(variant):
@@ -30,7 +31,7 @@ def fetch(variant):
     paths = [folder / f"{i + 1:02d}.jpg" for i in range(len([u for u in urls if u]))]
     get = lambda pu: pu[0].exists() or pu[0].write_bytes(client.get(pu[1]).content)
     # one at a time took ~1.5 s a photo; photo servers drop some new connections, so reuse them and retry
-    with httpx.Client(timeout=60, follow_redirects=True, transport=retrying(5)) as client, ThreadPoolExecutor(8) as pool:
+    with httpx.Client(timeout=60, follow_redirects=True, transport=httpx.HTTPTransport(retries=5, proxy=os.environ.get("HTTPS_PROXY"))) as client, ThreadPoolExecutor(8) as pool:
         list(pool.map(get, zip(paths, [u for u in urls if u])))
     return [str(p) for p in paths]
 
@@ -100,11 +101,13 @@ def _remove(im):
     global _session
     import onnxruntime
     from rembg import new_session, remove
-    if not _session:
-        opts = onnxruntime.SessionOptions()
-        opts.intra_op_num_threads = 2  # parallel batches oversubscribed the Mac with one thread per core each
-        _session = new_session("isnet-general-use", sess_opts=opts)
-    return np.array(remove(im, session=_session, post_process_mask=True))
+    with _loading:  # once per process
+        if not _session:
+            opts = onnxruntime.SessionOptions()
+            opts.intra_op_num_threads = 2  # parallel batches oversubscribed the Mac with one thread per core each
+            _session = new_session("isnet-general-use", sess_opts=opts)
+    with remote.gate():
+        return np.array(remove(im, session=_session, post_process_mask=True))
 
 
 _masks = {}  # md5 of the RGB pixels -> product mask
@@ -118,6 +121,10 @@ def prefetch_masks(paths):
     todo = {_mask_key(_rgb(p)): p for p in dict.fromkeys(paths)}
     todo = {k: p for k, p in todo.items() if k not in _masks}
     if not todo:
+        return
+    if remote.reads_here():
+        with ThreadPoolExecutor(remote.workers()) as pool:
+            list(pool.map(lambda p: product_mask(_rgb(p)), todo.values()))
         return
     try:
         out = remote.grouped("harness-ocr", "Masker", "mask_many", [Path(p).read_bytes() for p in todo.values()])
@@ -253,7 +260,7 @@ def ai_edit(prompt, refs, out, model="google/gemini-3.1-flash-image"):
 
 
 def upload(paths):
-    with httpx.Client(transport=retrying(3), timeout=60, headers={"x-upload-key": env("UPLOAD_KEY")}) as client:
+    with httpx.Client(transport=httpx.HTTPTransport(retries=3, proxy=os.environ.get("HTTPS_PROXY")), timeout=60, headers={"x-upload-key": env("UPLOAD_KEY")}) as client:
         send = lambda p: client.post(env("UPLOAD_URL"), content=Path(p).read_bytes(), headers={"content-type": "image/jpeg"}).raise_for_status().text
         with ThreadPoolExecutor(9) as pool:
             return list(pool.map(send, paths))

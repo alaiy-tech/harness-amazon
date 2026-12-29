@@ -1,11 +1,12 @@
 # Bets, tried variants and Modal work live in S3 behind a Lambda (bets_lambda/), shared by every laptop and the nightly run
 import gzip
 import json
+import os
 import time
 
 import httpx
 
-from harness.config import env, retrying
+from harness.config import env
 
 
 def _post(body):
@@ -35,7 +36,7 @@ def read(name):
 
 
 def _download(link):
-    with httpx.Client(timeout=120, transport=retrying(3)) as client:
+    with httpx.Client(timeout=120, transport=httpx.HTTPTransport(retries=3, proxy=os.environ.get("HTTPS_PROXY"))) as client:
         return json.loads(gzip.decompress(client.get(link).raise_for_status().content))
 
 

@@ -136,7 +136,10 @@ def run_job(ask):
         return run_on_aws(ask["job"], target)
     items = unpack(s3.get_object(Bucket=os.environ["BUCKET"], Key=ask["job"] + ".in")["Body"].read())
     try:
-        out = getattr(modal.Cls.from_name(*target[:2])(), target[2]).remote(items)
+        cls = modal.Cls.from_name(*target[:2])
+        if ask.get("scaledown"):  # a batch keeps its containers warm between groups; these are their own containers
+            cls = cls.with_options(scaledown_window=min(max(int(ask["scaledown"]), 30), 300))
+        out = getattr(cls(), target[2]).remote(items)
     except modal.exception.NotFoundError:
         return 404, {"error": f"{target[0]} is not on this Modal account: run scripts/setup_modal.py"}
     s3.put_object(Bucket=os.environ["BUCKET"], Key=ask["job"] + ".out", Body=pack(out))
@@ -160,7 +163,7 @@ def spends(ask):
 
 def costs(ask):
     start = datetime.fromisoformat(ask["start"]).replace(tzinfo=UTC)
-    return 200, [{"day": r.interval_start.date().isoformat(), "usd": float(r.cost)}
+    return 200, [{"day": r.interval_start.date().isoformat(), "usd": float(r.cost), "app": r.description}
                  for r in modal.Workspace.from_context().billing.report(start=start) if r.description in APPS] + aws_days(ask["start"])
 
 

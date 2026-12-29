@@ -1,0 +1,20 @@
+# Amazon error codes, batch 06 (Journaling and scrapbooking)
+| code | message | product type | cause | fix | count |
+|---|---|---|---|---|---|
+| 100521 | Under review, up to 48 hours | BOOKMARK | unknown. SKU 101000000716800010 (Baby Pink), seen about 17:40 UTC on 28 Dec 2026, still held 17:54 | stopped listing (1 of 10 held, over the 5% limit); cleared by 18:56 UTC; resumed under the new per-product rule | 1 |
+
+Listed: 10 magnetic bookmarks, SKUs 101000000716800001, 03, 05, 07, 08, 10, 11, 14, 15, 18.
+Price 514, MRP 617, stock 1 and handling 21 days read back correct on all 10; no other error. At 17:54 UTC 5 had ASINs, 5 not yet.
+
+19:10 UTC: first list_feed (feed 121515020815, 13 listings: 7 A5 notebooks, 6 index tab sets) read back clean: all with ASINs,
+price, MRP, stock and handling right, no errors or holds. The call took over 10 minutes to return.
+Families accepted: 1010000007168-P514 (10), 1010000513128-P831 (7), 1010000585911-P371 (6). Live: 23.
+20:25 UTC: 100521 on 2 new listings: 101000051312800265 (Blush Pink A5 loose-leaf notebook) and 101000080884200001 (Blush Pink
+metal feather bookmark). 2 products held, under the stop limit of 3. The first hold was also a pink ("Baby Pink"). Not sending more
+of either product. Preflight: Nayaglobal RATE_LIMITED refused 9 drafts (not Amazon); retried later.
+Our own gate: the size image's arrowhead reads as "中" on two bookmarks; listed without that image.
+20:35 UTC: read-back of 18: both held listings (…800265, …200001) are clear; 0 held.
+2026-12-29 02:00 UTC: 6 photo albums (product 1010000494410) showed 100521 after listing; all cleared within 6 h.
+02:30 UTC read-back of 523 live listings: 0 holds, 0 errors. list_feed works (262-item feed, no codes); a feed can outlast the 2 h
+background limit, and the listings it had saved stay live. Our own gate reads arrowheads and page icons as Chinese (142 refusals):
+retried without that image; where it was the main, set aside.

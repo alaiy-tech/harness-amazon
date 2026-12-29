@@ -5,11 +5,14 @@ from .config import ROOT
 
 _PATTERNS = {k: re.compile(v, re.I) for k, v in json.loads((ROOT / "rules/excluded.json").read_text()).items()}
 _PETS = _PATTERNS.pop("pets")
+# a charm hung on a bag or keys is not worn jewellery (R103), though 1688 titles call it a pendant
+_CHARM = re.compile(r"key ?chain|key ?ring|\bbags?\b|backpack|carabiner", re.I)
 
 
 def text_reject(title):
     for name, pattern in _PATTERNS.items():
-        if pattern.search(title) and not (name == "toys" and _PETS.search(title)):
+        text = re.sub(r"\bpendants?\b", "", title, flags=re.I) if name == "jewellery" and _CHARM.search(title) else title
+        if pattern.search(text) and not (name == "toys" and _PETS.search(title)):
             return name
     return None
 

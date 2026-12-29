@@ -6,6 +6,7 @@ from harness import translate
 @pytest.fixture(autouse=True)
 def fresh(monkeypatch):
     monkeypatch.setattr(translate, "_done", {})
+    monkeypatch.setenv("PHOTO_TRANSLATE", "modal")
 
 
 def test_sends_each_text_once(monkeypatch):
