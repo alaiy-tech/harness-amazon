@@ -66,6 +66,10 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Sticks, cords, ribbons and feathers eaten by the background remover, so whole products were dropped | It looks for one solid object | New main mode `key`: removes a plain coloured backdrop by its colour (`images._key`); told to reviewers in the brief |
 | 30 Dec | Good photos of thin products (wands, rods) refused as "ragged edge" | The check counted a thin rod itself as fraying | One long piece no longer counts, only many short ones; checked on 7 real photos, the frayed ones are still refused |
 | 29 Dec | 23 cat tunnels built with wrong names although the spec had been corrected by hand | The factory had read the old spec, spent minutes on it, then wrote it back over the correction (seen on the finished sheet, nothing sent) | `factory.py` `spec()`: if spec.json changed while the step ran, it writes nothing and reads it again |
+| 29 Dec | Two hat products refused at the send: head size written "one size", with a space | The fix only knew `one_size` | `factory.py` turns any spelling of one size into `free_size` |
+| 29 Dec | Amazon warning 18448 on 4 hats: hat type and material missing | Not asked for in the brief | `factory.py` fills the hat type from the title; the brief asks for the material |
+| 29 Dec | A build failed with "no such file" on all variants | `{built_main}` written inside a variant's own value, where it is not filled in | Said in `factory_brief.md` |
+| 29 Dec | In-use picture of a cat tunnel showed 20 small toys that don't ship | The maker's picture was of the big set | Look for extra items in every in-use picture; replaced by close-ups |
 
 ## Using less Claude, with better output
 Measured on 29 Dec over one session with 40 review subagents:

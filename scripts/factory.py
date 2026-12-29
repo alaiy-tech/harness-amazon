@@ -48,6 +48,7 @@ BRIEF = ROOT / "scripts/factory_brief.md"
 LEDGERS = ROOT / "runs"
 THEMES = json.loads((ROOT / "rules/batches.json").read_text())
 HOLD = "100521"
+HATS = [("bucket", "bucket_hat"), ("fisherman", "bucket_hat"), ("cowboy", "cowboy_hat"), ("baseball", "baseball_cap"), ("beanie", "beanie"), ("newsboy", "newsboy_cap"), ("fedora", "fedora")]
 OPEN = ("sourced", "photographed", "specced", "checked")  # stages before ready: a worker moves these on
 AHEAD = 30          # products in work before more are sourced: reviewers are the slow part, and claims last 12 hours
 TAKE = 6            # products read from Nayaglobal per sourcing round
@@ -360,9 +361,12 @@ def spec(s, reviewer):
         if t["draft"]["product_type"] == "HAT":
             sizes = t["draft"]["extra"].setdefault("headwear_size", [{"size_system": "as5", "size_class": "alpha", "size": "free_size"}])
             for z in sizes:
-                if z.get("size") == "one_size":
+                if re.sub(r"\W|_", " ", str(z.get("size"))).lower() == "one size":
                     z["size"] = "free_size"  # Amazon.in takes only this one (90004205), and no range (90248)
                     z.pop("size_to", None)
+            title = t["draft"].get("title", "").lower()  # Amazon warns when it is missing (18448)
+            form = next((v for w, v in HATS if w in title), "sun_hat")
+            t["draft"]["extra"].setdefault("hat_form_type", [{"value": form}])
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
     if seen is not None and read(folder / "spec.json") != seen:
