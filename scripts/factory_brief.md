@@ -164,3 +164,6 @@ Write: `{"ok": ["<variant id>", ...], "drop": {"<variant id>": "<why>"}, "redo":
 `"doubt": "<what>"` when a brand, character or what-ships question needs a second look.
 A plain word on a tag or the product ("STORAGE", "HOME", a size) is not a brand. Drop for a brand only when you can read
 a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
+- Search terms: never the word "kitty" (our brand check reads it as Hello Kitty): write cat or kitten.
+- A pet photo with a person's hand or leg touching the animal can't be the main: the cutout keeps pieces of the person.
+- "Hot melt adhesive" on a patch means iron-on: list it, title "Iron On".

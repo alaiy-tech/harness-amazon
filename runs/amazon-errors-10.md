@@ -18,3 +18,10 @@ the line (Rs 738-2,722 against medians Rs 197-286); they stay as they are.
 
 Listed since 40: 4 embroidered patches (101000015497300001, 2, 4, 5) and 11 chiffon ribbon rolls (101000047305700001-11): 55 live.
 1 product held of 9 listed: under the stop limit (3 products and over 5%).
+
+<!-- factory -->
+| code | message | product type | cause | fix | count |
+|---|---|---|---|---|---|
+| 13013 | Your offer to the SKU cannot be added because the product is not in the catalogue. Check your submission data to see if there are any other errors impacting the SKU creation, correct those errors and resubmit. If you had deleted your SKU previously, try resubmitting with the original UPC/GTIN instea | ? | first on 101000030486600013 (read-back, 29 Dec 22:28) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+| 100730 | Your contribution was rejected because an identical listing with the same product details (such as brand, item name, color, manufacturer, and size) is being processed in the Amazon Catalog. To resolve this error, check if you accidentally resubmitted a previous listing, in which case do not submit t | ? | first on 101000030486600013 (read-back, 29 Dec 22:28) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+<!-- /factory -->
