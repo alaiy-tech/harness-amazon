@@ -37,6 +37,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 29 Dec | Features images failed to build | Reviewer put a `photo` beside `items` | `build_product` ignores it; test in `test_drawn.py` |
 | 29 Dec | New search terms for theme 05 brought in clothes and kitchen goods | Terms too loose | `want` and `skip` title filters in `rules/factory.json` |
 | 29 Dec | Final check of 92 approved listings ran over 12 minutes, slowing everything else | Text readings lived in memory only, so each restart read every image again | Saved in `work/_read`; test in `test_local_photos.py` |
+| 30 Dec | Full reviews (about 45,000 tokens each) spent on products plainly off the theme by their title: a wall decal, a fake cactus, backpacks, World Cup players | The factory's title filters let them through | About 15 dropped from the titles alone; the words are now in each theme's `skip` in `rules/factory.json`. Read the titles of each new term's first products before starting reviewers |
 
 ## Using less Claude, with better output
 Measured on 29 Dec over one session with 40 review subagents:

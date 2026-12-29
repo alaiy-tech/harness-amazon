@@ -59,7 +59,7 @@
    "animal plush pendant",
    "bag strap decoration"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|cartoon|\\bstitch\\b|kitty|\\bdolls?\\b|\\btoys?\\b|necklace|earring|bracelet|brooch|car logo|alarm|flashlight|night light|light[ -]up|luminous|glowing|sound",
+  "skip": "waist bag|women's bag|backpack|world cup|football|ronaldo|neymar|virtual anchor|\\bKT\\b|anbi|nicole|window grille|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|cartoon|\\bstitch\\b|kitty|\\bdolls?\\b|\\btoys?\\b|necklace|earring|bracelet|brooch|car logo|alarm|flashlight|night light|light[ -]up|luminous|glowing|sound",
   "per_product": 40,
   "pages": 6,
   "target": 1500
@@ -170,7 +170,7 @@
    "craft buttons",
    "ribbon for craft"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\btoys?\\b|puzzle for|education|early learning|science|candle making|soap making|knife|blade|ultraviolet|\\buv lamp\\b|necklace|earring|bracelet|shirt|\\bvests?\\b|cardigan|\\btee\\b|\\bdress(es)?\\b|blouse|\\btops?\\b|sleeve|\\bbottoming|kitchen|bathroom|toilet|towel|gypsum|mildew|\\bmou?ldy|anti-mold|handbag|dream catcher|lantern|positive ornaments",
+  "skip": "\\bdoll|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\btoys?\\b|puzzle for|education|early learning|science|candle making|soap making|knife|blade|ultraviolet|\\buv lamp\\b|necklace|earring|bracelet|shirt|\\bvests?\\b|cardigan|\\btee\\b|\\bdress(es)?\\b|blouse|\\btops?\\b|sleeve|\\bbottoming|kitchen|bathroom|toilet|towel|gypsum|mildew|\\bmou?ldy|anti-mold|handbag|dream catcher|lantern|positive ornaments",
   "per_product": 40,
   "pages": 6,
   "target": 1500,
@@ -376,7 +376,7 @@
    "cooling sports towel",
    "sun protection scarf"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\bmedical\\b|surgical|disposable|\\bn95\\b|kn95|respirator|umbrella|sunscreen (cream|spray|lotion)|sunglasses|swimsuit|bikini|lingerie|sexy|tattoo",
+  "skip": "doll|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\bmedical\\b|surgical|disposable|\\bn95\\b|kn95|respirator|umbrella|sunscreen (cream|spray|lotion)|sunglasses|swimsuit|bikini|lingerie|sexy|tattoo",
   "per_product": 40,
   "pages": 6,
   "target": 1500
@@ -491,7 +491,7 @@
    "cat lick mat",
    "cat placemat"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa towel|cushion cover|bath mat|door ?mat|litter|hemp rope diy|craft rope|jute rope|binding rope|car mat|laser|automatic|shirt|\\bbags? for women|keychain|earphone|dog clothes|\\bmugs?\\b|pillow|laptop|children",
+  "skip": "doll clothes|wall decal|wall sticker|cactus|backpack|sofa cushion|leather wholesale|gloves|fortune tree|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa towel|cushion cover|bath mat|door ?mat|litter|hemp rope diy|craft rope|jute rope|binding rope|car mat|laser|automatic|shirt|\\bbags? for women|keychain|earphone|dog clothes|\\bmugs?\\b|pillow|laptop|children",
   "per_product": 40,
   "pages": 6,
   "target": 1500,
@@ -637,7 +637,7 @@
    "winter scarf hat set",
    "cowboy hat"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|cartoon|dog |cat |\\bpet\\b|\\bny\\b|\\bla\\b|yankees|embroidered logo|helmet|\\bwig\\b|shower cap|disposable|chef|nurse|surgical|party hat|santa",
+  "skip": "grimace|shein|facekini|doll|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|cartoon|dog |cat |\\bpet\\b|\\bny\\b|\\bla\\b|yankees|embroidered logo|helmet|\\bwig\\b|shower cap|disposable|chef|nurse|surgical|party hat|santa",
   "per_product": 40,
   "pages": 6,
   "target": 1500
