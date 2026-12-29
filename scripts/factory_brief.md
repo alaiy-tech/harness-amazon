@@ -46,7 +46,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   image): `[left, top, right, bottom]` fractions; never cut through the product. Never the same photo or view twice, never
   a photo showing only another variant except as `inuse` with `shown_in`.
 - No size stated anywhere: estimate length, width, height from the photos for the attributes, skip the `size` image and
-  add `"check": "dimensions estimated from the photos"`. Weight is never estimated: leave it out unless a photo states it
+  add `"check": "dimensions estimated from the photos"`. An estimated size is never drawn: that variant gets no size image, so give the
+  template a features or in-use image as well, or it falls under 3 images. Weight is never estimated: leave it out unless a photo states it
   (then `"weight_g": n, "weight_source": "<file name>"` in the draft).
 
 Text (the `draft`; `{name}` is filled from each variant's values):

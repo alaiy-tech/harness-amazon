@@ -53,6 +53,7 @@ NOBODY = 10 * 60    # with reviewer "both": no `queue` call for this long means 
 READBACK_AFTER = 5 * 60
 READBACK_EVERY = 10 * 60
 HELD_EVERY = 3600
+NOT_BUYABLE_AFTER = 24 * 3600
 MISSING_AFTER = 3 * 3600
 MAX_WAIT = 15 * 60  # ready drafts go even when the group is not full
 TEXT_PROBLEM = re.compile(r"^(description|title over|missing attributes|\d{3,})")
@@ -428,7 +429,11 @@ def verdict(s, reviewer):
     for vid in [v for v in drafts if v not in (got.get("ok") or []) and v not in redo]:
         drafts.pop(vid)
         drop(s, [vid], "reviewer: not passed")
-    bad = got.get("drop_images") or {}
+    bad = dict(got.get("drop_images") or {})
+    # a drawn image states only what the supplier's data says: an estimated size is listed and flagged, never drawn
+    for vid, v in ((read(folder / "spec.json") or {}).get("variants") or {}).items():
+        if "estimat" in str(v.get("check", "")).lower():
+            bad[vid] = [*bad.get(vid, []), *[Path(p).name for p in (drafts.get(vid) or {}).get("photos", [])[1:] if Path(p).name.startswith("size")]]
     for vid, names in {v: [*bad.get("*", []), *bad.get(v, [])] for v in drafts if v not in redo}.items():
         if names:
             keep = [p for p in drafts[vid]["photos"] if Path(p).name not in names]
@@ -608,7 +613,8 @@ def ledger(batch):
 
 def readback(batch):
     now = time.time()
-    due = [s for s in products(batch) if (s["stage"] == "sent" and now - s.get("sent_at", 0) > READBACK_AFTER and now - s.get("read_at", 0) > READBACK_EVERY)
+    due = [s for s in products(batch) if (s["stage"] == "sent" and now - s.get("sent_at", 0) > READBACK_AFTER
+            and now - s.get("read_at", 0) > (READBACK_EVERY if now - s.get("sent_at", 0) < 3600 else HELD_EVERY))
            or (s["stage"] == "held" and now - s.get("read_at", 0) > HELD_EVERY)]
     if not due:
         return
@@ -631,6 +637,11 @@ def readback(batch):
             elif errors:
                 record(s, {vid: errors}, summary.get("productType") or "?", "read-back")
                 v.update(s="failed", why="; ".join(f"{i.get('code')} {str(i.get('message'))[:80]}" for i in errors), asin=summary.get("asin"))
+            elif summary.get("asin") and "BUYABLE" not in (summary.get("status") or []):
+                # on Amazon but nobody can buy it yet: the offer follows the listing, usually within hours
+                v.update(asin=summary["asin"], listed_at=v.get("listed_at") or int(now))
+                if now - v.get("at", now) > NOT_BUYABLE_AFTER:
+                    v.update(s="failed", why="not buyable 24 hours after the send")
             elif summary.get("asin"):
                 wrong = offer is not None and asp.get(vid) and round(float(offer)) != asp[vid]
                 v.update(s="live", asin=summary["asin"], live_at=v.get("live_at") or int(now), **({"why": f"price {offer}, not {asp[vid]}"} if wrong else {}))
@@ -742,7 +753,9 @@ def status(batches):
             "products": len(all_), "sourced": sum(len(s["variants"]) for s in all_),
             "waiting_spec": stages["photographed"], "waiting_verdict": stages["checked"], "in_work": stages["sourced"] + stages["specced"],
             "built": sum(x["s"] in ("ok", "passed", "sent", "live", "held", "failed") for s in all_ for x in s["variants"].values()),
-            "ready": v["ok"], "sent": v["sent"] + v["live"] + v["held"] + v["failed"], "live": v["live"], "failed": v["failed"],
+            "ready": sum(x["s"] == "ok" for s in all_ if s["stage"] in ("ready", "sending") for x in s["variants"].values()),
+            "sent": v["sent"] + v["live"] + v["held"] + v["failed"],
+            "on_amazon": sum(bool(x.get("asin")) for s in all_ for x in s["variants"].values()), "live": v["live"], "failed": v["failed"],
             "held_products": stages["held"], "held": v["held"], "dropped_products": stages["dropped"], "dropped": dict(why.most_common(12)),
             "codes": {k: c["count"] for k, c in m["codes"].items()}, "model_usd": round(sum(s.get("usd", 0) for s in all_), 3),
             "nayaglobal": {"requests": sum(calls.values()), "rate_limited": calls.get("429", 0)},

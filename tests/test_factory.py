@@ -49,7 +49,7 @@ def world(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(steps, "check", lambda pid, previewed=(): dict(w.problems))
     monkeypatch.setattr(factory.server, "list_feed", list_feed)
     monkeypatch.setattr(factory, "product_types", lambda batch, term: {"STORAGE_BOX": {}})
-    monkeypatch.setattr(factory.amazon, "listing", lambda vid: w.listings.get(vid, {"summaries": [{"asin": "B0" + vid, "productType": "STORAGE_BOX"}]}))
+    monkeypatch.setattr(factory.amazon, "listing", lambda vid: w.listings.get(vid, {"summaries": [{"asin": "B0" + vid, "productType": "STORAGE_BOX", "status": ["DISCOVERABLE", "BUYABLE"]}]}))
     monkeypatch.setattr(factory.bets, "load", lambda: [])
     monkeypatch.setattr(factory, "tidy", lambda s: None)
     return w
@@ -247,3 +247,18 @@ def test_a_redo_keeps_what_passed(world):
     review("box2", "verdict", {"ok": ["box2b"]})
     factory.advance("box2", "claude")
     assert factory.state("box2")["stage"] == "ready" and set(factory.read(factory.WORK / "box2/drafts.json")) == {"box2a", "box2b"}
+
+
+def test_a_listing_nobody_can_buy_yet_is_not_live(world):
+    factory.source("29")
+    to_ready("box2", world)
+    factory.send("29", force=True)
+    world.listings = {"box2a": {"summaries": [{"asin": "B9", "productType": "STORAGE_BOX", "status": ["DISCOVERABLE"]}]}}
+    factory.save(factory.state("box2") | {"sent_at": 1})
+    factory.readback("29")
+    s = factory.state("box2")
+    assert s["stage"] == "sent" and (s["variants"]["box2a"]["s"], s["variants"]["box2a"]["asin"]) == ("sent", "B9")
+    world.listings["box2a"]["summaries"][0]["status"].append("BUYABLE")
+    factory.save(s | {"read_at": 0})
+    factory.readback("29")
+    assert factory.state("box2")["stage"] == "done"
