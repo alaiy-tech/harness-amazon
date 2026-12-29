@@ -1,10 +1,21 @@
 import time
+from pathlib import Path
 
 import httpx
 
 from .config import env
 
 URL = "https://api.nayaglobalshop.com/v1"
+
+
+CALLS = Path(__file__).resolve().parent.parent / "work" / "nayaglobal_calls.log"
+
+
+def count(path, reply):
+    # every request, refused ones too: wc -l gives the pulls, grep -c " 429" the rate limited ones
+    CALLS.parent.mkdir(exist_ok=True)
+    with CALLS.open("a") as f:
+        f.write(f"{int(time.time())} {path} {reply.status_code}\n")
 
 
 class Gone(Exception):
@@ -21,6 +32,7 @@ def call(path, body, timeout=60):
     for wait in (5, 15, 30, 60, 120, 240):
         reply = httpx.post(URL + path, json={"destination": {"country": "IN"}, **body},
                            headers={"Authorization": "Bearer " + env("NAYAGLOBAL_API_KEY")}, timeout=timeout)
+        count(path, reply)
         if reply.status_code == 404:
             raise Gone(body)
         data = reply.json()
