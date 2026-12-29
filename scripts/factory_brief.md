@@ -36,6 +36,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   item touching the product is never the main (the cutout keeps the fingers): use another photo or a `crop` of a group photo where this colour stands
   alone, and keep the hand photo for `inuse`; if there is none, leave the variant out. Other things in the photo (a book, a phone, flowers, a branded box): always give `"main": {"mode":
   "cutout", "crop": [l, t, r, b]}` around the product alone. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
+  Children's sizes of an adult product (hats, clothes, bags) are left out: every theme here is for adults or pets.
   A white or clear rod, cord or part that joins two others vanishes on the white main and leaves them floating apart: drop that variant.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product
   shows and the cutout is clean; never count the animal as an item or name it as sold. Whenever an image shows an animal,
