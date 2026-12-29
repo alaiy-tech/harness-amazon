@@ -490,3 +490,12 @@ def test_the_send_and_the_build_share_the_plant_exemption(monkeypatch, tmp_path)
         im.paste("green", (x, 60 + x % 24, x + 2, 340 - x % 28))
     im.save(p := tmp_path / "p.png")
     assert "ragged_edge" in factory.images.qa_main(p, "RUG") and "ragged_edge" not in factory.images.qa_main(p, "ARTIFICIAL_PLANT")
+
+
+def test_a_weight_beside_the_variant_reaches_the_draft(monkeypatch, tmp_path):
+    monkeypatch.setattr(factory.server.images, "prep_once", lambda *a, **k: {})
+    monkeypatch.setattr(factory.server.images, "WORK", tmp_path)
+    template = {"images": [], "draft": {"title": "x"}, "photo_notes": "", "notes": ""}
+    got = factory.server._build("1", template, {"photo": "p", "weight_g": 550, "weight_source": "estimate: area"})
+    assert (got["weight_g"], got["weight_source"]) == (550, "estimate: area")
+    assert "weight_g" not in factory.server._build("1", template, {"photo": "p"})

@@ -455,7 +455,10 @@ def _build(vid, template, values):
         if image.get("shown_in") and image["shown_in"] == values.get("color"):
             image["shown_in"] = None  # it does show the colour sold
         built.append(BUILDERS[kind](vid, **image))
-    return _fill(template["draft"], values) | {"photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
+    draft = _fill(template["draft"], values)
+    if values.get("weight_g"):  # a weight written beside the variant prices it too: left out, 20 wallpapers went out at a third of their price
+        draft = {"weight_source": "estimate: by the reviewer from size and material"} | draft | {k: values[k] for k in ("weight_g", "weight_source") if values.get(k)}
+    return draft | {"photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
 
 
 @mcp.tool()

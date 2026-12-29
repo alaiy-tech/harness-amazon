@@ -350,6 +350,7 @@ def corrected(s):
     folder = WORK / s["pid"]
     if s["stage"] not in ("photographed", "specced", "checked") or not (mine := read(folder / "mine.json")):
         return
+    mine["template"] = {"photo_notes": "built by the factory from the supplier's own photos", "notes": f"Batch {s['batch']} {THEMES.get(s['batch'])}"} | mine["template"]
     write(folder / "spec.json", merged(mine))
     for name in ("mine.json", "fix.json", "verdict.json"):
         (folder / name).unlink(missing_ok=True)
@@ -568,8 +569,8 @@ def build(s, reviewer):
     for vid, d in drafts.items():
         v = server._variant(vid)
         guessed = str(d.get("weight_source", "")).startswith("estimate")
-        if not v["kg"] and not (d.get("weight_g") and d.get("weight_source")):
-            exact.setdefault(vid, []).append('the supplier gives no weight: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
+        if (v["kg"] or 0) <= .01 and not (d.get("weight_g") and d.get("weight_source")):
+            exact.setdefault(vid, []).append('the supplier gives no weight, or 10 g or less, a placeholder: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
         elif d.get("weight_g") and d.get("weight_source"):
             kg = d["weight_g"] / 1000
             if kg >= price.MAX_KG or price.asp(v["price"]["amount"], kg) >= price.MAX_ASP:
@@ -799,8 +800,27 @@ def to_send(batch, group, force):
 
 def to_check(s, went):
     spec = read(WORK / s["pid"] / "spec.json") or {}
-    if went and (note := spec.get("check") or (spec.get("template") or {}).get("check")):
-        server.check_bet(went, str(note)[:200])
+    shared = spec.get("check") or (spec.get("template") or {}).get("check") or ((spec.get("template") or {}).get("draft") or {}).get("check")
+    notes = {}
+    for vid in went:
+        if note := ((spec.get("variants") or {}).get(vid) or {}).get("check") or shared:
+            notes.setdefault(str(note)[:200], []).append(vid)
+    for note, vids in notes.items():
+        server.check_bet(vids, note)
+
+
+def priced(pid):
+    """Prints what each size is priced on, for the look before sending; returns the variants whose spec weight is not in the draft."""
+    spec, drafts, sizes, lost = read(WORK / pid / "spec.json") or {}, read(WORK / pid / "drafts.json") or {}, {}, []
+    for vid, d in drafts.items():
+        v, x = server._variant(vid), (spec.get("variants") or {}).get(vid) or {}
+        grams = d.get("weight_g") or round((v["kg"] or 0) * 1000)
+        if x.get("weight_g") and x["weight_g"] != grams:
+            lost.append(vid)
+        sizes.setdefault((x.get("size_text"), grams, round(price.asp(v["price"]["amount"], grams / 1000)), str(d.get("weight_source") or "Nayaglobal")[:60]), []).append(vid[-3:])
+    for (size, grams, asp, source), ids in sizes.items():
+        print(pid, size, f"{grams} g ({source}) Rs {asp}", ids)
+    return lost
 
 
 def deliver(batch, ready, drafts):
@@ -1140,7 +1160,10 @@ if __name__ == "__main__":
         status(plain)
     elif command == "seen":
         for pid in plain:
-            (WORK / pid / "seen").touch()
+            if lost := priced(pid):
+                print(pid, "NOT marked: weight in the spec is not the one priced:", lost)
+            else:
+                (WORK / pid / "seen").touch()
     elif command == "queue":
         queue(plain[0] if plain else None)
     elif command == "sample":
