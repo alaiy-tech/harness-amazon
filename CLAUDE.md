@@ -77,7 +77,9 @@ A session can't read the percentage, so the parent session paces the day by how 
 ## Fable usage (the user, 29 Dec 2026: "I have a lot of Fable usage. You can use that 100%.")
 Review subagents run on Fable (`"claude": {"model": "fable"}` in `rules/factory.json`; `factory.py queue` prints it), up to
 5 at once day and night: the daytime 75% cap no longer applies to Fable work. Outside the factory, start review subagents
-with model fable too. The other subagent rules stand (review only, no session tools, up to 4 products each).
+with model fable too. He added: "Because Fable is very powerful, you can batch and do like gigantic sets at the same time. Like max out its
+capacity." So each Fable subagent takes a large set of products (`per_subagent`, 12 to start; raise it while results stay
+complete and correct, lower it if a subagent runs out of context or skips products). Review only, no session tools.
 
 ## Image ladder and reviewer (the user, 29 Dec 2026)
 Build each listing's images in this order and stop as soon as there are 3 to 4 good ones:
