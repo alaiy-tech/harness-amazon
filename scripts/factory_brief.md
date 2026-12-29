@@ -40,6 +40,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   Never write "supplier" or "listed as" in the text: state the fact plainly or leave it out.
   No size image when the product lies diagonally in the photo: its arrow would span the length and carry the width's figure. Give the length in a features text instead.
   Chinese beside the product is no reason to drop a variant: `main` cutout with a `crop` that leaves the writing out, and `{built_main}` in the other images.
+  A `crop` never touches the product: leave clear space on all four sides, above all over its top. No size image for a set: its arrow would give one piece's width to the whole group.
   Children's sizes of an adult product (hats, clothes, bags) are left out: every theme here is for adults or pets.
   A white or clear rod, cord or part that joins two others vanishes on the white main and leaves them floating apart: drop that variant.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product

@@ -33,6 +33,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Bullets and description told the shopper "the supplier lists it as windproof" (one hat, caught at the check) | The build refuses any text with "supplier"; brief says so |
 | 30 Dec | Size arrow along the whole of a 63 cm toy lying diagonally, labelled 9 cm (its width) | Brief: no size image for a diagonal product, length in a features text; look for it at the check |
 | 30 Dec | 4 fruit toys dropped for Chinese written beside the toy, not on it | Brief: crop the writing out of the main and reuse the built main |
+| 30 Dec | Main crop started inside the product: 4 fish toys with flat, cut-off heads. Size arrow for one fish drawn across a set of three | Brief: clear space on all four sides of a crop, no size image for a set |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
