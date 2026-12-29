@@ -10,3 +10,7 @@ that hits it returns an error and is sent again. Nothing goes live half-saved.
 29 Dec, at 88 live listings (21 products): 0 holds (100521), 0 Amazon error codes, 0 listings with an ERROR issue on read-back.
 - Warning 18448 (handbag_silhouette missing) on the first listings: fixed by sending handbag_silhouette with every draft.
 - Refusals before sending: price over the Rs 3,000 cap (031818); "Chinese text" OCR misreads fixed by redrawing or dropping the image.
+
+29 Dec, at 113 live listings (27 products):
+- 100521 HOLD (1 listing, 1 product): 101000003354600003, B0HY5B4LZT, knitted zigzag wrist tote (product 1010000033546).
+  Nothing more of it or of similar knit wrist totes is sent. Its 6 sibling variants show no hold. No other error codes.
