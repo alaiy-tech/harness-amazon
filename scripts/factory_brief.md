@@ -95,7 +95,7 @@ Read `drafts.json` (each variant's final text and `photos`, main first), `built.
 file each tile is, in order) and every sheet named in it. Identical images are shown once.
 Contents shown inside an organiser, box or bag (folded clothes) are fine, on the main too. A task that carries a `doubt`
 and a `draft` is a second look: read the draft, settle the doubt from the images and write the final answer without a doubt.
-Text on an image that is cut off at an edge, garbled or half erased is a bad image. Pass a variant only if: its main shows the whole product, nothing cut off or missing, on white, with no text, logo or
+Text on an image that is cut off at an edge, garbled or half erased is a bad image. Pass a variant only if: its main shows the whole product, nothing cut off or missing, on white, with no added text (a slogan printed on the product itself is fine), logo or
 other item, and it is the colour and design its title names; every other image is sharp, shows this product, has no
 Chinese, brand, logo, watermark, character or "Made in China" label, no cut-through product and no misspelt caption; the
 title and bullet 1 say exactly what this variant is. A bad image that is not the main: list it under `drop_images`
