@@ -186,14 +186,16 @@ def _cutout(im):
     return _on_white(_cut_rgba(im))
 
 
-def lost_on_dark(photo, alpha):
-    # share of what stands out from a dark plain background that the cutout threw away (glow dots, a separate moon)
+def lost(photo, alpha):
+    # share of what stands out from a plain background that the cutout threw away (glow dots, a separate moon, flat stars).
+    # On a light one that also counts size text and banners, which should go: there only most of it lost means a broken cutout.
     rgb = photo.astype(int)
     border, plain = _background(rgb)
-    if plain.max() > 60 or (np.abs(border - plain).max(1) < 25).mean() < 0.6:
+    if (np.abs(border - plain).max(1) < 25).mean() < 0.6:
         return 0.0
     bright = np.abs(rgb - plain).max(2) > 90
-    return float((alpha[bright] < 128).mean()) if bright.mean() > 0.01 else 0.0
+    gone = float((alpha[bright] < 128).mean()) if bright.mean() > 0.01 else 0.0
+    return gone if plain.max() <= 60 or gone > 0.5 else 0.0
 
 
 def _cut_rgba(im):
@@ -261,8 +263,7 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
     canvas.save(out, quality=92, subsampling=0)
     c = np.array(canvas)
     border = np.concatenate([c[0], c[-1], c[:, 0], c[:, -1]])
-    lost = lost_on_dark(a, rgba[:, :, 3]) if mode == "cutout" else 0.0
-    return {"out": out, "cut_by_photo": cut, "lost": round(lost, 3), "upscale": round(scale, 2), "border_pure_white": bool((border == 255).all()),
+    return {"out": out, "cut_by_photo": cut, "lost": round(lost(a, rgba[:, :, 3]), 3) if mode == "cutout" else 0.0, "upscale": round(scale, 2), "border_pure_white": bool((border == 255).all()),
             "warn": "enlarged over 2.5x: lower fill or crop less (R69)" if scale > 2.5 else ""}
 
 

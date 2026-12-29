@@ -126,7 +126,7 @@ def test_a_cutout_that_loses_part_of_a_product_on_black_is_seen():
     whole = np.where(photo.max(2) > 0, 255, 0)
     without_moon = whole.copy()
     without_moon[:, 140:] = 0
-    assert images.lost_on_dark(photo, whole) == 0 and images.lost_on_dark(photo, without_moon) > 0.03
-    assert images.lost_on_dark(255 - photo, without_moon) == 0
+    assert images.lost(photo, whole) == 0 and images.lost(photo, without_moon) > 0.03
+    assert images.lost(255 - photo, without_moon) == 0 and images.lost(255 - photo, whole * 0) == 1
     photo[[0, -1]] = photo[:, [0, -1]] = 255  # a white frame line
-    assert images.lost_on_dark(photo, without_moon) > 0.03
+    assert images.lost(photo, without_moon) > 0.03
