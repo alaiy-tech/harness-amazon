@@ -63,6 +63,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | 35 films rebuilt for nothing: a verdict had the height removed, Amazon requires it | The brief forbade the parcel's thickness without saying what to give instead | brief: a sheet's height is its own thickness |
 | 29 Dec 2026 | A fern (3 variants) dropped for a missing `included_components` | Two fix rounds did not add it | code: filled in for artificial plants |
 | 29 Dec 2026 | A plant's main kept the photo's close-up circles and arrows; a "without pot" plant showed its pot | The reviewer's spec used a collage photo and did not compare the pot with the option | brief: both named as reasons to leave a photo; the look at built sheets caught them |
+| 29 Dec 2026 | Wallpaper text said "the supplier lists it as waterproof"; zebra print named "Swirl"; cutout asked for close-ups that run off the photo | The brief covered none of the three | brief: all three; caught before the build |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
 

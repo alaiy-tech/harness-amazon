@@ -48,6 +48,9 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   (0.1 cm when none is stated, with a `check`), never the thickness of the roll or parcel. A verdict never asks to remove one of the three.
 - A main never comes from a photo with close-up circles, arrows or insets beside the product: use another photo or drop the variant. For "with/without" options
   (pot, stand, lid) check that part in the variant's own photo.
+- Wallpaper, film or fabric shown only as a close-up that runs off the photo: never `cutout`; `"main": {"mode": "crop", "crop": [...]}` leaving out any code band or caption, and
+  `size` on `{built_main}` with `dims` only (no arrow, the photo does not show the full width). Name each print after what it shows (zebra stripe, giraffe).
+- Never write "the supplier", "listed as" or "as in the main photo" in shopper text: state the fact itself.
 - A photo taken in the dark (glowing dots or stars on black) is never a main: use one in daylight, or leave the variant out. It may be the in-use image.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
