@@ -19,6 +19,8 @@ Every account, session and subagent follows these; where a section below differs
   no word already in the title, close to the 240-character limit. Only facts the photos or supplier's data back up. The rules' limits still apply.
 - **Nayaglobal allows 120 requests a minute** over all accounts together. `NAYAGLOBAL_PER_MINUTE` is one machine's share: 30 each
   (the default when unset).
+- **Theme owners**: account Alaiy works on 02, 05, 12, 13, 21 and 27 until each is complete (about 1,500 live). Others leave these six
+  alone and add their own themes to this line before starting.
 
 ## Branches
 `Pradyun` is where Pradyun's listing work runs (from 28 Dec 2026). Commit new rules and code here. Only a rule meant for
