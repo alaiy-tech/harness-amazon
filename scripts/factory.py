@@ -1,0 +1,709 @@
+"""A batch run unattended: Claude sessions only supervise. Every step's result is on disk, so a killed run goes on where it stopped.
+
+run <batch>... [--reviewer claude|openrouter] [--workers 3] [--group 100]   work through the batches' terms (rules/factory.json)
+status [<batch>...]     one JSON line per batch: what a supervisor reads
+queue [n] [<batch>]     claude reviewer: the next n review tasks, one JSON line each (a task is handed out again after 20 minutes)
+sample <batch> [n]      n sent products for a second look (Sonnet, 20 a batch)
+resume <batch>          clear a stop, after a person has looked at why
+
+A product moves: sourced -> photographed -> (spec.json) specced -> built and checked -> (verdict.json) ready -> sent -> done,
+or dropped / held. Its folder runs/batch/<pid>/ holds state.json and the files of each step.
+The model steps come from --reviewer: "openrouter" calls harness.review.spec(pid) and .verdict(pid); "claude" waits for a
+subagent to write spec.json / verdict.json (scripts/factory_brief.md). A spec with "doubt" always waits for Claude.
+"""
+import json
+import os
+import random
+import re
+import resource
+import shutil
+import sys
+import threading
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import batch as steps
+import server
+from harness import amazon, bets, chinese, images, nayaglobal, remote
+
+WORK = steps.WORK
+META = WORK / "_factory"
+QUEUE = WORK / "_queue"
+CONFIG = ROOT / "rules/factory.json"
+BRIEF = ROOT / "scripts/factory_brief.md"
+LEDGERS = ROOT / "runs"
+THEMES = json.loads((ROOT / "rules/batches.json").read_text())
+HOLD = "100521"
+OPEN = ("sourced", "photographed", "specced", "checked")  # stages before ready: a worker moves these on
+AHEAD = 12          # products in work before more are sourced: reviewers are the slow part, and claims last 12 hours
+TAKE = 6            # products read from Nayaglobal per sourcing round
+FIXES = 2           # times a product goes back to the reviewer with our gate's or Amazon's complaints
+HANDED = 20 * 60    # a review task nobody answered is handed out again
+READBACK_AFTER = 5 * 60
+READBACK_EVERY = 10 * 60
+HELD_EVERY = 3600
+MISSING_AFTER = 3 * 3600
+MAX_WAIT = 15 * 60  # ready drafts go even when the group is not full
+TEXT_PROBLEM = re.compile(r"^(description|title over|missing attributes|\d{3,})")
+_build = threading.Semaphore(1)  # background removal runs here, in memory: one product at a time (each uses 4 threads)
+_files = threading.Lock()
+
+
+def read(path, default=None):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def write(path, data):
+    # whole or not at all: a run can be killed at any moment
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}")
+    part.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    part.replace(path)
+
+
+def log(*words):
+    print(time.strftime("%H:%M:%S"), *words, flush=True)
+
+
+# ---- what is on disk
+
+def state(pid):
+    return read(WORK / pid / "state.json")
+
+
+def save(s):
+    write(WORK / s["pid"] / "state.json", s)
+
+
+def move(s, stage, **more):
+    s.update(stage=stage, **more)
+    s["at"][stage] = int(time.time())
+    save(s)
+    log(s["batch"], s["pid"], stage, more.get("why", ""))
+
+
+def products(batch):
+    found = (read(p) for p in WORK.glob("*/state.json"))
+    return [s for s in found if s and s["batch"] == batch]
+
+
+def meta(batch):
+    return {"batch": batch, "terms": {}, "skip": [], "codes": {}, "previewed": [], "examples": {}, "stopped": None, "supply": "",
+            "started": int(time.time())} | (read(META / f"{batch}.json") or {})
+
+
+def edit_meta(batch, change):
+    with _files:
+        m = meta(batch)
+        change(m)
+        write(META / f"{batch}.json", m)
+        return m
+
+
+def config(batch):
+    c = (read(CONFIG) or {}).get(batch)
+    if not c or not c.get("terms"):
+        sys.exit(f"rules/factory.json has no terms for batch {batch}")
+    return {"wide": [], "want": "", "skip": "(?!)", "per_product": 40, "pages": 6, "target": 1500} | c
+
+
+def stop(batch, why):
+    edit_meta(batch, lambda m: m.update(stopped=m["stopped"] or f"{time.strftime('%d %b %H:%M')} {why}"))
+    log(batch, "STOPPED:", why)
+
+
+def count(s, *kinds):
+    return sum(v["s"] in kinds for v in s["variants"].values())
+
+
+def drop(s, vids, why):
+    for vid in vids:
+        s["variants"][vid] = {"s": "dropped", "why": why}
+
+
+def left(s):
+    # variants still to be listed
+    return [vid for vid, v in s["variants"].items() if v["s"] in ("new", "ok")]
+
+
+# ---- the model steps
+
+def shape_of(prop):
+    # how one attribute is written in a draft's extra, from Amazon's schema
+    fields = prop.get("items", {}).get("properties", {})
+    one = {}
+    for name, f in fields.items():
+        if name == "marketplace_id":
+            continue
+        if name == "language_tag":
+            one[name] = "en_IN"
+        elif f.get("properties"):
+            one[name] = {k: (x.get("enum") or ["number" if x.get("type") == "number" else "text"])[0] if k != "unit" else
+                         next((u for u in x.get("enum", []) if u in ("centimeters", "grams", "milliliters")), (x.get("enum") or ["?"])[0])
+                         for k, x in f["properties"].items()}
+        else:
+            options = f.get("enum") or [e for a in f.get("anyOf", []) for e in a.get("enum", [])]
+            one[name] = "one of: " + ", ".join(map(str, options[:25])) if options else f.get("type", "text")
+    return [one]
+
+
+def product_types(batch, term):
+    # Amazon's product types for the term, each with the attributes a draft's extra must carry; asked once per term
+    known = meta(batch).get("types", {}).get(term)
+    if known is None:
+        found = amazon.call("GET", "/definitions/2020-09-01/productTypes", {"keywords": term})["productTypes"][:3]
+        known = {}
+        for name in [f["name"] for f in found] or ["HOME"]:
+            props = amazon._schema(name)["properties"]
+            known[name] = {a: shape_of(props[a]) for a in server.required_attributes(name) if a != "merchant_shipping_group" and a in props}
+        edit_meta(batch, lambda m: m.setdefault("types", {}).update({term: known}))
+    return known
+
+
+def ticket(s, kind, **more):
+    # for the claude reviewer; `queue` hands these out
+    m = meta(s["batch"])
+    folder = WORK / s["pid"]
+    if kind == "spec":
+        sheets = {}
+        for v in read(folder / "photos.json"):
+            if v["sheet"] and v["id"] in left(s):
+                sheets.setdefault(tuple(v["photos"][1:]), v["sheet"])
+        packet = read(folder / "packet.json")["sheets"]
+        write(folder / "hints.json", {
+            "batch": s["batch"], "theme": THEMES[s["batch"]], "term": s["term"], "variants_to_list": left(s),
+            "sheets": [*sheets.values(), *[packet[k] for k in ("variants", "description") if packet.get(k)]],
+            "product_types": product_types(s["batch"], s["term"]), "attributes_that_passed": m["examples"],
+            "amazon_fixes": [{"code": k.split(" ")[0], "product_type": k.split(" ")[-1], "message": c["message"]}
+                             for k, c in m["codes"].items() if not k.startswith(HOLD)]})
+    write(QUEUE / f"{kind}-{s['pid']}.json", {"kind": kind, "pid": s["pid"], "batch": s["batch"], "brief": str(BRIEF), "folder": str(folder),
+                                               "write": str(folder / f"{kind}.json"), "model": "sonnet" if more.get("doubt") else "haiku"} | more)
+
+
+def answer(s, kind, reviewer):
+    """The reviewer's spec or verdict, or None while it is still to come."""
+    folder, task = WORK / s["pid"], QUEUE / f"{kind}-{s['pid']}.json"
+    got = read(folder / f"{kind}.json")
+    if got is None and reviewer == "openrouter" and not task.exists():
+        from harness import review
+        got = getattr(review, kind)(s["pid"]) or read(folder / f"{kind}.json")
+        if not isinstance(got, dict):
+            raise RuntimeError(f"review.{kind} gave nothing")
+        s["usd"] = round(s.get("usd", 0) + (got.get("usd") or 0), 5)
+        if got.get("doubt"):  # the cheap model is unsure: Claude looks, with its draft to start from
+            write(folder / f"{kind}.draft.json", got)
+            (folder / f"{kind}.json").unlink(missing_ok=True)
+            ticket(s, kind, doubt=got["doubt"], draft=str(folder / f"{kind}.draft.json"))
+            save(s)
+            return None
+        write(folder / f"{kind}.json", got)
+    elif got is None and not task.exists():
+        ticket(s, kind)
+    if got is not None:
+        task.unlink(missing_ok=True)
+    return got
+
+
+def again(s, problems):
+    """Back to the reviewer with what was wrong; False when it has been back often enough."""
+    if s["fixes"] >= FIXES:
+        return False
+    folder = WORK / s["pid"]
+    s["fixes"] += 1
+    old = folder / f"spec.{s['fixes']}.json"
+    if (folder / "spec.json").exists():
+        (folder / "spec.json").replace(old)
+    for name in ("verdict.json", "drafts.json"):
+        (folder / name).unlink(missing_ok=True)
+    write(folder / "fix.json", {"problems": problems, "previous_spec": str(old), "only_variants": left(s),
+                                "do": "copy the previous spec, change only what these problems need, write spec.json"})
+    for vid in left(s):
+        s["variants"][vid] = {"s": "new"}
+    move(s, "photographed", why=f"fix {s['fixes']}: {json.dumps(problems, ensure_ascii=False)[:300]}")
+    return True
+
+
+# ---- one product, up to ready
+
+def advance(pid, reviewer):
+    s = state(pid)
+    try:
+        while s["stage"] in OPEN and STEP[s["stage"]](s, reviewer):
+            pass
+    except remote.OverLimit as e:
+        stop(s["batch"], f"photo spend limit: {e}")
+    except Exception as e:
+        if "Bets store failed" in str(e):
+            return stop(s["batch"], str(e)[:300])
+        s["errors"] = s.get("errors", 0) + 1
+        log(s["batch"], pid, s["stage"], "failed:", repr(e)[:300])
+        if s["errors"] >= 3:
+            move(s, "dropped", why=f"{s['stage']} step failed 3 times: {repr(e)[:150]}")
+        else:
+            save(s)
+    finally:
+        if len(images._masks) > 150 or len(chinese._raw) > 3000:  # these only grow: 2.5 MB a mask
+            images._masks.clear()
+            chinese._raw.clear()
+
+
+def photograph(s, reviewer):
+    folder = WORK / s["pid"]
+    steps.photos(s["pid"])
+    short = [v["id"] for v in read(folder / "photos.json") if len(v["photos"]) < server.MIN_LIST_PHOTOS]
+    drop(s, short, "fewer than 3 photos left after cleaning")
+    if not left(s):
+        return move(s, "dropped", why="no variant with 3 clean photos")
+    move(s, "photographed")
+    return True
+
+
+def spec(s, reviewer):
+    folder = WORK / s["pid"]
+    got = answer(s, "spec", reviewer)
+    if got is None:
+        return False
+    if got.get("drop"):
+        return move(s, "dropped", why="reviewer: " + str(got["drop"])[:200])
+    wrong = shape(got, left(s))
+    if wrong:
+        if not again(s, {"spec": [wrong]}):
+            move(s, "dropped", why="spec not usable: " + wrong)
+        return s["stage"] in OPEN
+    for vid in [v for v in left(s) if v not in got["variants"]]:
+        drop(s, [vid], "reviewer: " + str((got.get("dropped") or {}).get(vid, "left out of the spec"))[:150])
+    got["variants"] = {vid: v for vid, v in got["variants"].items() if vid in left(s)}
+    t = got["template"]
+    t["draft"]["batch"] = s["batch"]
+    t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
+    t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
+    write(folder / "spec.json", got)
+    move(s, "specced")
+    return True
+
+
+def shape(got, vids):
+    t = got.get("template")
+    if not isinstance(t, dict) or not isinstance(got.get("variants"), dict) or not isinstance(t.get("draft"), dict) or not isinstance(t.get("images"), list):
+        return "needs template {images, draft} and variants"
+    if gaps := [k for k in ("title", "bullets", "description", "keywords", "hsn", "product_type", "brand") if not t["draft"].get(k)]:
+        return f"draft lacks {gaps}"
+    if t["draft"]["brand"] not in ("BlueSailor", "BLUETAILS", "BLUEGEARS"):
+        return "brand must be BlueSailor, BLUETAILS or BLUEGEARS"
+    if not set(got["variants"]) & set(vids):
+        return "no variant id of this product in variants"
+    if lacking := [vid for vid, v in got["variants"].items() if not isinstance(v, dict) or not Path(str(v.get("photo"))).exists()]:
+        return f"each variant needs photo, a file that exists: {lacking[:3]}"
+
+
+def build(s, reviewer):
+    folder = WORK / s["pid"]
+    for vid in read(folder / "spec.json")["variants"]:  # a rebuild starts clean, so inuse1.jpg is always the first in-use image
+        for old in [*(images.WORK / vid).glob("inuse*.jpg"), *[images.WORK / vid / f"{n}.jpg" for n in ("main", "size", "size_chart", "box", "features", "steps")]]:
+            old.unlink(missing_ok=True)
+    with _build:
+        drafts, failed = steps.build(s["pid"], folder / "spec.json")
+    for d in drafts.values():  # too long is cut at a sentence or a word; too short goes back to the reviewer
+        if len(d["description"]) > 1100:
+            d["description"] = d["description"][:1100].rsplit(". ", 1)[0] + "."
+        while len(d["keywords"].encode()) >= 250:
+            d["keywords"] = d["keywords"].rsplit(" ", 1)[0]
+    write(folder / "drafts.json", drafts)
+    if not drafts:
+        if not again(s, {"build": failed}):
+            move(s, "dropped", why="build failed: " + json.dumps(failed, ensure_ascii=False)[:200])
+        return s["stage"] in OPEN
+    drop(s, failed, "")
+    for vid, why in failed.items():
+        s["variants"][vid]["why"] = "build: " + why[:150]
+    problems = steps.check(s["pid"], meta(s["batch"])["previewed"])
+    amazon_says = {vid: [p for p in ps if p[:3].isdigit()] for vid, ps in problems.items()}
+    if any(amazon_says.values()):
+        ptype = next(iter(drafts.values()))["product_type"]
+        record(s, {vid: [{"code": p.split(" ")[0], "message": p.partition(" ")[2]} for p in ps] for vid, ps in amazon_says.items() if ps}, ptype, "preview")
+        if meta(s["batch"])["stopped"]:
+            return False
+    for_all = len(problems) == len(drafts) or any(TEXT_PROBLEM.match(p) for ps in problems.values() for p in ps)
+    if problems and for_all:
+        if not again(s, problems):
+            move(s, "dropped", why="still wrong after fixes: " + json.dumps(problems, ensure_ascii=False)[:200])
+        return s["stage"] in OPEN
+    for vid, ps in problems.items():  # this variant's own images
+        drop(s, [vid], "gate: " + "; ".join(ps)[:150])
+        drafts.pop(vid)
+    write(folder / "drafts.json", drafts)
+    first = next(iter(drafts.values()))
+    edit_meta(s["batch"], lambda m: (m["previewed"].append(first["product_type"]) if first["product_type"] not in m["previewed"] else None,
+                                     m["examples"].setdefault(first["product_type"], first.get("extra") or {})))
+    for vid in drafts:
+        s["variants"][vid] = {"s": "ok"}
+    move(s, "checked")
+    return True
+
+
+def verdict(s, reviewer):
+    folder = WORK / s["pid"]
+    got = answer(s, "verdict", reviewer)
+    if got is None:
+        return False
+    drafts = read(folder / "drafts.json")
+    for vid, why in (got.get("drop") or {}).items():
+        if drafts.pop(vid, None):
+            drop(s, [vid], "reviewer: " + str(why)[:150])
+    for vid in [v for v in drafts if v not in (got.get("ok") or [])]:
+        drafts.pop(vid)
+        drop(s, [vid], "reviewer: not passed")
+    bad = got.get("drop_images") or {}
+    for vid, names in {v: [*bad.get("*", []), *bad.get(v, [])] for v in drafts}.items():
+        if names:
+            keep = [p for p in drafts[vid]["photos"] if Path(p).name not in names]
+            if len(keep) < server.MIN_LIST_PHOTOS or Path(drafts[vid]["photos"][0]).name in names:
+                drafts.pop(vid)
+                drop(s, [vid], "reviewer: fewer than 3 good images, or the main is bad")
+            else:
+                drafts[vid]["photos"] = keep
+    if not drafts:
+        return move(s, "dropped", why="reviewer passed no variant: " + json.dumps(got.get("drop") or got, ensure_ascii=False)[:200])
+    write(folder / "drafts.json", drafts)
+    move(s, "ready")
+    return True
+
+
+STEP = {"sourced": photograph, "photographed": spec, "specced": build, "checked": verdict}
+
+
+# ---- sourcing
+
+def source(batch):
+    c, m = config(batch), meta(batch)
+    held = held_terms(batch)
+    want, skip = re.compile(c["want"], re.I), re.compile(c["skip"], re.I)
+    for wide, term in [(False, t) for t in c["terms"]] + [(True, t) for t in c["wide"]]:
+        t = m["terms"].get(term, {"page": 1, "done": False})
+        if t["done"] or term in held:
+            continue
+        rows, more = nayaglobal.search(term, t["page"], steps.run.platform())
+        known = set(m["skip"])
+        fresh = [r for r in rows if r["id"] not in known and not (WORK / r["id"]).exists() and want.search(r["title"]) and not skip.search(r["title"])]
+        fresh.sort(key=lambda r: -(r.get("variant_count") or 1))  # more variants for each read of Nayaglobal
+        if not fresh:
+            t = {"page": t["page"] + 1, "done": not more or t["page"] >= c["pages"]}
+            edit_meta(batch, lambda m: m["terms"].update({term: t}))
+            m = meta(batch)
+            if not t["done"]:
+                return True  # the next page, next round
+            continue
+        ids = [r["id"] for r in fresh[:TAKE]]
+        path = META / f"source-{batch}.json"
+        write(path, {"ids": ids, "term": term, "variants": 10 ** 6, "per_product": c["per_product"]})
+        steps.source(path)
+        made = []
+        for pid in ids:
+            packet = read(WORK / pid / "packet.json")
+            if packet:
+                made.append(pid)
+                save({"pid": pid, "batch": batch, "term": term, "stage": "sourced", "fixes": 0, "usd": 0, "at": {},
+                      "variants": {v["id"]: {"s": "new"} for v in packet["variants"]}})
+        edit_meta(batch, lambda m: (m["skip"].extend(i for i in ids if i not in made), m.update(supply="widened" if wide else m["supply"])))
+        log(batch, "sourced", term, f"{len(made)} of {len(ids)} products")
+        return True
+    edit_meta(batch, lambda m: m.update(supply="exhausted: add terms to rules/factory.json" if not held else "waiting for holds to clear"))
+    return False
+
+
+def held_terms(batch):
+    return {s["term"] for s in products(batch) if s["stage"] == "held"}
+
+
+# ---- sending, reading back, the ledger and the stops
+
+def send(batch, group=100, force=False):
+    held = held_terms(batch)
+    ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["term"] not in held]
+    drafts = {}
+    for s in ready:
+        mine = {vid: d for vid, d in (read(WORK / s["pid"] / "drafts.json") or {}).items() if s["variants"][vid]["s"] == "ok"}
+        if s["stage"] == "sending":  # killed in the middle of a send: what went is in the bets store
+            live = {b["variant_id"] for b in bets.load() if b["variant_id"] in mine and b.get("state") == "live" and b.get("sku")}
+            for vid in live:
+                s["variants"][vid] = {"s": "sent", "at": int(time.time())}
+                mine.pop(vid)
+            move(s, "ready" if mine else "sent", sent_at=int(time.time()))
+        drafts |= mine
+    ready = [s for s in ready if s["stage"] == "ready"]
+    waited = time.time() - min([s["at"].get("ready", time.time()) for s in ready] or [time.time()])
+    if not drafts or (len(drafts) < group and waited < MAX_WAIT and not force):
+        return 0
+    for s in ready:
+        move(s, "sending")
+    out = server.list_feed(drafts, run_name=f"batch {batch}")
+    if "refused" in out:
+        stop(batch, "list_feed refused: " + out["refused"])
+        return 0
+    results = out["results"]
+    for s in ready:
+        problems, codes, failed = {}, {}, False
+        if not set(s["variants"]) & set(drafts):
+            continue
+        for vid in [v for v in s["variants"] if v in drafts]:
+            r = results.get(vid) or {"error": "no result"}
+            refused = r.get("refused", "")
+            if r.get("state") == "live" or "already live" in refused:
+                s["variants"][vid] = {"s": "sent", "at": int(time.time())}
+            elif r.get("errors"):
+                failed = failed or r.get("state") == "failed"
+                codes[vid] = r["errors"]
+                problems[vid] = [f"{e.get('code')} {e.get('message')}" for e in r["errors"]]
+            elif r.get("held"):
+                pass  # waits for the variant Amazon refused
+            elif "another laptop" in refused or r.get("error"):
+                s["send_errors"] = s.get("send_errors", 0) + 1
+                if s["send_errors"] >= 3:
+                    drop(s, [vid], "send: " + (refused or r["error"])[:150])
+            elif "SKU already on Amazon" in refused or r.get("reason"):
+                drop(s, [vid], refused or r["reason"])
+            else:
+                problems[vid] = [refused or json.dumps(r)[:200]]
+        ptype = next(iter(drafts[v]["product_type"] for v in s["variants"] if v in drafts))
+        if codes:
+            record(s, codes, ptype, "feed" if failed else "preview")
+        if problems and not again(s, problems):
+            drop(s, problems, "send: " + json.dumps(problems, ensure_ascii=False)[:150])
+        if s["stage"] == "sending":
+            if left(s):
+                move(s, "ready")  # some could not go this time
+            elif count(s, "sent"):
+                move(s, "sent", sent_at=int(time.time()))
+            else:
+                move(s, "dropped", why="nothing could be sent")
+    for s in ready:  # estimated dimensions and the like: under "To check" on the tracker
+        went = [vid for vid, v in s["variants"].items() if v["s"] == "sent" and vid in drafts]
+        if went and (note := (read(WORK / s["pid"] / "spec.json") or {}).get("check")):
+            server.check_bet(went, str(note)[:200])
+    log(batch, "sent", sum(r.get("state") == "live" for r in results.values()), "of", len(drafts), "codes", out.get("codes"))
+    return len(drafts)
+
+
+def record(s, codes, ptype, where):
+    """Every Amazon code goes in the ledger once. A code that comes back for a product specced after its fix stops the batch."""
+    batch, back = s["batch"], []
+
+    def change(m):
+        for vid, errors in codes.items():
+            for e in errors:
+                key = f"{e.get('code')} {ptype}"
+                row = m["codes"].setdefault(key, {"message": str(e.get("message"))[:300], "first": f"{vid} ({where}, {time.strftime('%d %b %H:%M')})",
+                                                  "at": int(time.time()), "count": 0})
+                row["count"] += 1
+                if str(e.get("code")) != HOLD and s["at"].get("specced", 0) > row["at"] + 60:
+                    row["back"] = sorted({*row.get("back", []), s["pid"]})
+                    # a preview sends nothing, so one product's reviewer failing twice is that product's loss; three is the fix not working
+                    if where != "preview" or len(row["back"]) >= 3:
+                        back.append(key)
+    edit_meta(batch, change)
+    ledger(batch)
+    if back:
+        stop(batch, f"Amazon code {back[0]} came back ({where}, {s['pid']}) after its fix was in the reviewer's hints")
+    if any("account" in str(e.get("message")).lower() and "warn" in str(e.get("message")).lower() for es in codes.values() for e in es):
+        stop(batch, "Amazon message reads like an account warning: " + json.dumps(codes)[:300])
+
+
+def ledger(batch):
+    m = meta(batch)
+    path = LEDGERS / f"amazon-errors-{batch}.md"
+    old = path.read_text() if path.exists() else f"# Amazon error codes, batch {batch} ({THEMES[batch]})\n"
+    fix = lambda key: ("held for review: no more of this product or its search term until it clears" if key.startswith(HOLD) else
+                       "Amazon's message went back to the reviewer for this product and into every later product's hints")
+    rows = ["| code | message | product type | cause | fix | count |", "|---|---|---|---|---|---|"] + [
+        f"| {k.split(' ')[0]} | {c['message'].replace('|', '/')} | {k.split(' ')[-1]} | first on {c['first']} | {fix(k)} | {c['count']} |"
+        for k, c in m["codes"].items()]
+    block = "<!-- factory -->\n" + "\n".join(rows) + "\n<!-- /factory -->"
+    new = re.sub(r"<!-- factory -->.*<!-- /factory -->", lambda _: block, old, flags=re.S) if "<!-- factory -->" in old else old.rstrip("\n") + "\n\n" + block + "\n"
+    path.write_text(new)
+
+
+def readback(batch):
+    now = time.time()
+    due = [s for s in products(batch) if (s["stage"] == "sent" and now - s.get("sent_at", 0) > READBACK_AFTER and now - s.get("read_at", 0) > READBACK_EVERY)
+           or (s["stage"] == "held" and now - s.get("read_at", 0) > HELD_EVERY)]
+    if not due:
+        return
+    vids = [vid for s in due for vid, v in s["variants"].items() if v["s"] in ("sent", "held")]
+    asp = {b["variant_id"]: b.get("asp") for b in bets.load() if b["variant_id"] in set(vids)}
+    with ThreadPoolExecutor(4) as pool:
+        listings = dict(zip(vids, pool.map(amazon.listing, vids)))
+    for s in due:
+        held = {}
+        for vid, v in s["variants"].items():
+            if v["s"] not in ("sent", "held"):
+                continue
+            item = listings[vid]
+            summary = ((item or {}).get("summaries") or [{}])[0]
+            errors = [i for i in (item or {}).get("issues", []) if i.get("severity") == "ERROR"]
+            offer = ((item or {}).get("offers") or [{}])[0].get("price", {}).get("amount")
+            if any(str(i.get("code")) == HOLD for i in errors):
+                held[vid] = errors
+                v.update(s="held", since=v.get("since") or int(now), asin=summary.get("asin"))
+            elif errors:
+                record(s, {vid: errors}, summary.get("productType") or "?", "read-back")
+                v.update(s="failed", why="; ".join(f"{i.get('code')} {str(i.get('message'))[:80]}" for i in errors), asin=summary.get("asin"))
+            elif summary.get("asin"):
+                wrong = offer is not None and asp.get(vid) and round(float(offer)) != asp[vid]
+                v.update(s="live", asin=summary["asin"], live_at=v.get("live_at") or int(now), **({"why": f"price {offer}, not {asp[vid]}"} if wrong else {}))
+            elif now - v.get("at", now) > MISSING_AFTER:
+                v.update(s="failed", why="no ASIN 3 hours after the send")
+        s["read_at"] = int(now)
+        if held:
+            if s["stage"] != "held":
+                record(s, held, (listings[next(iter(held))].get("summaries") or [{}])[0].get("productType") or "?", "read-back")
+                drop(s, left(s), "product held for review (100521)")
+            move(s, "held", why=f"{len(held)} listings under review")
+        elif not count(s, "sent"):
+            move(s, "done")
+            tidy(s)
+        else:
+            save(s)
+    stops(batch)
+
+
+def stops(batch):
+    all_ = products(batch)
+    held = [s for s in all_ if s["stage"] == "held"]
+    listed = [s for s in all_ if count(s, "sent", "live", "held", "failed")]
+    if len(held) >= 3 and len(held) > 0.05 * len(listed):
+        stop(batch, f"{len(held)} products held at once, of {len(listed)} listed")
+    old = [s["pid"] for s in held if any(time.time() - v.get("since", time.time()) > 48 * 3600 for v in s["variants"].values())]
+    if old:
+        stop(batch, f"held over 48 hours: {old}")
+
+
+def tidy(s):
+    # the photos are on our image host and the listing on Amazon: keep the small files only
+    for vid in s["variants"]:
+        shutil.rmtree(images.WORK / vid, ignore_errors=True)
+    shutil.rmtree(images.WORK / s["pid"], ignore_errors=True)
+    for p in (WORK / s["pid"]).glob("*.jpg"):
+        p.unlink()
+
+
+# ---- the run
+
+def quick_variant():
+    # server._variant read the whole run file on every call: with thousands of variants that alone took minutes
+    seen = {"at": None, "by_id": {}}
+
+    def variant(vid):
+        at = server.LATEST.stat().st_mtime_ns if server.LATEST.exists() else 0
+        if at != seen["at"]:
+            seen.update(at=at, by_id={v["id"]: v for v in server._kept()})
+        return seen["by_id"].get(vid)
+    server._variant = variant
+
+
+def run(batches, reviewer="claude", workers=3, group=100):
+    for b in batches:
+        config(b)
+    if why := steps.run.check(sources=steps.run.PLATFORMS, destination="amazon_in_eshwar"):
+        sys.exit(why)
+    quick_variant()
+    pool, jobs = ThreadPoolExecutor(workers), ThreadPoolExecutor(3)
+    busy = {}
+
+    def start(key, where, fn, *args):
+        if key not in busy or busy[key].done():
+            if key in busy and busy[key].exception():
+                log(key, "failed:", repr(busy[key].exception())[:300])
+                if "Bets store failed" in str(busy[key].exception()):
+                    stop(key[0], str(busy[key].exception())[:300])
+            busy[key] = where.submit(fn, *args)
+    log("factory", batches, "reviewer", reviewer, "workers", workers, "pid", os.getpid())
+    while True:
+        for b in batches:
+            m, all_ = meta(b), products(b)
+            start((b, "readback"), jobs, readback, b)
+            if not m["stopped"]:
+                open_ = [s for s in all_ if s["stage"] in OPEN]
+                for s in open_:
+                    start(s["pid"], pool, advance, s["pid"], reviewer)
+                listed = sum(count(s, "sent", "live", "held", "ok") for s in all_)
+                idle = not any(s["stage"] in ("sourced", "specced") for s in open_)
+                start((b, "send"), jobs, send, b, group, idle and not open_)
+                if len(open_) < AHEAD and listed < config(b)["target"] and not m["supply"].startswith("exhausted"):
+                    start(("all", "source"), jobs, source, b)
+        write(META / "run.json", {"pid": os.getpid(), "at": int(time.time()), "batches": batches, "reviewer": reviewer,
+                                  "peak_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024})
+        time.sleep(10)
+
+
+# ---- what the supervisor reads
+
+def status(batches):
+    alive = read(META / "run.json") or {}
+    try:
+        os.kill(alive.get("pid", -1), 0)
+        running = time.time() - alive["at"] < 120
+    except (OSError, KeyError):
+        running = False
+    calls = Counter(line.split()[-1] for line in nayaglobal.CALLS.open()) if nayaglobal.CALLS.exists() else {}
+    for b in batches or sorted({s["batch"] for s in map(read, WORK.glob("*/state.json")) if s}):
+        all_, m, now = products(b), meta(b), time.time()
+        stages = Counter(s["stage"] for s in all_)
+        v = Counter(x["s"] for s in all_ for x in s["variants"].values())
+        why = Counter(re.sub(r"[:(].*", "", x.get("why") or s.get("why") or "?")[:40] for s in all_ for x in s["variants"].values() if x["s"] == "dropped")
+        went = sorted(x["at"] for s in all_ for x in s["variants"].values() if x.get("at") and x["s"] in ("sent", "live", "held"))
+        hours = max((now - m["started"]) / 3600, 0.01)
+        print(json.dumps({
+            "batch": b, "theme": THEMES.get(b), "running": running and b in alive.get("batches", []), "stopped": m["stopped"], "supply": m["supply"],
+            "products": len(all_), "sourced": sum(len(s["variants"]) for s in all_),
+            "waiting_spec": stages["photographed"], "waiting_verdict": stages["checked"], "in_work": stages["sourced"] + stages["specced"],
+            "built": sum(x["s"] in ("ok", "sent", "live", "held", "failed") for s in all_ for x in s["variants"].values()),
+            "ready": v["ok"], "sent": v["sent"] + v["live"] + v["held"] + v["failed"], "live": v["live"], "failed": v["failed"],
+            "held_products": stages["held"], "held": v["held"], "dropped_products": stages["dropped"], "dropped": dict(why.most_common(12)),
+            "codes": {k: c["count"] for k, c in m["codes"].items()}, "model_usd": round(sum(s.get("usd", 0) for s in all_), 3),
+            "nayaglobal": {"requests": sum(calls.values()), "rate_limited": calls.get("429", 0)},
+            "per_hour": sum(t > now - 3600 for t in went), "per_hour_run": round(len(went) / hours, 1), "peak_mb": alive.get("peak_mb")}, ensure_ascii=False))
+
+
+def queue(n=2, batch=None):
+    now = time.time()
+    for path in sorted(QUEUE.glob("*.json"), key=lambda p: p.stat().st_mtime)[:500]:
+        t = read(path)
+        if not t or (batch and t["batch"] != batch) or now - t.get("handed", 0) < HANDED or n <= 0:
+            continue
+        write(path, t | {"handed": int(now)})
+        print(json.dumps({k: t[k] for k in ("kind", "pid", "model", "brief", "folder", "write") if k in t} | {k: t[k] for k in ("doubt", "draft") if k in t}, ensure_ascii=False))
+        n -= 1
+
+
+def sample(batch, n=20):
+    done = [s for s in products(batch) if count(s, "sent", "live")]
+    for s in random.sample(done, min(n, len(done))):
+        print(json.dumps({"pid": s["pid"], "folder": str(WORK / s["pid"]), "listed": [f"{vid} {v.get('asin', '')}" for vid, v in s["variants"].items() if v["s"] in ("sent", "live")][:5]}))
+
+
+if __name__ == "__main__":
+    command, *args = sys.argv[1:] or ["status"]
+    flags = {args[i][2:]: args[i + 1] for i in range(len(args) - 1) if args[i].startswith("--")}
+    plain = [a for i, a in enumerate(args) if not a.startswith("--") and not (i and args[i - 1].startswith("--"))]
+    if command == "run":
+        run(plain, flags.get("reviewer", "claude"), int(flags.get("workers", 3)), int(flags.get("group", 100)))
+    elif command == "status":
+        status(plain)
+    elif command == "queue":
+        queue(int(plain[0]) if plain else 2, plain[1] if len(plain) > 1 else None)
+    elif command == "sample":
+        sample(plain[0], int(plain[1]) if len(plain) > 1 else 20)
+    elif command == "resume":
+        edit_meta(plain[0], lambda m: m.update(stopped=None, supply=""))
+    else:
+        sys.exit(__doc__)

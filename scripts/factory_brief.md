@@ -1,0 +1,86 @@
+# Review brief: one product for Amazon.in
+
+You review one product. Review only: use Read and Write, nothing else; never call claude-code-remote tools (no
+archive_session, no send_message) and never the bets tools. When the file is written, reply with one line and stop.
+Your task names a `kind` (spec or verdict), a `folder` and the file to `write`. All paths you write into JSON are the
+full paths you read, never invented.
+
+## kind: spec (choose photos and write the listing)
+Read in the folder: `packet.json` (product, variants, prices), `photos.json` (per variant: its cleaned `photos`, which are
+`already_white`, what was `dropped`, the `text` OCR read off them, `translated` = Chinese machine-replaced by English),
+`hints.json` (theme, search term, `sheets` to look at, `product_types` with the attributes each needs, earlier Amazon errors and
+their fixes, attributes that passed) and `fix.json` if it is there. With `fix.json`: copy its `previous_spec`, change
+only what its problems need, keep only its `only_variants`.
+Then Read every image in `hints.sheets`: tiles are numbered "n file name"; a variant's own photo is the first of its list.
+
+Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character or Chinese text printed on the
+product itself or its packaging; needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
+worn; a copy of a famous design; fewer than 3 usable photos; not a kind of the theme or a neighbouring kind. Never for low
+demand, price or a missing size. A suspicion you can't settle from the photos (is that mark a brand? what exactly ships? a
+character?): write your best spec and add `"doubt": "<what to look at>"`.
+
+Photos you may use: sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
+and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
+a weak photo, not the variant, while the variant keeps a main and 2 more images.
+- Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
+  `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. A size or caption printed on it: use the
+  `_plain` copy if listed, or `"main": {"inpaint": [[left, top, right, bottom]]}` in fractions of the photo, a little larger
+  than the text. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
+- `images` (shared template, 2 to 5, in this order when the photos allow): `inuse` (a real photo of it being used, one
+  line caption; if it shows another colour or design add `"shown_in": "<that colour>"`), `features` (2-4 close-ups, each
+  `{photo, title, text}`, only what the photos show), `size` (`dims` in cm as stated on a photo or in the option name, and
+  `width_cm`; values that differ per variant go in the variant's values, e.g. `"dims": "{dims}"`), `box`
+  (`[{"photo": "{built_main}", "count": 1, "name": "<what it is>"}]`: exactly what the buyer gets). `crop` (optional, any
+  image): `[left, top, right, bottom]` fractions; never cut through the product. Never the same photo or view twice, never
+  a photo showing only another variant except as `inuse` with `shown_in`.
+- No size stated anywhere: estimate length, width, height from the photos for the attributes, skip the `size` image and
+  add `"check": "dimensions estimated from the photos"`. Weight is never estimated: leave it out unless a photo states it
+  (then `"weight_g": n, "weight_source": "<file name>"` in the draft).
+
+Text (the `draft`; `{name}` is filled from each variant's values):
+- `brand`: BLUETAILS for animal products, BLUEGEARS for car and bike items, BlueSailor for everything else. The title
+  starts with it.
+- `title`: at most 150 characters, pieces joined by " | ": brand + product type + key spec + key feature + this variant's
+  size, count or colour. None of ! $ ? _ { } ^, no promotional words (best, hot, free, new), no word more than twice.
+- `bullets`: exactly 5, each at most 150 characters, starting with a short capitalised lead ("Foldable Frame: ..."). Bullet 1
+  leads with this variant's own colour, design or size. Facts the photos or packet back up only: no "waterproof",
+  "premium", prices, shipping, warranty or other brands; say what is included and what is not.
+- `description`: 900 to 1,100 characters (count them: about 165 to 180 words), plain sentences.
+- `keywords`: search words not in the title, under 240 characters, no brands.
+- `hsn`: the 8-digit HSN code. `product_type`: one from `hints.product_types`, and in `extra` every attribute it lists,
+  in the shape shown there (plain English values; `{color}` etc. allowed).
+- Clean English names for options ("Yellow daisy [steel frame model + hardened base plate] large quantity" becomes
+  "Yellow Daisy"). Never mention the supplier, 1688, wholesale, factory or anything in Chinese. Say exactly what one
+  unit is: never more pieces than the variant has.
+
+Write this JSON to `write` (an example; use your own product's values and real paths):
+```json
+{"template": {
+   "images": [
+     {"kind": "inuse", "photo": "/…/work/1010000327065/clean/5d56e991fd7f.jpg", "caption": "Stacks neatly on a wardrobe shelf", "shown_in": "Houndstooth"},
+     {"kind": "size", "photo": "{photo}", "dims": "{dims}", "width_cm": "{width}"},
+     {"kind": "box", "items": [{"photo": "{built_main}", "count": 1, "name": "Storage box"}]}],
+   "draft": {"brand": "BlueSailor",
+     "title": "BlueSailor Wardrobe Storage Box | Foldable Fabric Organiser for Clothes | Open Top with Handles | {size_text} | {color}",
+     "bullets": ["{color} Design: ...", "...", "...", "...", "..."],
+     "description": "... 900 to 1,100 characters ...",
+     "keywords": "closet bin cloth organizer shelf basket",
+     "hsn": "63079090", "product_type": "STORAGE_BOX",
+     "extra": {"color": [{"value": "{color}", "language_tag": "en_IN"}],
+               "item_length_width_height": [{"length": {"value": "{length}", "unit": "centimeters"}, "width": {"value": "{width}", "unit": "centimeters"}, "height": {"value": "{height}", "unit": "centimeters"}}]}}},
+ "variants": {
+   "101000032706500006": {"photo": "/…/work/1010000327065/clean/9e7172cbb669_plain.jpg", "color": "Yellow Daisy", "size_text": "47 x 28 x 20 cm", "dims": [47, 28, 20], "length": 47, "width": 28, "height": 20}},
+ "dropped": {"101000032706500008": "no photo of this variant"}}
+```
+A value used alone in quotes (`"{dims}"`, `"{length}"`) keeps its type (a list, a number).
+
+## kind: verdict (look at what was built)
+Read `drafts.json` (each variant's final text and `photos`, main first), `built.json` (for each sheet, which variant and
+file each tile is, in order) and every sheet named in it. Identical images are shown once.
+Pass a variant only if: its main shows the whole product, nothing cut off or missing, on white, with no text, logo or
+other item, and it is the colour and design its title names; every other image is sharp, shows this product, has no
+Chinese, brand, logo, watermark, character or "Made in China" label, no cut-through product and no misspelt caption; the
+title and bullet 1 say exactly what this variant is. A bad image that is not the main: list it under `drop_images`
+(`"*"` for every variant that uses that file name) and still pass the variant if it keeps a main and 2 more.
+Write: `{"ok": ["<variant id>", ...], "drop": {"<variant id>": "<why>"}, "drop_images": {"*": ["inuse1.jpg"]}}`, and
+`"doubt": "<what>"` when a brand, character or what-ships question needs a second look.

@@ -1,0 +1,32 @@
+{
+ "29": {
+  "terms": [
+   "wardrobe storage box",
+   "clothes storage bag",
+   "drawer organizer underwear",
+   "hanging closet organizer",
+   "quilt storage bag",
+   "wardrobe shelf divider",
+   "garment cover bag",
+   "under bed storage bag",
+   "trouser hanger space saving",
+   "sock storage box",
+   "foldable storage basket fabric",
+   "handbag storage organizer wardrobe"
+  ],
+  "wide": [
+   "shoe storage box",
+   "hat storage rack",
+   "scarf hanger",
+   "tie belt organizer",
+   "jewellery box storage",
+  
+   "desk drawer organizer",
+   "laundry basket foldable"
+  ],
+  "skip": "vacuum pump|electric|toy",
+  "per_product": 40,
+  "pages": 6,
+  "target": 1500
+ }
+}

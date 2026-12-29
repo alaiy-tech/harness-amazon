@@ -83,7 +83,7 @@ def source(config):
     state = funnel._tried()
     tried, done = state["variants"], set(state["products"])
     have = {b["variant_id"] for b in bets.load()}
-    found_rows = {i: ("chosen", "") for i in c.get("ids", []) if i not in done and not (WORK / i / "packet.json").exists()}
+    found_rows = {i: (c.get("term", "chosen"), "") for i in c.get("ids", []) if i not in done and not (WORK / i / "packet.json").exists()}
     for term in c.get("terms", []):  # one search at a time: several at once take minutes each
         for page in range(1, c.get("pages", 2) + 1):
             try:
@@ -178,21 +178,26 @@ def build(pid, spec):
     shown = sorted(seen.values(), key=lambda x: Path(x[1]).name != "main.jpg")
     for old in out.glob("built*.jpg"):
         old.unlink()
+    tiles = {}
     for i in range(0, len(shown), server.PER_SHEET):
         part = shown[i:i + server.PER_SHEET]
         sheet = images.sheet([p for _, p in part], out=out / f"built{i // server.PER_SHEET + 1}.jpg")
-        print(sheet, [f"{vid} {Path(p).name}" for vid, p in part])
+        tiles[sheet] = [f"{vid} {Path(p).name}" for vid, p in part]
+        print(sheet, tiles[sheet])
+    write(out / "built.json", tiles)  # which variant each tile is from: the sheet shows only the file name
     write(out / "drafts.json", drafts)
     print("built", len(drafts), "failed", json.dumps(failed, ensure_ascii=False))
+    return drafts, failed
 
 
 def drafts_of(pids):
     return {v: d for p in pids for v, d in read(WORK / p / "drafts.json").items()}
 
 
-def check(pid):
+def check(pid, previewed=()):
+    # previewed: product types Amazon's preview already passed in this run (the send previews each product again)
     drafts = drafts_of([pid])
-    done = set()
+    done, found = set(), {}
     for vid, d in drafts.items():
         problems = []
         if not 900 <= len(d["description"]) <= 1100:
@@ -207,12 +212,15 @@ def check(pid):
             attributes = amazon.listing_attributes(vid, {"weight_g": round(v["kg"] * 1000)} | d, d["brand"], v["asp"], ["u"])
             if gaps := amazon.missing(d["product_type"], attributes):
                 problems.append(f"missing attributes: {gaps}")
-            url = images.upload(d["photos"])
-            attributes = amazon.listing_attributes(vid, {"weight_g": round(v["kg"] * 1000)} | d, d["brand"], v["asp"], url)
-            problems += [f"{e.get('code')} {e.get('message')}" for e in amazon.errors(amazon.put_listing(vid, d["product_type"], attributes, preview=True))]
+            elif d["product_type"] not in previewed:
+                url = images.upload(d["photos"])
+                attributes = amazon.listing_attributes(vid, {"weight_g": round(v["kg"] * 1000)} | d, d["brand"], v["asp"], url)
+                problems += [f"{e.get('code')} {e.get('message')}" for e in amazon.errors(amazon.put_listing(vid, d["product_type"], attributes, preview=True))]
         if problems:
+            found[vid] = problems
             print(vid, problems)
     print("checked", len(drafts))
+    return found
 
 
 def holdable(d):
