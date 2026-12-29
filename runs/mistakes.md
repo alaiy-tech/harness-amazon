@@ -26,6 +26,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Eight replacement scratch boards were written up and pictured as the whole scratcher with frame and ball; caught before building | The factory sends back any "replacement", "refill" or "spare" option whose title does not say so; test added |
 | 30 Dec | Building was slow: the same photo was cut out once per variant (40 times for one mat) | Each photo is cut out once and reused; test added |
 | 30 Dec | Title with "feather" three times: refused by Amazon's preview (100470) | The build takes out the third use of a word; test added |
+| 30 Dec | 17 variants refused for fewer than 3 images: a size image with a range ("37-45") is skipped, and one spec had only a box image | Brief: count the images; `size` takes plain numbers only |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |

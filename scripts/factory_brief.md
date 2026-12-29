@@ -41,7 +41,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   shows and the cutout is clean; never count the animal as an item or name it as sold. Whenever an image shows an animal,
   make the last image `inuse` captioned "Pet shown for illustration only. Not included.". A sewn label or tag you cannot
   read on a garment is a `doubt`.
-- `images` (shared template: 2 or 3, so a listing has 3 to 4 images with its main. Aim for `inuse` (lifestyle), then `size`, then `features` or `box` if it helps; photos not under `translated` and our
+- `images` (shared template: 2 or 3, so a listing has 3 to 4 images with its main. Count them before you finish: under 3 with the main and the product is refused. `size` needs plain numbers in `dims`, a range like 37-45 draws no image. Aim for `inuse` (lifestyle), then `size`, then `features` or `box` if it helps; photos not under `translated` and our
   own drawn images first, a `translated` photo only when there would otherwise be fewer than 3; in this order when the photos allow): `inuse` (a real photo of it being used, one
   line caption; the frame trims the top and bottom of a square photo, so pick one with no text overlay, or `crop` the text off; if it shows another colour or design add `"shown_in": "<that colour>"`), `features` (2-4 close-ups, each
   `{photo, title, text}`, only what the photos show), `size` (`dims` in cm as stated on a photo, in the option name or in the supplier's text; two figures, length and width, are enough, and
