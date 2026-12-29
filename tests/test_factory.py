@@ -455,3 +455,11 @@ def test_a_spec_corrected_by_hand_is_used_and_brings_no_dropped_variant_back(wor
     factory.build(s, "claude")
     made = json.loads((factory.WORK / pid / "spec.json").read_text())
     assert made["notes"] == "mine" and list(made["variants"]) == [pid + "a"]
+
+
+def test_the_reviewers_photo_list_says_shared_things_once():
+    v = lambda i: {"id": i, "options": {"Color": i}, "photos": [f"{i}.jpg", "room.jpg", "room.jpg"], "text": ["hello", i], "translated": ["room.jpg"],
+                   "dropped": [{"photo": f"/w/{i}/01.jpg", "why": "Chinese"}] if i == "b" else []}
+    out = factory.short_list([v("a"), v("b"), v("c")], ["a", "b"])
+    assert out["photos_every_variant_has"] == ["room.jpg"] and out["text_on_every_variant"] == ["hello"] and out["translated"] == ["room.jpg"]
+    assert [x["own_photos"] for x in out["variants"]] == [["a.jpg"], ["b.jpg"]] and [x["own_photo_dropped"] for x in out["variants"]] == [None, "Chinese"]

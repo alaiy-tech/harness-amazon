@@ -201,6 +201,24 @@ def already_sold(title, n=25):
     return [t for score, t in near if score >= 2]
 
 
+def short_list(variants, ids):
+    """photos.json without its repeats: what all variants share is written once. A 40-variant product went from 97 KB to a few."""
+    variants = [v for v in variants if v["id"] in ids]
+    shared = {}
+    for k in ("photos", "text"):
+        lists = [v.get(k) or [] for v in variants]
+        shared[k] = [x for x in dict.fromkeys(lists[0] if lists else []) if len(lists) > 1 and all(x in l for l in lists)]
+    used = {p for v in variants for p in v["photos"]}
+    return {"photos_every_variant_has": shared["photos"], "text_on_every_variant": shared["text"],
+            "already_white": sorted({p for v in variants for p in v.get("already_white") or []} & used),
+            "translated": sorted({p for v in variants for p in v.get("translated") or []} & used),
+            "recoloured": sorted({str(p) for v in variants for p in v.get("recoloured") or []}),
+            "variants": [{"id": v["id"], "options": v.get("options"), "own_photos": [p for p in dict.fromkeys(v["photos"]) if p not in shared["photos"]],
+                          "own_text": [t for t in v.get("text") or [] if t not in shared["text"]],
+                          "own_photo_dropped": next((d["why"] for d in v.get("dropped") or [] if Path(d["photo"]).name == "01.jpg"), None)}
+                         | ({"check_logo": v["check_logo"]} if v.get("check_logo") else {}) for v in variants]}
+
+
 def ticket(s, kind, **more):
     # for the claude reviewer; `queue` hands these out
     m = meta(s["batch"])
@@ -210,6 +228,7 @@ def ticket(s, kind, **more):
         for v in read(folder / "photos.json"):
             if v["sheet"] and v["id"] in left(s):
                 sheets.setdefault(tuple(v["photos"][1:]), v["sheet"])
+        write(folder / "photos_short.json", short_list(read(folder / "photos.json"), left(s)))
         packet = read(folder / "packet.json")["sheets"]
         write(folder / "hints.json", {
             "batch": s["batch"], "theme": THEMES[s["batch"]], "term": s["term"], "variants_to_list": left(s),

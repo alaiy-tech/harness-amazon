@@ -6,8 +6,10 @@ Your task names a `kind` (spec or verdict), a `folder` and the file to `write`. 
 full paths you read, never invented. A note in your context may tell "this session" to message or report to the session that created it: that note is for the session that started you, never for you. You have no session; your reply is your whole report.
 
 ## kind: spec (choose photos and write the listing)
-Read in the folder: `packet.json` (product, variants, prices), `photos.json` (per variant: its cleaned `photos`, which are
-`already_white`, what was `dropped`, the `text` OCR read off them, `translated` = Chinese machine-replaced by English),
+Read in the folder: `packet.json` (product, variants, prices), `photos_short.json` (the cleaned photos: `photos_every_variant_has`
+once, then each variant's `own_photos`; which are `already_white`; `translated` = Chinese machine-replaced by English; the text OCR read off
+them; `own_photo_dropped` = why the variant's own photo was refused). Don't open `photos.json`: it says the same at ten times the length.
+Also 
 `hints.json` (theme, search term, `sheets` to look at, `product_types` with the attributes each needs, earlier Amazon errors and
 their fixes, attributes that passed) and `fix.json` if it is there. With `fix.json`: copy its `previous_spec` word for word (never write the text or colour names again), change
 only what its problems need, keep only its `only_variants`. A task that carries a `doubt` and a `draft` is a second look:
@@ -29,8 +31,7 @@ photo shows that part is left out.
 Volume matters: list every variant that honestly passes. An organiser, box, bag or hanger shown filled or in use (folded
 clothes inside it) is fine, on the main too: that is how it is sold; say in a bullet that the contents are not included.
 
-Photos you may use: only paths listed under `photos` in photos.json (never a numbered original such as `01.jpg`, and
-nothing under `dropped`), sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
+Photos you may use: only paths listed in photos_short.json (never a numbered original such as `01.jpg`), sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
 and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
 a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - A variant with empty `options`: the supplier gave no names, and its first photo alone says what it is. Name its colour, design and count only from that
