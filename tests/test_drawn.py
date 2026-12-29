@@ -1,5 +1,5 @@
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from harness import drawn, images
 
@@ -134,3 +134,14 @@ def test_size_chart_draws_a_square(tmp_path):
     im.save(src)
     out = drawn.size_chart(str(src), tmp_path / "c.jpg", [["Size", "Chest"], ["S", "35 cm"], ["M", "40 cm"]], "Measure the chest")
     assert Image.open(out).size == (1600, 1600)
+
+
+def test_size_arrows_span_the_body_not_the_chain(tmp_path):
+    im = Image.new("RGB", (800, 800), "white")
+    d = ImageDraw.Draw(im)
+    d.ellipse((300, 250, 740, 530), fill=(20, 20, 160))
+    d.line([(310, 370), (60, 330), (60, 450), (310, 410)], fill=(120, 120, 120), width=8)
+    im.save(tmp_path / "a.jpg", quality=95)
+    l, t, r, b = drawn.body_box(str(tmp_path / "a.jpg"))
+    assert abs(l - 300 / 800) < .03 and abs(r - 740 / 800) < .03 and abs(t - 250 / 800) < .02 and abs(b - 530 / 800) < .02
+    assert drawn.size_image(str(tmp_path / "a.jpg"), tmp_path / "s.jpg", [8, 5], 8, body="auto")

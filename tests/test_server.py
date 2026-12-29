@@ -288,7 +288,7 @@ def test_next_batch_returns_cleaned_photos_and_translated_text(tmp_path, monkeyp
 def test_size_and_box_photos_go_in_the_variant_folder(tmp_path, monkeypatch):
     from harness import drawn
     monkeypatch.setattr(images, "WORK", tmp_path)
-    monkeypatch.setattr(drawn, "size_image", lambda photo, out, dims, w, h=None, crop=None: str(out))
+    monkeypatch.setattr(drawn, "size_image", lambda photo, out, dims, w, h=None, crop=None, body=None: str(out))
     monkeypatch.setattr(drawn, "box_image", lambda items, out: str(out))
     assert server.size_photo("v1", "a.jpg", [13.7, 10, 4.5], 13.7) == str(tmp_path / "v1" / "size.jpg")
     assert server.box_photo("v1", [{"photo": "a.jpg", "count": 1, "name": "Bowl"}]) == str(tmp_path / "v1" / "box.jpg")

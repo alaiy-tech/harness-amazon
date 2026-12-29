@@ -445,6 +445,8 @@ def _build(vid, template, values):
         kind = image.pop("kind")
         if image.get("shown_in") and image["shown_in"] == values.get("color"):
             image["shown_in"] = None  # it does show the colour sold
+        if kind == "size" and image["photo"] != main and not images.is_white(image["photo"]):
+            image |= {"photo": main, "crop": None, "body": "auto" if image.get("body") else None}  # the arrows would span the background
         built.append(BUILDERS[kind](vid, **image))
     return _fill(template["draft"], values) | {"photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
 
