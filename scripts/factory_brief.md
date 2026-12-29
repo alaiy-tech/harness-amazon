@@ -167,3 +167,5 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - Search terms: never the word "kitty" (our brand check reads it as Hello Kitty): write cat or kitten.
 - A pet photo with a person's hand or leg touching the animal can't be the main: the cutout keeps pieces of the person.
 - "Hot melt adhesive" on a patch means iron-on: list it, title "Iron On".
+- A photo with a label, table or code printed under the product (its Chinese may already be wiped, leaving boxes or numbers): give `main` a `crop` that ends above it, and use `{built_main}` in the size image.
+- A flat print or poster on its own background: main `{"mode": "pad"}`, never a cutout, which removes the paper.
