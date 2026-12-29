@@ -184,9 +184,10 @@ def test_translated_photos_only_while_under_three_images(world):
     assert [i["kind"] for i in factory.read(factory.WORK / "box2/spec.json")["template"]["images"]] == ["size", "box"]
 
 
-def test_gate_problems_go_back_to_the_reviewer_then_drop(world):
+@pytest.mark.parametrize("problem, stage", [("description 400 characters", "checked"), ("8541 no match", "dropped")])
+def test_gate_problems_go_back_to_the_reviewer_then_drop(world, problem, stage):
     factory.source("29")
-    world.problems = {"box2a": ["description 400 characters"]}
+    world.problems = {"box2a": [problem]}
     for n in (1, 2):
         factory.advance("box2", "claude")
         review("box2", "spec", spec("box2", world))
@@ -195,7 +196,8 @@ def test_gate_problems_go_back_to_the_reviewer_then_drop(world):
         assert factory.state("box2")["stage"] == "photographed" and fix["problems"] == world.problems and fix["previous_spec"].endswith(f"spec.{n}.json")
     review("box2", "spec", spec("box2", world))
     factory.advance("box2", "claude")
-    assert factory.state("box2")["stage"] == "dropped"
+    s = factory.state("box2")  # our gate's complaint costs only the variant it is about; Amazon's preview stands for them all
+    assert s["stage"] == stage and (stage == "dropped" or (s["variants"]["box2a"]["s"], s["variants"]["box2b"]["s"]) == ("dropped", "ok"))
 
 
 def test_amazon_codes_go_in_the_ledger_once_and_a_returning_one_stops(world):
