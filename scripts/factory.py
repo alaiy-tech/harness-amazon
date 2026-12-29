@@ -314,6 +314,7 @@ def photograph(s, reviewer):
 
 def spec(s, reviewer):
     folder = WORK / s["pid"]
+    seen = read(folder / "spec.json")
     got = answer(s, "spec", reviewer)
     if got is None:
         return False
@@ -364,6 +365,8 @@ def spec(s, reviewer):
                     z.pop("size_to", None)
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
+    if seen is not None and read(folder / "spec.json") != seen:
+        return False  # corrected or taken away by hand while this step ran: the next round reads it afresh
     write(folder / "spec.json", got)
     move(s, "specced")
     return True

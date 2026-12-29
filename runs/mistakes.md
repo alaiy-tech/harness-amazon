@@ -65,6 +65,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Text said a catnip tube seen in a photo was included; the supplier does not say so | The reviewer took a prop for part of the product | Corrected before sending; the brief now says a thing in a photo counts only when the supplier's data says so |
 | 30 Dec | Sticks, cords, ribbons and feathers eaten by the background remover, so whole products were dropped | It looks for one solid object | New main mode `key`: removes a plain coloured backdrop by its colour (`images._key`); told to reviewers in the brief |
 | 30 Dec | Good photos of thin products (wands, rods) refused as "ragged edge" | The check counted a thin rod itself as fraying | One long piece no longer counts, only many short ones; checked on 7 real photos, the frayed ones are still refused |
+| 29 Dec | 23 cat tunnels built with wrong names although the spec had been corrected by hand | The factory had read the old spec, spent minutes on it, then wrote it back over the correction (seen on the finished sheet, nothing sent) | `factory.py` `spec()`: if spec.json changed while the step ran, it writes nothing and reads it again |
 
 ## Using less Claude, with better output
 Measured on 29 Dec over one session with 40 review subagents:
