@@ -154,7 +154,7 @@ def features_image(items, out):
 
 def _shown_in(draw, colour, shown_in):
     if shown_in:
-        draw.text((SIZE - 40, SIZE - 30), f"Shown in {shown_in}", fill=(120, 120, 120), font=_font(36), anchor="rd")
+        draw.text((SIZE - 40, SIZE - 14), f"Shown in {shown_in}", fill=(120, 120, 120), font=_font(36), anchor="rd")
 
 
 def steps_image(steps, out, title="How it works", shown_in=None):
@@ -191,7 +191,7 @@ def inuse_image(photo, out, caption, crop=None, shown_in=None):
     draw = ImageDraw.Draw(canvas)
     canvas.paste(ImageOps.fit(im, (SIZE, SIZE - 200), Image.LANCZOS), (0, 0))
     for n, line in enumerate(wrap(draw, caption, _font(56), SIZE - 120)[:2]):
-        draw.text((SIZE / 2, SIZE - 150 + 62 * n), line, fill=(60, 60, 60), font=_font(56), anchor="mm")
+        draw.text((SIZE / 2, SIZE - 156 + 60 * n), line, fill=(60, 60, 60), font=_font(56), anchor="mm")
     _shown_in(draw, None, shown_in)
     return _save(canvas, out)
 
