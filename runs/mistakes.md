@@ -28,6 +28,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Title with "feather" three times: refused by Amazon's preview (100470) | The build takes out the third use of a word; test added |
 | 30 Dec | 17 variants refused for fewer than 3 images: a size image with a range ("37-45") is skipped, and one spec had only a box image | Brief: count the images; `size` takes plain numbers only |
 | 30 Dec | Every hat came back from the build for the missing field special_size_type, one paid fix round each | The build fills in "Standard" itself |
+| 30 Dec | Hat size given as a range from one_size to one_size: refused by Amazon's preview (90248) | The build writes the size alone |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
