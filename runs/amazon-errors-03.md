@@ -9,6 +9,7 @@ drawstring fleece nests 1010000065890 (35).
 
 29 Dec 02:30 UTC: 72 live (+18 cat caves 1010000839653, cat in main with disclaimer image). No holds, no errors.
 29 Dec 02:50 UTC: 132 live (+60 pet blanket mats 1010000600730). Read-back: 0 held, no errors.
+29 Dec 03:40 UTC: 156 live (+4 cushions 1010000840840, 11 more variants gone from Nayaglobal; +20 quilted mats 1010000840792).
 
 ## Held or dropped by us (not Amazon)
 - 1010000067437: sewn leather logo patch on the product.
