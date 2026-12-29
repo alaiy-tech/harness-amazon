@@ -428,7 +428,7 @@
    "furniture scratch protector cat",
    "cat scratcher hammock",
    "sisal post replacement",
-   "cat turntable scratcher"
+   "cat turntable scratcher", "cat scratching ball", "cat scratching barrel", "cat scratcher bowl", "cat scratcher house", "door hanging cat scratcher", "corner cat scratcher", "cat self groomer brush", "sisal carpet cat", "cat scratching tunnel", "cat scratcher bed", "cat scratch sofa protector", "pet scratch mat"
   ],
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa towel|cushion cover|bath mat|door ?mat|litter|hemp rope diy|craft rope|jute rope|binding rope|car mat",
   "per_product": 40,
