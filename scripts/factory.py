@@ -317,6 +317,8 @@ def spec(s, reviewer):
     for key in ("variants", "dropped"):  # written inside the template by mistake: moved, not sent back
         if isinstance(got.get("template"), dict) and key in got["template"] and key not in got:
             got[key] = got["template"].pop(key)
+    if got.get("variants") == {} and got.get("dropped"):  # each variant dropped by itself: the product is dropped, not sent back
+        return move(s, "dropped", why="reviewer: " + json.dumps(got["dropped"], ensure_ascii=False)[:200])
     wrong = shape(got, left(s), {p for v in read(folder / "photos.json") for p in v["photos"]})
     if wrong:
         if not again(s, {"spec": [wrong]}):

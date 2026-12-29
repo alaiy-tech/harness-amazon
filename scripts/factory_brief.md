@@ -65,7 +65,7 @@ Text (the `draft`; `{name}` is filled from each variant's values). It must sell,
   size, count or colour. None of ! $ ? _ { } ^, no promotional words (best, hot, free, new), no word more than twice.
 - `bullets`: exactly 5, each at most 150 characters, starting with a short capitalised lead ("Foldable Frame: ..."). Bullet 1
   leads with this variant's own colour, design or size. Facts the photos or packet back up only: no "waterproof",
-  "premium", prices, shipping, warranty or other brands; say what is included and what is not.
+  "premium", prices, shipping, warranty or other brands; say what is included and what is not. A thing seen in a photo (food, catnip, a tube, cards, a cat) is included only when the supplier's data says so; otherwise say it is not, in the caption too.
 - `description`: 900 to 1,100 characters (count them: about 165 to 180 words), plain sentences.
 - `keywords`: synonyms and other names shoppers use, no word already in the title, close to but under 240 characters, no brands.
 - `hsn`: the 8-digit HSN code. `product_type`: one from `hints.product_types`, and in `extra` every attribute it lists,

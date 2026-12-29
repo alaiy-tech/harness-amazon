@@ -39,6 +39,8 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 29 Dec | Final check of 92 approved listings ran over 12 minutes, slowing everything else | Text readings lived in memory only, so each restart read every image again | Saved in `work/_read`; test in `test_local_photos.py` |
 | 30 Dec | Full reviews (about 45,000 tokens each) spent on products plainly off the theme by their title: a wall decal, a fake cactus, backpacks, World Cup players | The factory's title filters let them through | About 15 dropped from the titles alone; the words are now in each theme's `skip` in `rules/factory.json`. Read the titles of each new term's first products before starting reviewers |
 | 30 Dec | Listings refused for a "protected brand": the word "kitty" in our own search terms, read as Hello Kitty. Each cost a second review | Reviewers write it as another word for cat | The build writes "kitten" instead (`no_kitty`); the check stays strict |
+| 30 Dec | A spec whose variants were all dropped went back for a second paid review | It was read as a broken answer | The factory drops the product; test in `test_factory.py` |
+| 30 Dec | Text said a catnip tube seen in a photo was included; the supplier does not say so | The reviewer took a prop for part of the product | Corrected before sending; the brief now says a thing in a photo counts only when the supplier's data says so |
 
 ## Using less Claude, with better output
 Measured on 29 Dec over one session with 40 review subagents:
