@@ -12,6 +12,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 29 Dec | Amazon's preview runs on one product per product type, so a fault in another product's data shows only at sending | Preview one variant of every product |
 | 30 Dec | The same wallet from two suppliers (1010000530393, 1010000575523) went through as two products, on photos that look the same | Compare each product's main photo with those already listed or in work, before review |
 | 30 Dec | The package's size taken for the product's in one colour (28 x 21 cm for a 12 x 8 cm pouch) | Flag a variant whose size differs widely from its siblings |
+| 30 Dec | Mains passed the build with printed text or lines from the backdrop stuck to the product's edge (7 of 14 in two products) | Paint out thin boxes along the edge before the cutout (done by hand); refuse small dark bits outside the product automatically |
 
 ## Fixed
 | Found | Mistake | Cause | Guard |
