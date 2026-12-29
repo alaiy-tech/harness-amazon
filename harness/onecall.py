@@ -176,9 +176,11 @@ def packets(variants, cleaned, description=(), folder=None, description_text=(),
 
 
 def spent():
+    # today's dollars: the cap is a day's, so an unattended run can't empty the key
     if not LOG.exists():
         return 0.0
-    return sum(json.loads(line).get("usd") or 0 for line in LOG.read_text().splitlines() if line.strip())
+    today = datetime.now().date().isoformat()
+    return sum(r.get("usd") or 0 for r in map(json.loads, filter(str.strip, LOG.read_text().splitlines())) if r["at"].startswith(today))
 
 
 def _json(text):
@@ -189,9 +191,9 @@ def _json(text):
 def ask(packet, model=None, post=None, check=None):
     """The one call. Returns (result, usage): usage has prompt and completion tokens and the dollars OpenRouter charged."""
     model = model or os.environ.get("REVIEW_MODEL", MODEL)
-    cap = float(os.environ.get("REVIEW_CAP_USD", "10"))
+    cap = float(os.environ.get("REVIEW_CAP_USD", "50"))
     if (used := spent()) >= cap:
-        raise RuntimeError(f"review spend cap: ${used:.2f} of ${cap:.2f} used")
+        raise RuntimeError(f"review spend cap: ${used:.2f} of ${cap:.2f} used today")
     data = lambda p: "data:image/jpeg;base64," + base64.b64encode(Path(p).read_bytes()).decode()
     content = [{"type": "text", "text": packet.get("text") or BRIEF + "\n\nFACTS\n" + json.dumps(packet["facts"], ensure_ascii=False)}]
     content += [{"type": "image_url", "image_url": {"url": data(s)}} for s in packet["sheets"]]
