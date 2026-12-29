@@ -1166,6 +1166,9 @@ if __name__ == "__main__":
                 print(pid, "NOT marked: weight in the spec is not the one priced:", lost)
             else:
                 (WORK / pid / "seen").touch()
+    elif command == "nottext":  # images looked at: a doubtful Chinese reading in them is only their pattern
+        for path in plain:
+            chinese.not_text(path)
     elif command == "queue":
         queue(plain[0] if plain else None)
     elif command == "sample":

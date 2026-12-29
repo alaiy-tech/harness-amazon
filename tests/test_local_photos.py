@@ -122,3 +122,12 @@ def test_a_photo_is_read_once_even_after_a_restart(monkeypatch, tmp_path):
     (tmp_path / "a.jpg").write_bytes(b"another photo")
     chinese._local(tmp_path / "a.jpg")
     assert len(calls) == 2
+
+
+def test_a_pattern_misread_as_chinese_can_be_cleared(monkeypatch, tmp_path):
+    p = tmp_path / "a.png"
+    Image.new("RGB", (100, 100), "white").save(p)
+    box = [[1, 1], [20, 1], [20, 5], [1, 5]]
+    monkeypatch.setattr(chinese, "_read_here", lambda path: [["空品", .57, box], ["现货", .99, box]])
+    chinese.not_text(p)
+    assert [t["text"] for t in chinese.read(p, .5)] == ["现货"]

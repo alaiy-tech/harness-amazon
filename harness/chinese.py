@@ -70,6 +70,13 @@ def prefetch(paths):
         print("Modal OCR failed, reading locally:", e)
 
 
+def not_text(path):
+    # someone looked at this image and the doubtful Chinese is only its pattern; a confident reading (0.8 up) always stays
+    key = _key(path)
+    _raw[key] = [r for r in _local(path) if r[1] >= .8 or not HAN.search(r[0])]
+    (READ / f"{key}.json").write_text(json.dumps(_raw[key], ensure_ascii=False))
+
+
 def read(path, min_score=0.7):
     key = _key(path)
     if key not in _raw:

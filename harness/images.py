@@ -289,6 +289,7 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
 
 
 LEAFY = {"ARTIFICIAL_PLANT", "ARTIFICIAL_TREE", "ARTIFICIAL_FLOWER"}  # foliage has a ragged outline by nature
+RAGGED = LEAFY | {"WINDOW_FILM", "WALLPAPER"}  # and so has a pale pattern cropped to its edge
 
 
 def qa_main(path, product_type=None):
@@ -315,7 +316,7 @@ def qa_main(path, product_type=None):
     opened = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
     if (m & ~opened).sum() > 0.012 * m.sum():
         issues.append("ragged_edge")
-    return [x for x in issues if not (x == "ragged_edge" and product_type in LEAFY)]
+    return [x for x in issues if not (x == "ragged_edge" and product_type in RAGGED)]
 
 
 def _spent():
