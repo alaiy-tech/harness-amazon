@@ -209,6 +209,32 @@ def _trim_white(a):
     return Image.fromarray(flood[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
 
 
+def _key(im, low=7, high=17):
+    # plain coloured backdrop: a smooth surface is fitted to it and what differs in colour is the product,
+    # so thin sticks, cords, ribbons and feathers stay, which the background remover eats
+    a = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = a.shape[:2]
+    lab = cv2.cvtColor(a / 255, cv2.COLOR_RGB2LAB).reshape(-1, 3)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    x, y = (x / w * 2 - 1).ravel(), (y / h * 2 - 1).ravel()
+    terms = np.stack([np.ones_like(x), x, y, x * x, y * y, x * y], -1)
+    edge = np.maximum(abs(x), abs(y)) > 0.92
+    used, every = np.flatnonzero(edge)[::7], np.arange(0, h * w, 37)
+    for _ in range(6):
+        backdrop = terms @ np.linalg.lstsq(terms[used], lab[used], rcond=None)[0]
+        far = np.linalg.norm((backdrop - lab) * [.3, 1, 1], axis=1)  # lightness counts less: a shadow is not the product
+        used = every[far[every] < 8]
+        if len(used) < 100:
+            raise ValueError("the backdrop is not one plain colour: use cutout")
+    alpha = np.clip((far.reshape(h, w) - low) / (high - low), 0, 1).astype(np.float32)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats((alpha > .3).astype(np.uint8))
+    parts = np.isin(labels, [i for i in range(1, n) if stats[i, 4] > .0004 * h * w]).astype(np.uint8)
+    alpha = (alpha * cv2.dilate(parts, np.ones((5, 5), np.uint8)))[..., None]
+    behind = cv2.cvtColor(backdrop.reshape(h, w, 3).astype(np.float32), cv2.COLOR_LAB2RGB) * 255
+    front = np.clip((a - behind * (1 - alpha)) / np.maximum(alpha, .15), 0, 255)
+    return _trim_white((front * alpha + 255 * (1 - alpha)).clip(0, 255).astype(np.uint8))
+
+
 def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
     a = np.array(_rgb(src))
     h, w = a.shape[:2]
@@ -221,7 +247,7 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
     if crop:
         x0, y0, x1, y1 = _px(crop, w, h)
         a = a[y0:y1, x0:x1]
-    product = _cutout(Image.fromarray(a)) if mode == "cutout" else _trim_white(a)
+    product = _cutout(Image.fromarray(a)) if mode == "cutout" else _key(Image.fromarray(a)) if mode == "key" else _trim_white(a)
     scale = size * fill / max(product.size)
     product = product.resize((max(1, round(product.width * scale)), max(1, round(product.height * scale))), Image.LANCZOS)
     canvas = Image.new("RGB", (size, size), "white")

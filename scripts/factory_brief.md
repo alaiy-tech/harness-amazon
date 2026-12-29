@@ -30,7 +30,7 @@ nothing under `dropped`), sharp, showing this product, with no Chinese, no brand
 and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
 a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
-  `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
+  `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Thin parts (a stick, cord, chain, strap, ribbon, feathers) on one plain coloured backdrop: `"mode": "key"`, with a `crop` that holds only that backdrop; not when a part has the backdrop's own colour. Size figures printed on it ("22 cm") are painted
   out by the factory from its text reading: write no `inpaint` for them. Other printed words: use the `_plain` copy if
   listed. Arrows or dimension lines that cross the product: choose another photo of this variant if there is one. A photo with a hand, fingers, a person or a second
   item touching the product is never the main (the cutout keeps the fingers): use another photo or a `crop` of a group photo where this colour stands

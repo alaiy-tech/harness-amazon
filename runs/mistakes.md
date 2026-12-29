@@ -42,6 +42,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | Listings refused for a "protected brand": the word "kitty" in our own search terms, read as Hello Kitty. Each cost a second review | Reviewers write it as another word for cat | The build writes "kitten" instead (`no_kitty`); the check stays strict |
 | 30 Dec | A spec whose variants were all dropped went back for a second paid review | It was read as a broken answer | The factory drops the product; test in `test_factory.py` |
 | 30 Dec | Text said a catnip tube seen in a photo was included; the supplier does not say so | The reviewer took a prop for part of the product | Corrected before sending; the brief now says a thing in a photo counts only when the supplier's data says so |
+| 30 Dec | Sticks, cords, ribbons and feathers eaten by the background remover, so whole products were dropped | It looks for one solid object | New main mode `key`: removes a plain coloured backdrop by its colour (`images._key`); told to reviewers in the brief |
 
 ## Using less Claude, with better output
 Measured on 29 Dec over one session with 40 review subagents:

@@ -87,3 +87,13 @@ def test_cutout_mends_patches_but_keeps_real_gaps(monkeypatch):
     out = np.array(images._cutout(Image.fromarray(src)))
     assert abs(out[27, 30].astype(int) - (150, 180, 190)).max() < 3
     assert (out[115, 115] == 255).all()
+
+
+def test_key_keeps_a_thin_stick_on_a_plain_backdrop(tmp_path):
+    a = np.full((400, 400, 3), (250, 190, 205), np.uint8)
+    a[40:360, 198:203] = (120, 80, 40)
+    a[250:330, 150:250] = (30, 60, 160)
+    Image.fromarray(a).save(tmp_path / "a.png")
+    images.prep(tmp_path / "a.png", str(tmp_path / "b.jpg"), mode="key")
+    b = np.asarray(Image.open(tmp_path / "b.jpg")).astype(int)
+    assert b[150:1450, 794:806].sum(2).max() < 500 and b[5, 5].min() == 255 and b[300, 300].min() > 250
