@@ -29,10 +29,9 @@ nothing under `dropped`), sharp, showing this product, with no Chinese, no brand
 and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
 a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
-  `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. A size or caption printed on it: use the
-  `_plain` copy if listed, or `"main": {"inpaint": [[left, top, right, bottom]]}` in fractions of the photo, a little larger
-  than the text. Look at every main photo for this before you write: size figures ("22 cm"), arrows and dimension lines
-  are the most common reason a product is sent back, and each one needs its own inpaint box. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
+  `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
+  out by the factory from its text reading: write no `inpaint` for them. Other printed words: use the `_plain` copy if
+  listed. Arrows or dimension lines that cross the product: choose another photo of this variant if there is one. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product
   shows and the cutout is clean; never count the animal as an item or name it as sold. Whenever an image shows an animal,
   make the last image `inuse` captioned "Pet shown for illustration only. Not included.". A sewn label or tag you cannot
