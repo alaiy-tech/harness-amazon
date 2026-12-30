@@ -287,3 +287,4 @@ After 02:15: 48,000 (4), 41,000 (3), 44,000 (6), 35,000 (6), 50,000 (3), 43,000 
 | 30 Dec | `git add -A runs` committed a 100 MB temporary file (runs/latest-cheap.<pid>) and GitHub refused the push | The pattern is in .gitignore; the push result is read, not assumed |
 | 30 Dec | Two gym bag products (40 listings) dropped at the last step: my note "volume estimated from the size" read as a guessed size and took the size image away | `size_guessed` ignores volume, depth and capacity; test added |
 | 30 Dec | Five basketball drawstring bags in an hour, each with three slanted stripes copied from a famous sports brand | "basketball" is skipped at sourcing in theme 04 |
+| 30 Dec | Reviewer wrote "reversible" and "sequins front and back" for a bag whose supplier says neither; desk showed through a strap loop on the main | Both caught at the look before sending. Check any "reversible", "two-sided" or "washable" claim against product.json |
