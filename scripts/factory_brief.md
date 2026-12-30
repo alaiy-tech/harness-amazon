@@ -43,6 +43,10 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   A `crop` never touches the product: leave clear space on all four sides, above all over its top. No size image for a set: its arrow would give one piece's width to the whole group.
   Children's sizes of an adult product (hats, clothes, bags) are left out: every theme here is for adults or pets.
   A white or clear rod, cord or part that joins two others vanishes on the white main and leaves them floating apart: drop that variant.
+  Choose the main in this order: a photo of this variant on plain white (its `recoloured` one counts) with no dimension lines; a plain white one with lines; only last a room scene, and never a room scene that carries dimension lines, labels or banners (the cutout keeps scraps of them and the image check sends it back: 44 of 71 on 30 Dec). The `size` image uses the same white photo.
+- A supplier's backing card or header band with printed words ("Magnetic Bookmark", a set name) is not the product: it may
+  never be in a main, even though it is in every photo (Amazon suppresses it, code 18027). Use a photo of the loose items or
+  a `crop` that leaves the card out; if neither works, leave the variant out. A verdict never passes such a main.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product
   shows and the cutout is clean; never count the animal as an item or name it as sold. Whenever an image shows an animal,
   make the last image `inuse` captioned "Pet shown for illustration only. Not included.". A sewn label or tag you cannot

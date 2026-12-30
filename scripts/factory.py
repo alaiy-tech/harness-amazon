@@ -349,11 +349,14 @@ def spec(s, reviewer):
     # size figures printed on a main are painted out from the text reading: a reviewer's guessed boxes smear the product
     for v in got["variants"].values():
         main = {**(t.get("main") or {}), **(v.get("main") or {})}
-        if not t["draft"].get("busy_texture") and (printed := figures(v["photo"])):  # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
+        x0, y0, x1, y1 = main.get("crop") or (0, 0, 1, 1)  # figures the crop cuts off are no reason to repaint
+        if not t["draft"].get("busy_texture") and (printed := [b for b in figures(v["photo"]) if b[0] < x1 and b[2] > x0 and b[1] < y1 and b[3] > y0]):
+            # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
             small = [b for b in main.get("inpaint") or [] if len(b) == 4 and (b[2] - b[0]) * (b[3] - b[1]) < .02]
             both = [*small, *printed]
             # dimension lines come with the figures: only a cutout takes them off (pad keeps the whole photo)
-            v["main"] = {**main, "mode": "key" if main.get("mode") == "key" else "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
+            keep = main.get("mode") == "key" or main.get("mode") == "pad" and (folder / "fix.json").exists()  # pad asked for again after a bad cutout
+            v["main"] = {**main, "mode": main["mode"] if keep else "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     if t["draft"].get("weight_g") and not t["draft"].get("weight_source"):  # the supplier's own weight copied over: it is used anyway
@@ -414,8 +417,7 @@ def figures(photo):
         print("no text read from", photo, e, flush=True)
         return []
     return [[round(max(0, b[0] - .015), 3), round(max(0, b[1] - .015), 3), round(min(1, b[2] + .015), 3), round(min(1, b[3] + .015), 3)]
-            for b in (p["box"] for p in found if re.search(r"\d", p["text"]) and len(p["text"].strip()) > 1 and p.get("score", 1) >= .6)  # a hook or a zip is read as a lone digit
-            if (b[2] - b[0]) * (b[3] - b[1]) < .25]  # no figure is that big: it is the product itself, misread
+            for b in (p["box"] for p in found if re.search(r"\d", p["text"]) and len(p["text"].strip()) > 1 and p.get("score", 1) >= .6 and (p["box"][2] - p["box"][0]) * (p["box"][3] - p["box"][1]) < .045)]  # a hook or a zip is read as a lone digit; big digits are the product's own print
 
 
 def shape(got, vids, clean=()):
@@ -577,6 +579,9 @@ def verdict(s, reviewer):
     if got is None:
         return False
     drafts = read(folder / "drafts.json")
+    if got.get("usd") is not None:  # the OpenRouter reviewer is shown 300 characters of the description: "it ends mid-sentence" is not a fault
+        cut = {vid for vid, why in (got.get("redo") or {}).items() if re.search(r"description.{0,80}(mid-sentence|cut off|truncat|incomplete|unfinished)", str(why), re.I | re.S)}
+        got = {**got, "redo": {v: w for v, w in (got.get("redo") or {}).items() if v not in cut}, "ok": [*(got.get("ok") or []), *cut]}
     redo = {vid: why for vid, why in (got.get("redo") or {}).items() if vid in drafts} if s["fixes"] < FIXES else {}
     for vid, why in {**(got.get("redo") or {}), **(got.get("drop") or {})}.items():
         if vid not in redo and drafts.pop(vid, None):
