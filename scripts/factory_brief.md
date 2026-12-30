@@ -206,3 +206,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - `{built_main}` works only inside template.images, never inside a variant value. A set gets one "box" item naming everything in it, not the same photo once per piece.
 - HANDBAG (sling, chest and crossbody bags) also needs `capacity` ([{"value": 6, "unit": "liters"}], outer size in cm multiplied and divided by 1000, rounded down), `number_of_compartments` and `number_of_pockets` ([{"value": 2}], counted on the photos) in `extra`.
 - BACKPACK (drawstring and gym bags) also needs `storage_volume` ([{"value": 8, "unit": "liters"}], estimated from the size, with a `check`) in `extra`.
+A round ringed hole with a cross or slot on a pouch or waist bag is an earphone cable port, not a logo or emblem.

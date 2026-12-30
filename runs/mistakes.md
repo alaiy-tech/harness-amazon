@@ -310,3 +310,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 - A phone pouch main with a torn corner got past the Haiku reviewer and the cutout check; seen by eye. Open: the check misses a light patch lost
   on a light background, so every main is still looked at.
 - Wall tile sheets passed review with window-shaped reflections and two panels shown for one sheet (473205, 479477); a marble roll had a square of pattern as its main (291798). Now in the reviewer brief.
+| 30 Dec | Reviewer called an earphone port a "round emblem" in the features image and a bullet (106777, 113060) | Caught at the look before sending; spec put right with mine.json. Brief now says a ringed hole with a cross is an earphone port |
