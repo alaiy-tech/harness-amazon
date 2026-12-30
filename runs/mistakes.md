@@ -141,6 +141,10 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | In-use photo kept half an English label ("ld kettle") | Crop went through a caption | look: check photo edges for cut-off words |
 | 30 Dec 2026 | Rolled canvas prints weighed as if on wooden bars (300 to 800 g), and shown with a room photo of another painting | "Painting core only" was not understood | brief: what the option means, with weights; look: the in-use photo must show the same print |
 | 30 Dec 2026 | 11 quote patches lost as "cut off": the reviewer cropped each one to its edge | Tight crops measured by eye, one per variant | brief: leave a clear margin; photos with one layout get one wide crop for all |
+| 30 Dec 2026 | Two products reviewed that another supplier had already given us (same photos or prints) | The duplicate check only compared titles | code: `scripts/dupes.py` compares variant photos, run before reviewers |
+| 30 Dec 2026 | Black rubber oval or triangle on a waist bag read as a logo | It is the earphone port | brief says so |
+| 30 Dec 2026 | Warning 18448 on 22 waist bags and caps (water resistance, hat form missing) | Reviewers never fill optional details | code: the factory fills both |
+| 30 Dec 2026 | A 3-design canvas listed as a set in the supplier's title; one design ships | Supplier title trusted over the options | look: options and weights decide the count |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
@@ -166,3 +170,4 @@ Review tokens per product, 29 Dec evening: 42,000 (group of 5), 31,000 (5), 55,0
 Late evening: 34,000 (2, both dropped at once), 56,000 (4), 72,000 (2 with 40 options each), 76,000 (1 alone). Products with 40 options cost the most; a single-product review always wastes the fixed part, so wait for a second task when nothing else is pending.
 After midnight: 47,000 (5), 52,000 (4), 56,000 (2), 56,000 (2). Later: 54,000 (3), 48,000 (3), 54,000 (3), 54,000 (3).
 After 00:50: 39,000 (4), 32,000 (6), 46,000 (5). Groups of 6 stay the cheapest.
+After 01:10: 45,000 (6), 39,000 (5), 45,000 (5), 50,000 (3).

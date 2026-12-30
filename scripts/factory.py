@@ -549,6 +549,12 @@ def spec(s, reviewer):
             for x in t["draft"]["extra"].get(k) or []:
                 if isinstance(x.get(sub), str):
                     x[sub] = [{"value": x[sub], "language_tag": "en_IN"}]
+    if t["draft"].get("product_type") == "WAIST_PACK":  # 18448 without it; we never claim resistance
+        t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
+    if t["draft"].get("product_type") == "HAT":
+        form = next((v for k, v in HAT_FORMS.items() if k in t["draft"]["title"].lower()), None)
+        if form:
+            t["draft"]["extra"].setdefault("hat_form_type", [{"value": form}])
     if t["draft"].get("product_type") == "PET_APPAREL":  # without it Amazon warns 18448
         kind = re.search(r"dress|raincoat|hat|scarf|bandana|sweater|costume", t["draft"]["title"].lower())
         t["draft"]["extra"].setdefault("pet_apparel_type", [{"type": kind.group() if kind else "shirt"}])
@@ -560,6 +566,8 @@ def spec(s, reviewer):
     return True
 
 
+HAT_FORMS = {"baseball": "baseball_cap", "bucket": "bucket_hat", "trapper": "trapper_hat", "sun hat": "sun_hat", "beanie": "beanie",
+             "cycling cap": "biker_cap", "helmet liner": "biker_cap"}
 CLAIMS = re.compile(r"water[- ]?proof|water[- ]resistan\w+|water[- ]repellen\w+|dust[- ]?proof|moisture[- ]?proof|mou?ld[- ]?proof|mildew\w*|anti[- ]?bacterial"
                     r"|anti[- ]?microbial|fire[- ]?proof|flame[- ]retardan\w+|non[- ]?toxic|bpa[- ]free|food[- ]grade|eco[- ]friendly|odou?r[- ]?(?:less|free|proof)"
                     r"|moth[- ]?proof|insect[- ]?proof|uv[- ]?(?:proof|resistan\w+|protection)|hypo[- ]?allergenic|tear[- ]?proof|scratch[- ]?proof")
