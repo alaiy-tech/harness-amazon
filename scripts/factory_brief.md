@@ -196,3 +196,6 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - A variant's `photos` may now include ones showing another colour of the product. Never use one for that variant's main or close-ups; for an in-use image it is fine with `shown_in`.
 - Sizes and pet weights in kg and cm only: never write "jin" (1 jin = 0.5 kg). Name a part by where the photo shows it: a ring on the back is not a "chest ring".
 - A registration certificate in the description photos (red seal, 作品登记) means the design belongs to someone: drop the product.
+- Draw a size image only when the main shows exactly the part the figure measures (a button front is not the front plus its base; a pocket's width is not the belt's). Otherwise use close-ups.
+- Supplier weights that differ sensibly from option to option are real: use them plus packing. Estimate only for placeholders.
+- `color` is at most 50 characters.

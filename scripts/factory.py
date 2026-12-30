@@ -489,6 +489,9 @@ def complete(s, got):
     t["draft"]["batch"] = s["batch"]
     if t["draft"].get("product_type"):
         t["draft"]["product_type"] = amazon.real_type(t["draft"]["product_type"])
+    for v in got["variants"].values():  # Amazon refuses a colour over 50 characters (90225)
+        if len(v.get("color") or "") > 50:
+            v["color"] = v["color"][:51].rsplit(" ", 1)[0].rstrip(" ,") if " " in v["color"][:51] else v["color"][:50]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
     if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):
