@@ -323,3 +323,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 30 Dec | A main that was a blurry fragment of a tiny source crop passed the build check (205857); a '10 pc/Pack' supplier title was listed as one piece (189346) | Caught at the look and dropped; open: code check for tiny source crops and pack counts in supplier titles |
 | 30 Dec | Crops from a framed collage left stray lines in mains, and a full-bleed photo passed as a main (002775) | Dropped at the look; open: main check should require a white border |
 | 30 Dec | Reviewer used an in-use photo showing bank cards with a payment logo (107386) | Image removed at the look |
+| 30 Dec | Box captions read '1 x 1 x'; mains with a window reflection (313834) and on a grey-blue background (322776) passed the build | Captions fixed in code; both sets dropped at the look; open: main check should require a white border |
