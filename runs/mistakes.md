@@ -178,3 +178,11 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | A main re-cut after the draft was written was not used: the old picture with grass was built | Fix the cutout before writing the draft, or run `revive.py <id> redo` and write it again |
 | 30 Dec | Searches for sun-protection shawls and jackets returned only clothes on models, which cannot be used yet, and took the cleaning time | Put such search terms last in `rules/factory.json`; first terms whose products are photographed flat |
 | 30 Dec | Saving `rules/factory.json` through json.dump rewrote 1,500 lines | Edit only the lines that change |
+| 30 Dec | The factory was killed for lack of memory while two background-removal scripts ran beside it | One background-removal script at a time next to the factory; check it is still running afterwards and restart it |
+| 30 Dec | The word "supplier" in a description sent a finished wallet back from the build | State the fact plainly, never who gave it |
+| 30 Dec | A weight passed as text crashed the preflight | Pass weights as numbers |
+| 30 Dec | A strip of another photo's frame was left at the edge of an in-use photo | Look at all four edges of a crop before writing the draft |
+| 30 Dec | Pale leather half eaten by the automatic cutout, zips faint | Colours shot in one pose share one outline: `scripts/share_outline.py`. Saves fixing each colour by hand |
+| 30 Dec | Wallets shown only in a hand were about to be dropped although one clean photo existed | `scripts/recolour_main.py` recolours the clean main to each colour's own photo (14 good mains from 2 products). Not for a colour whose stitching or gloss differs: skip that one |
+| 30 Dec | Painting the metal clasp by colour alone left it ragged | Mask metal parts by their exact rectangle |
+| 30 Dec | The same wallet came from two suppliers and was nearly written up twice | Compare with the last products of the search before writing; drop the second |
