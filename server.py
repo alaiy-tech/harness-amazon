@@ -23,15 +23,15 @@ SNAPSHOTS = ROOT / "snapshots"
 LATEST = funnel.RUNS / "latest-cheap.json"
 
 
-def _kept():
-    return json.loads(LATEST.read_text())["kept"] if LATEST.exists() else []
-
-
-def _save_kept(result):
-    # swapped in whole, so another process never reads half a file
-    part = LATEST.with_suffix(f".{os.getpid()}.part")
+def _save_latest(result):
+    # whole or not at all: another process may be reading it
+    part = LATEST.with_suffix(f".{os.getpid()}")
     part.write_text(json.dumps(result, ensure_ascii=False))
     part.replace(LATEST)
+
+
+def _kept():
+    return json.loads(LATEST.read_text())["kept"] if LATEST.exists() else []
 
 
 def _variant(variant_id):
@@ -48,7 +48,7 @@ def _variant(variant_id):
 def cheap_funnel(queries: list[str], target: int = 5000) -> dict:
     """Pull variants from the run's source for search terms and drop those failing price, weight, banned kinds, brands or already bet."""
     result = funnel.cheap(queries, target, per_query=max(50, 2 * target // len(queries)), platform=run.platform())
-    _save_kept(result)
+    _save_latest(result)
     return {"kept": len(result["kept"]), "dropped": result["dropped"], "file": str(LATEST)}
 
 
@@ -160,7 +160,7 @@ def claims_now() -> list[dict]:
 def _survivors(kept, checks):
     with bets.locked():
         known = {v["id"]: v for v in _kept()} | {v["id"]: v for v in kept}
-        _save_kept({"kept": list(known.values())})
+        _save_latest({"kept": list(known.values())})
     variants, auto_dropped = _drop_branded(_with_photos(kept))
     shared = funnel.shared_photos(variants)
     variants = [v | {"dearer": selection.dearer(v["asp"], checks.get(v["term"])), "shared_photos": v["id"] in shared} for v in variants]
@@ -240,12 +240,12 @@ def photo_grid(path: str) -> str:
 @mcp.tool()
 def prep_photo(src: str, out: str, mode: str = "cutout", crop: list[float] | None = None,
                inpaint: list[list[float]] | None = None, fill: float = 0.85) -> dict:
-    """Erase boxes, crop, then 'pad' a photo already on white or 'cutout' onto white. 1600x1600."""
+    """Erase boxes, crop, then 'pad' a photo already on white, 'cutout' onto white, or 'crop' (a rectangle that fills the crop, kept as it is). 1600x1600."""
     return images.prep(src, out, mode, crop, inpaint or [], fill)
 
 
 @mcp.tool()
-def size_photo(variant_id: str, photo: str, dims: list[float], width_cm: float, height_cm: float | None = None,
+def size_photo(variant_id: str, photo: str, dims: list[float], width_cm: float | None = None, height_cm: float | None = None,
                crop: list[float] | None = None, body: list[float] | str | None = None) -> str:
     """Draw a size image from a real photo: all dims (cm) on top, a width arrow under the product, and a height arrow
     beside it only when the photo is side-on. body="auto" (on a white main) when a thin chain or
@@ -437,20 +437,36 @@ def _fill(x, values):
     if not isinstance(x, str):
         return x
     if whole := re.fullmatch(r"\{(\w+)\}", x):
-        return values[whole[1]]
-    return re.sub(r"\{(\w+)\}", lambda m: str(values[m[1]]), x)
+        return _nested(values[whole[1]], values)
+    return _nested(re.sub(r"\{(\w+)\}", lambda m: str(values[m[1]]), x), values)
+
+
+def _nested(x, values):  # a variant's own text may name its other fields ("a waist of {waist}"): filled once more
+    return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m[1], m[0])), x) if isinstance(x, str) else x
 
 
 def _build(vid, template, values):
     # one variant's images and draft from the product's template
     main = str(images.WORK / vid / "main.jpg")
-    images.prep(values["photo"], main, **({"mode": "cutout"} | _fill(values.get("main") or template.get("main") or {}, values)))
+    how = {k: v for k, v in _fill(values.get("main") or template.get("main") or {}, values).items() if k in ("mode", "crop", "inpaint", "fill")}
+    made = images.prep_once(values["photo"], main, **({"mode": "cutout"} | how))  # a key prep() lacks failed 38 of 40 variants
+    if made and made.get("cut_by_photo"):
+        raise ValueError("main image: the product runs out of the photo's edge, so part of it is cut off: use another photo that shows all of it, or leave the variant out")
+    if made and made.get("lost", 0) > 0.015:
+        raise ValueError("main image: the cutout lost part of the product: crop to the product alone, leaving banners and size text out (mode \"pad\" on white, \"crop\" for a rectangular one that fills the crop), or use another photo")
     if (n := price.unit_of(vid)[1]) > 1:
         drawn.pack_image(main, n, main)  # the main shows exactly what ships
     built, values = [main], values | {"built_main": main}
-    # no size known for this variant: no size image, the rest still goes
-    known = lambda i: i["kind"] != "size" or not isinstance(i["dims"], str) or values.get(i["dims"].strip("{}"))
-    for image in _fill([i for i in template["images"] if known(i)], values):
+    for image in template["images"]:
+        # no size known for this variant: no size image, the rest still goes
+        if image["kind"] == "size" and isinstance(image["dims"], str) and not values.get(image["dims"].strip("{}")):
+            continue
+        try:
+            image = _fill(image, values)
+        except KeyError:
+            if image["kind"] != "size":
+                raise
+            continue
         kind = image.pop("kind")
         if "items" in image or "steps" in image:
             image.pop("photo", None)  # each item names its own; reviewers often add one here too
@@ -459,8 +475,11 @@ def _build(vid, template, values):
         if kind == "size" and image["photo"] != main and not images.is_white(image["photo"]):
             image |= {"photo": main, "crop": None, "body": "auto" if image.get("body") else None}  # the arrows would span the background
         built.append(BUILDERS[kind](vid, **image))
-    own = {k: values[k] for k in ("weight_g", "weight_source") if values.get(k)}  # a variant's own weight counts even when the template doesn't name it
-    return own | _fill(template["draft"], values) | {"photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
+    draft = _fill(template["draft"], values)
+    if values.get("weight_g"):  # a weight written beside the variant prices it too: left out, 20 wallpapers went out at a third of their price
+        draft = {"weight_source": "estimate: by the reviewer from size and material"} | draft | {k: values[k] for k in ("weight_g", "weight_source") if values.get(k)}
+    cropped = (values.get("main") or template.get("main") or {}).get("mode") == "crop"
+    return draft | {"cropped": cropped, "photos": built, "photo_notes": _fill(template["photo_notes"], values), "notes": template["notes"]}
 
 
 @mcp.tool()
@@ -726,10 +745,12 @@ def _unclean(paths, draft):
     if len(set(paths)) < MIN_LIST_PHOTOS:
         return f"{len(set(paths))} images: at least {MIN_LIST_PHOTOS} are needed"
     chinese.prefetch(paths)
-    found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5)
-             if t.get("score", 1) >= (0.95 if draft.get("busy_texture") else 0.8 if len(t["text"]) == 1 else 0.5)]
-    # one doubtful character is a zip or a print; the reviewer sees every image. busy_texture: looked at, and its rows of
-    # stones or embossing read as characters (0.94 at most, real print 1.0)
+    # one doubtful character is a zip, a print or, on our own size image, an arrow or a buckle: not text; the reviewer sees every
+    # image. busy_texture: looked at, and its rows of stones or embossing read as characters (0.94 at most, real print 1.0)
+    lone = lambda t, p: len(chinese.HAN.findall(t["text"])) == 1 and len(t["text"]) < 3 and (t.get("score", 1) < 0.9 or Path(p).name == "size.jpg")
+    seen = draft.get("misread") or ()  # a flower read as a character: put there by hand, only after looking at the photo
+    found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5) if not lone(t, p) and t["text"] not in seen
+             and t.get("score", 1) >= (0.95 if draft.get("busy_texture") else 0.8 if len(t["text"]) == 1 else 0.5)]
     words = " ".join([draft["title"], *draft["bullets"], draft["description"], draft["keywords"]])
     if any(map(chinese.HAN.search, [*found, words])):
         return "Chinese text in the images or the listing"
@@ -750,7 +771,7 @@ def _prepare(variant_id, bet, draft, taken, who):
         return refuse("no demand notes saved")
     if not 900 <= len(draft["description"]) <= 1100:
         return refuse(f"description is {len(draft['description'])} characters; R51 wants 900-1,100")
-    issues = images.qa_main(bet["photos"][0])
+    issues = images.qa_main(bet["photos"][0], draft.get("product_type"), draft.get("cropped"))
     if issues:
         return refuse("main image: " + ", ".join(issues))
     if why := _unclean(bet["photos"], draft):

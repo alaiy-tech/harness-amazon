@@ -112,9 +112,112 @@ def test_a_thin_rod_is_not_a_ragged_edge_but_fraying_is(tmp_path):
 
 def test_the_same_photo_is_cut_out_once(tmp_path, monkeypatch):
     done = []
-    monkeypatch.setattr(images, "_cutout", lambda im: done.append(1) or im)
+    monkeypatch.setattr(images, "_cut_rgba", lambda im: done.append(1) or np.array(im.convert("RGBA")))
     for name, colour in (("a", "red"), ("b", "blue")):
         Image.new("RGB", (80, 80), colour).save(tmp_path / f"{name}.png")
     for n, name in enumerate("aabba"):
         images.prep(tmp_path / f"{name}.png", tmp_path / f"{n}.jpg")
     assert len(done) == 2 and (tmp_path / "0.jpg").read_bytes() == (tmp_path / "4.jpg").read_bytes() != (tmp_path / "2.jpg").read_bytes()
+
+
+def test_size_image_with_only_a_height(tmp_path):
+    from harness import drawn
+    out = str(tmp_path / "size.jpg")
+    drawn.size_image(picture(tmp_path / "a.png", (100, 50, 200, 550), (300, 600)), out, [72], height_cm=72)
+    assert Image.open(out).size == (1600, 1600)
+
+
+def test_a_pale_product_on_pure_white_keeps_its_surface():
+    a = np.full((200, 200, 3), 255, np.uint8)
+    a[50:150, 50:150] = 247
+    out = np.array(images._trim_white(a))
+    assert out.shape[:2] == (100, 100) and (out == 247).all()
+
+
+def test_description_photos_never_fetch_from_1688(monkeypatch, tmp_path):
+    monkeypatch.setattr(images, "WORK", tmp_path)
+    monkeypatch.setattr(images, "fetch", lambda v: v["images"])
+    html = '<img src="https://ma.m.1688.com/touch/code/sCode?id=1"/><img src="https://cbu01.alicdn.com/a.jpg"/>'
+    assert images.description_photos({"id": "1", "description": html}) == ["https://cbu01.alicdn.com/a.jpg"]
+
+
+def test_holes_eaten_into_a_product_are_filled_but_a_real_opening_stays():
+    photo = np.full((200, 200, 3), 255, np.uint8)
+    photo[40:160, 40:160] = 30
+    photo[110:140, 110:140] = 255  # a handle: the white background shows through
+    alpha = np.zeros((200, 200), np.uint8)
+    alpha[40:160, 40:160] = 255
+    alpha[110:140, 110:140] = 0
+    alpha[60:80, 60:80] = 0  # eaten
+    rgba = np.dstack([np.where(alpha[..., None] > 0, photo, 0), alpha])  # the cutter blanks what it cuts
+    out = images._fill_holes(photo, rgba)
+    assert (out[60:80, 60:80] == (30, 30, 30, 255)).all() and (out[110:140, 110:140, 3] == 0).all() and (out[:40, :, 3] == 0).all()
+
+
+def test_a_product_running_out_of_the_photo_is_seen():
+    strip = np.eye(200, dtype=bool)
+    for i in range(1, 30):
+        strip |= np.eye(200, k=i, dtype=bool)
+    whole = np.zeros((200, 200), bool)
+    whole[40:160, 40:160] = True
+    panel = np.zeros((200, 200), bool)
+    panel[10:190] = True
+    assert images.cut_by_photo(strip) and not images.cut_by_photo(whole) and not images.cut_by_photo(panel)
+
+
+def test_a_cutout_that_loses_part_of_a_product_on_black_is_seen():
+    photo = np.zeros((200, 200, 3), np.uint8)
+    photo[40:160, 40:120] = photo[120:150, 150:180] = (60, 250, 150)
+    whole = np.where(photo.max(2) > 0, 255, 0)
+    without_moon = whole.copy()
+    without_moon[:, 140:] = 0
+    assert images.lost(photo, whole) == 0 and images.lost(photo, without_moon) > 0.03
+    assert images.lost(255 - photo, without_moon) == 0 and images.lost(255 - photo, whole * 0) == 1
+    photo[[0, -1]] = photo[:, [0, -1]] = 255  # a white frame line
+    assert images.lost(photo, without_moon) > 0.03
+
+
+def test_a_scrap_cut_from_a_patterned_photo_is_a_broken_cutout():
+    photo = np.random.default_rng(0).integers(0, 255, (200, 200, 3), np.uint8)
+    kept = np.zeros((200, 200), np.uint8)
+    kept[100:140, 100:150] = 255  # the end of the roll: 5%
+    assert images.lost(photo, kept) > 0.5
+    kept[40:160, 40:160] = 255
+    assert images.lost(photo, kept) == 0
+
+
+def test_one_photo_for_many_sizes_is_prepared_once(tmp_path, monkeypatch):
+    calls, real = [], images.prep
+    monkeypatch.setattr(images, "prep", lambda *a, **k: calls.append(a) or real(*a, **k))
+    src = tmp_path / "s.jpg"
+    photo = np.full((200, 200, 3), 255, np.uint8)
+    photo[60:140, 60:140] = (200, 30, 30)
+    Image.fromarray(photo).save(src)
+    outs = [str(tmp_path / v / "main.jpg") for v in "abc"]
+    for out in outs:
+        assert images.prep_once(str(src), out, mode="pad")["out"] == out
+    assert len(calls) == 1 and len({open(o, "rb").read() for o in outs}) == 1
+    Image.new("RGB", (10, 10)).save(outs[0])  # turned into a pack picture: it is not copied on
+    images.prep_once(str(src), outs[1], mode="pad")
+    images.prep_once(str(src), outs[2], mode="pad", fill=0.5)
+    assert len(calls) == 3
+
+
+def test_crop_keeps_a_pale_panel_as_photographed(tmp_path):
+    photo = np.zeros((400, 400, 3), np.uint8)
+    photo[100:300, 100:300] = 243
+    src = tmp_path / "s.png"
+    Image.fromarray(photo).save(src)
+    out = str(tmp_path / "m.jpg")
+    assert not images.prep(str(src), out, mode="crop", crop=[0.25, 0.25, 0.75, 0.75])["cut_by_photo"]
+    assert images._rgb(out).getpixel((800, 800)) == (243, 243, 243)
+
+
+def test_a_crop_that_shaves_the_product_is_widened_to_all_of_it():
+    a = np.full((800, 800, 3), 255, np.uint8)
+    a[300:500, 40:760] = 90
+    a[700:780, 0:800] = 200  # a banner below is another thing
+    assert images._whole(a, (48, 280, 740, 520)) == (30, 280, 770, 520)
+    assert images._whole(a, (300, 280, 500, 520)) == (300, 280, 500, 520)  # a close-up stays one
+    a[:] = 180  # no white around it: nothing to measure
+    assert images._whole(a, (20, 20, 780, 780)) in ((20, 20, 780, 780), (0, 0, 800, 800))

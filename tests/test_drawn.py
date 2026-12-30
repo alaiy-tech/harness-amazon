@@ -156,3 +156,26 @@ def test_the_box_image_does_not_double_the_count(tmp_path, monkeypatch):
     for name in ("1 foxtail wand", "1 x wand", "1 m rope", "10 mm rope"):
         drawn.box_image([{"photo": str(tmp_path / "a.png"), "count": 1, "name": name}], str(tmp_path / "b.jpg"))
     assert [s for s in said if " x " in s] == ["1 x foxtail wand", "1 x wand", "1 x 1 m rope", "1 x 10 mm rope"]
+
+
+def test_width_arrow_takes_the_side_that_fits_the_drawn_shape(tmp_path, monkeypatch):
+    monkeypatch.setattr(drawn, "_cut", lambda photo, crop=None: Image.new("RGB", (200, 300), (200, 40, 40)))
+    said = []
+    real = drawn.ImageDraw.Draw
+    class Draw:
+        def __init__(self, c): self.d = real(c)
+        def __getattr__(self, n): return getattr(self.d, n)
+        def text(self, xy, s, **k): said.append(s); self.d.text(xy, s, **k)
+    monkeypatch.setattr(drawn.ImageDraw, "Draw", Draw)
+    photo = _photo(tmp_path, "a.jpg", (250, 150, 150))
+    for dims, width in (([3, 2], 3), ([2, 3], 2), ([3, 2, 1], 3)):
+        drawn.size_image(photo, tmp_path / "s.jpg", dims, width)
+    assert [s for s in said if " x " not in s] == ["2 cm", "2 cm", "3 cm"]
+
+
+def test_a_long_feature_title_wraps_inside_the_picture(tmp_path, monkeypatch):
+    _setup(monkeypatch)
+    items = [{"photo": _photo(tmp_path, "a.jpg"), "title": "Zip Pocket with Reflective Strip", "text": "Front pocket"},
+             {"photo": _photo(tmp_path, "b.jpg"), "title": "Buckle", "text": "Quick release"}]
+    a = np.asarray(Image.open(drawn.features_image(items, tmp_path / "f.jpg")))
+    assert a[:, -40:].min() > 240

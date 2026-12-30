@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
+from PIL import Image
 from harness import chinese, remote, run
 
 
@@ -121,3 +122,24 @@ def test_a_photo_already_read_is_not_read_again_after_a_restart(monkeypatch, tmp
     monkeypatch.setattr(chinese, "_ocr", lambda: lambda p: calls.append(p) or out)
     first = chinese._local(tmp_path / "a.png")
     assert chinese._local(tmp_path / "a.png") == first and len(calls) == 1
+
+
+def test_a_photo_is_read_once_even_after_a_restart(monkeypatch, tmp_path):
+    from harness import chinese
+    calls = []
+    monkeypatch.setattr(chinese, "_read_here", lambda p: calls.append(p) or [["中文", 0.9, [[0, 0], [9, 0], [9, 9], [0, 9]]]])
+    (tmp_path / "a.jpg").write_bytes(b"photo")
+    first = chinese._local(tmp_path / "a.jpg")
+    assert chinese._local(tmp_path / "a.jpg") == first and len(calls) == 1
+    (tmp_path / "a.jpg").write_bytes(b"another photo")
+    chinese._local(tmp_path / "a.jpg")
+    assert len(calls) == 2
+
+
+def test_a_pattern_misread_as_chinese_can_be_cleared(monkeypatch, tmp_path):
+    p = tmp_path / "a.png"
+    Image.new("RGB", (100, 100), "white").save(p)
+    box = [[1, 1], [20, 1], [20, 5], [1, 5]]
+    monkeypatch.setattr(chinese, "_read_here", lambda path: [["空品", .57, box], ["现货", .99, box]])
+    chinese.not_text(p)
+    assert [t["text"] for t in chinese.read(p, .5)] == ["现货"]
