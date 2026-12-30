@@ -43,6 +43,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - A main that shows something not included (a bottle in the pocket, a phone, shoes) misleads: use another photo of that variant without it, or drop the variant.
 - SHOES need `footwear_size` ([{"size_system": "uk_footwear_size_system", "age_group": "adult", "gender": "men", "size_class": "alpha", "size": "small|medium|large|x_l|xx_l", "width": "medium"}]).
 - A clear or thin product with another maker's logo showing through from inside or behind: drop that variant.
+- Belts and bags: look closely at strap tabs, buckles, zip pulls and hook and loop ends for a maker's name, often moulded grey on grey and turned sideways. One there drops the product.
 - Check that the JSON closes `template` before `"shared"`.
 - A variant with empty `options`: the supplier gave no names, and its first photo alone says what it is. Name its colour, design and count only from that
   photo, and add `"check": "no option name from the supplier: named from its photo"`. Leave it out if the photo does not settle what ships (how many, which one).
