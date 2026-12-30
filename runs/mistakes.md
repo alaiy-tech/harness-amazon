@@ -162,6 +162,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | A set of heart clips was dropped after three crashes | the reviewer wrote a product type Amazon does not have (CLOTHESPIN for CLOTHES_PIN) | code: `amazon.real_type` swaps it for Amazon's own name before the build |
 | 30 Dec 2026 | Two of nine plush bear patches held for review (100521) | Amazon is checking them; the reason is not given | send no more bear patches until it clears |
 | 30 Dec 2026 | A white patterned pet top came out with holes; a close-up showed part of the size table | cutout on white fabric; a crop box reaching past the product | reviewer prompt: pad for white patterned fabric, crops show only the product |
+| 30 Dec 2026 | Glove sets put right by hand kept failing on missing Amazon fields | a hand-corrected spec skipped the step that fills them in | code: `complete` now runs on both, with a test |
+| 30 Dec 2026 | Panels passed review with the supplier's banner over their edge; one bag set carried a web address on every photo | the reviewer saw the clean middle of the photo only | brief: a main shows the whole product with nothing over it; drop a set whose every photo has a web address |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
@@ -190,3 +192,4 @@ Late evening: 34,000 (2, both dropped at once), 56,000 (4), 72,000 (2 with 40 op
 After midnight: 47,000 (5), 52,000 (4), 56,000 (2), 56,000 (2). Later: 54,000 (3), 48,000 (3), 54,000 (3), 54,000 (3).
 After 00:50: 39,000 (4), 32,000 (6), 46,000 (5). Groups of 6 stay the cheapest.
 After 01:10: 45,000 (6), 39,000 (5), 45,000 (5), 50,000 (3), 43,000 (4), 60,000 (3).
+After 02:15: 48,000 (4), 41,000 (3), 44,000 (6), 35,000 (6), 50,000 (3), 43,000 (6), 36,000 (7), 65,000 (2). Never start one for two products.

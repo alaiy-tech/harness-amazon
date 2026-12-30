@@ -402,6 +402,8 @@ def corrected(s):
         (folder / "mine.json").rename(folder / "mine.bad.json")
         return log(s["batch"], s["pid"], "mine.json ignored, variants without a photo:", lacking[:3])
     mine["template"] = {"photo_notes": "built by the factory from the supplier's own photos", "notes": f"Batch {s['batch']} {THEMES.get(s['batch'])}"} | mine["template"]
+    if mine["template"].get("draft", {}).get("title"):
+        complete(s, mine)
     write(folder / "spec.json", mine)
     for name in ("mine.json", "fix.json", "verdict.json"):
         (folder / name).unlink(missing_ok=True)
@@ -481,6 +483,50 @@ def inside(box, crop):
     return w > 0 and h > 0 and w * h > 0.3 * (box[2] - box[0]) * (box[3] - box[1])
 
 
+def complete(s, got):
+    # what Amazon asks for and reviewers forget; a spec put right by hand needs it too
+    t = got["template"]
+    t["draft"]["batch"] = s["batch"]
+    if t["draft"].get("product_type"):
+        t["draft"]["product_type"] = amazon.real_type(t["draft"]["product_type"])
+    t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
+    extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
+    if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):
+        extra["item_dimensions"] = size
+    if t["draft"].get("product_type") == "STICKER_DECAL":  # without it Amazon warns 18448
+        t["draft"]["extra"].setdefault("recommended_uses_for_product", [{"value": "Wall", "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") in images.LEAFY:  # Amazon asks for it, reviewers forget it
+        t["draft"]["extra"].setdefault("included_components", [{"value": "Artificial Plant", "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") == "SPORT_ACTIVITY_GLOVE":  # Amazon asks for it, reviewers forget it
+        t["draft"]["extra"].setdefault("included_components", [{"value": "1 Pair of Gloves", "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") == "GLOVES":
+        text = lambda v: [{"value": v, "language_tag": "en_IN"}]
+        for k, v in {"included_components": text("1 Pair of Gloves"), "hand_orientation": text("Left and Right"), "glove_type": text("Gloves"),
+                     "water_resistance_level": [{"value": "not_water_resistant"}]}.items():
+            t["draft"]["extra"].setdefault(k, v)
+    if t["draft"].get("product_type") == "SHOES":
+        t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
+        t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
+        for x in t["draft"]["extra"].get("footwear_size") or []:
+            x.setdefault("width", "medium")  # 99022 without it, 90004205 for a plain letter size
+        for x in [v for v in got["variants"].values() if "size_code" in v]:
+            x["size_code"] = {"s": "small", "m": "medium", "l": "large", "xl": "x_l", "xxl": "xx_l"}.get(x["size_code"], x["size_code"])
+        for k, sub in (("outer", "material"), ("closure", "type")):  # plain text here gets a bare "InvalidInput"
+            for x in t["draft"]["extra"].get(k) or []:
+                if isinstance(x.get(sub), str):
+                    x[sub] = [{"value": x[sub], "language_tag": "en_IN"}]
+    if t["draft"].get("product_type") == "WAIST_PACK":  # 18448 without it; we never claim resistance
+        t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
+    if t["draft"].get("product_type") == "HAT":
+        form = next((v for k, v in HAT_FORMS.items() if k in t["draft"]["title"].lower()), None)
+        if form:
+            t["draft"]["extra"].setdefault("hat_form_type", [{"value": form}])
+    if t["draft"].get("product_type") == "PET_APPAREL":  # without it Amazon warns 18448
+        kind = re.search(r"dress|raincoat|hat|scarf|bandana|sweater|costume", t["draft"]["title"].lower())
+        t["draft"]["extra"].setdefault("pet_apparel_type", [{"type": kind.group() if kind else "shirt"}])
+        t["draft"]["extra"].setdefault("specific_uses_for_product", [{"value": "Outdoor", "language_tag": "en_IN"}])
+
+
 def spec(s, reviewer):
     folder = WORK / s["pid"]
     got = answer(s, "spec", reviewer)
@@ -529,45 +575,7 @@ def spec(s, reviewer):
             both = [*small, *printed]
             # dimension lines come with the figures: only a cutout takes them off (pad keeps the whole photo)
             v["main"] = {**main, "mode": "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
-    t["draft"]["batch"] = s["batch"]
-    if t["draft"].get("product_type"):
-        t["draft"]["product_type"] = amazon.real_type(t["draft"]["product_type"])
-    t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
-    extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
-    if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):
-        extra["item_dimensions"] = size
-    if t["draft"].get("product_type") == "STICKER_DECAL":  # without it Amazon warns 18448
-        t["draft"]["extra"].setdefault("recommended_uses_for_product", [{"value": "Wall", "language_tag": "en_IN"}])
-    if t["draft"].get("product_type") in images.LEAFY:  # Amazon asks for it, reviewers forget it
-        t["draft"]["extra"].setdefault("included_components", [{"value": "Artificial Plant", "language_tag": "en_IN"}])
-    if t["draft"].get("product_type") == "SPORT_ACTIVITY_GLOVE":  # Amazon asks for it, reviewers forget it
-        t["draft"]["extra"].setdefault("included_components", [{"value": "1 Pair of Gloves", "language_tag": "en_IN"}])
-    if t["draft"].get("product_type") == "GLOVES":
-        text = lambda v: [{"value": v, "language_tag": "en_IN"}]
-        for k, v in {"included_components": text("1 Pair of Gloves"), "hand_orientation": text("Left and Right"), "glove_type": text("Gloves"),
-                     "water_resistance_level": [{"value": "not_water_resistant"}]}.items():
-            t["draft"]["extra"].setdefault(k, v)
-    if t["draft"].get("product_type") == "SHOES":
-        t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
-        t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
-        for x in t["draft"]["extra"].get("footwear_size") or []:
-            x.setdefault("width", "medium")  # 99022 without it, 90004205 for a plain letter size
-        for x in [v for v in got["variants"].values() if "size_code" in v]:
-            x["size_code"] = {"s": "small", "m": "medium", "l": "large", "xl": "x_l", "xxl": "xx_l"}.get(x["size_code"], x["size_code"])
-        for k, sub in (("outer", "material"), ("closure", "type")):  # plain text here gets a bare "InvalidInput"
-            for x in t["draft"]["extra"].get(k) or []:
-                if isinstance(x.get(sub), str):
-                    x[sub] = [{"value": x[sub], "language_tag": "en_IN"}]
-    if t["draft"].get("product_type") == "WAIST_PACK":  # 18448 without it; we never claim resistance
-        t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
-    if t["draft"].get("product_type") == "HAT":
-        form = next((v for k, v in HAT_FORMS.items() if k in t["draft"]["title"].lower()), None)
-        if form:
-            t["draft"]["extra"].setdefault("hat_form_type", [{"value": form}])
-    if t["draft"].get("product_type") == "PET_APPAREL":  # without it Amazon warns 18448
-        kind = re.search(r"dress|raincoat|hat|scarf|bandana|sweater|costume", t["draft"]["title"].lower())
-        t["draft"]["extra"].setdefault("pet_apparel_type", [{"type": kind.group() if kind else "shirt"}])
-        t["draft"]["extra"].setdefault("specific_uses_for_product", [{"value": "Outdoor", "language_tag": "en_IN"}])
+    complete(s, got)
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
     write(folder / "spec.json", got)

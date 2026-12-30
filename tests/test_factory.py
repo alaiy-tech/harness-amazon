@@ -603,3 +603,13 @@ def test_same_main_from_another_supplier_is_found(tmp_path, monkeypatch):
         factory.write(tmp_path / pid / "state.json", {"variants": {pid + "a": {"s": "ok"}}})
     assert factory.same_mains("1") == {"1a": "2a"}
     assert factory.same_mains("3") == {}
+
+
+def test_a_spec_put_right_by_hand_gets_the_fields_amazon_asks_for(tmp_path, monkeypatch):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    monkeypatch.setattr(factory.amazon, "real_type", lambda t: t)
+    (tmp_path / "9").mkdir()
+    (tmp_path / "9" / "photos.json").write_text(json.dumps([{"photos": ["p"]}]))
+    (tmp_path / "9" / "mine.json").write_text(json.dumps({"template": {"images": [], "draft": {"title": "Gloves", "product_type": "GLOVES", "extra": {}}}, "variants": {"1": {"photo": "p"}}}))
+    factory.corrected({"pid": "9", "batch": "14", "stage": "photographed", "variants": {"1": {"s": "new"}}, "at": {}, "term": "gloves"})
+    assert {"model_name", "glove_type", "hand_orientation"} <= json.loads((tmp_path / "9" / "spec.json").read_text())["template"]["draft"]["extra"].keys()
