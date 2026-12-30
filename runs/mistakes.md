@@ -115,6 +115,9 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | ART_CRAFT_KIT wants `ink` even for a plastic loom (90220 'Ink Base') | `"ink":[{"base":[{"value":"No Ink","language_tag":"en_IN"}],"color":[{"value":"No Ink","language_tag":"en_IN"}]}]`; YARN wants `item_length`, TASK_TRAY `item_length_width_height` |
 | 30 Dec | Rewriting `rules/factory.json` with json.dump reformatted 1,400 lines for 32 new terms | Insert the terms as text, then check it still parses |
 | 30 Dec | The factory's own repair of a cutout added bits of a neighbouring tray to two mains that were clean in the trial (1010000600429) | `hand_spec.py` `tried=[...]` uses the trial cutout that was looked at, unchanged |
+| 30 Dec | Nine pink letter keychains went on review hold (100521) in one send | Eleven more letter products parked (`stage` kept) until it clears; look at a theme with `first_look.py` before cleaning, so machine time goes to products that can be sent |
+| 30 Dec | Looms: ART_CRAFT_KIT wants a real ink base (90244 refuses "No Ink"), ART_SUPPLIES wants a barcode (8560, in the factory although preflight passed another option) | Craft tools go under SEWING_TOOL_SET, thread and yarn under YARN; both pass for BlueSailor |
+| 30 Dec | A description photo used as the lifestyle image was refused at the build | Name it in `hand_spec.py` `more_photos=[...]`, which lists it in photos.json |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |

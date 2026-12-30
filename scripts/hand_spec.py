@@ -2,6 +2,7 @@
 # from hand_spec import spec; spec(pid, title=..., bullets=[5], description=..., keywords=..., hsn=..., ptype=..., names={"01": "Red", ...},
 #   extra={"material": "Cotton"}, dims=(l, w, h), images=[...], main={"mode": "cutout"}, per={"01": {...}}, skip={"04": "why"}, tried=["02"])
 # tried: options whose main is the cutout try_mains.py made and you looked at, used as it is; the build's own repair can spoil it
+# more_photos: clean description photos (work/<variant>/description/07.jpg) used in images; give their absolute path there
 import json, re
 from pathlib import Path
 
@@ -9,7 +10,7 @@ TEXT = lambda v: [{"value": v, "language_tag": "en_IN"}]
 CM = lambda v: {"value": v, "unit": "centimeters"}
 
 
-def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, dims, images, main=None, per=None, skip=None, brand="BlueSailor", check=None, tried=()):
+def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, dims, images, main=None, per=None, skip=None, brand="BlueSailor", check=None, tried=(), more_photos=()):
     assert len(set(names.values())) == len(names), "two options share a colour name: put the design in it"
     folder = Path(__file__).parent.parent / "runs" / "batch" / pid
     photos = json.loads((folder / "photos.json").read_text())
@@ -20,6 +21,7 @@ def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, d
     variants, dropped = {}, {}
     for v in photos:
         n = v["id"][-2:]
+        v["photos"] += [p for p in map(str, map(Path.resolve, map(Path, more_photos))) if p not in v["photos"]]  # the build refuses a photo not listed
         own = str(folder.resolve() / "try" / f"{n}.jpg")
         if n in tried and own not in v["photos"]:
             v["photos"].append(own)
