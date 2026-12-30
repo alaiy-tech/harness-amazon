@@ -28,5 +28,9 @@
  "VEHICLE_BAG": [
   "model_name",
   "weight_capacity"
+ ],
+ "WALLET": [
+  "inner",
+  "outer"
  ]
 }
