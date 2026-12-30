@@ -79,6 +79,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 30 Dec | The cutout ate white print on satin scarves lying flat; an outline filled in afterwards had cut-off corners | `scripts/pale_cut.py`: only pale areas touching the photo's edge count as background; 4 good mains at the first try |
 | 30 Dec | "AirPods" in the search terms was refused by the preflight (trademark) | Never name a phone, earphone or card brand in the text: write "earphones" |
 | 30 Dec | A wallet with brand letters or a famous bag's shape was only noticed after its photos were cleaned | Look at the overview sheet first and drop before any cutout: 9 of 14 products were dropped this way at almost no cost |
+| 30 Dec | Eight leash mains were cut before a Chinese maker name was seen pressed into the rubber stopper | Zoom into the supplier's close-ups of buckles, stoppers and labels before any cutout |
 
 ## Using less Claude, with better output
 Measured on 29 Dec over one session with 40 review subagents:
