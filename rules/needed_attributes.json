@@ -13,6 +13,9 @@
   "strap_type",
   "target_gender"
  ],
+ "HAT": [
+  "care_instructions"
+ ],
  "PET_APPAREL": [
   "style"
  ],
