@@ -168,6 +168,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | A pack of 10 wall panels priced on the supplier's 300 g (about 900 g really) | the supplier's weight is for the wrong count | brief: for a pack, check that the weight fits the count; nearly sent, caught at the look |
 | 30 Dec 2026 | Cat bodysuits refused for "Chinese text" that was a bear print | the text reader took the pattern for a character at a low score | look at the image, then `chinese.not_text(path)` and send the spec again |
 | 30 Dec 2026 | Four patches failed to build: the crop box cut the edge or took in an arrow | the reviewer's boxes were a few percent off | brief for reviewers: a small margin round the whole item, no arrow inside |
+| 30 Dec 2026 | Knit waist bands came out with a smudge on the front | the text reader saw the mesh as "0000000" and it was painted out as a printed figure | `is_figure` in factory.py ignores runs of zeros, tested |
+| 30 Dec 2026 | Amazon refused wallpaper-type rolls (90244) | WALLPAPER takes its unit count in square metres only | the listing code works out the area from length and width, tested |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:

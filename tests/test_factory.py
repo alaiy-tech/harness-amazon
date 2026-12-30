@@ -613,3 +613,7 @@ def test_a_spec_put_right_by_hand_gets_the_fields_amazon_asks_for(tmp_path, monk
     (tmp_path / "9" / "mine.json").write_text(json.dumps({"template": {"images": [], "draft": {"title": "Gloves", "product_type": "GLOVES", "extra": {}}}, "variants": {"1": {"photo": "p"}}}))
     factory.corrected({"pid": "9", "batch": "14", "stage": "photographed", "variants": {"1": {"s": "new"}}, "at": {}, "term": "gloves"})
     assert {"model_name", "glove_type", "hand_orientation"} <= json.loads((tmp_path / "9" / "spec.json").read_text())["template"]["draft"]["extra"].keys()
+
+
+def test_a_knit_pattern_is_not_a_figure():
+    assert [factory.is_figure(t) for t in ("12cm", "20.5cm", "100", "8", "0000000", "000008")] == [True, True, True, False, False, False]

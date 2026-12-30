@@ -601,6 +601,10 @@ def items(main):
     return sum(x >= areas[0] / 3 for x in areas) if areas else 0
 
 
+def is_figure(text):  # a hook or a zip is read as a lone digit, a mesh or knit as 0000000
+    return bool(re.search(r"\d", text)) and len(text.strip()) > 1 and not re.search(r"000", text)
+
+
 def figures(photo):
     try:
         found = chinese.read(photo)
@@ -608,7 +612,7 @@ def figures(photo):
         print("no text read from", photo, e, flush=True)
         return []
     return [[round(max(0, b[0] - .015), 3), round(max(0, b[1] - .015), 3), round(min(1, b[2] + .015), 3), round(min(1, b[3] + .015), 3)]
-            for b in (p["box"] for p in found if re.search(r"\d", p["text"]) and len(p["text"].strip()) > 1 and p.get("score", 1) >= .6)]  # a hook or a zip is read as a lone digit
+            for b in (p["box"] for p in found if is_figure(p["text"]) and p.get("score", 1) >= .6)]
 
 
 def shape(got, vids, clean=()):
