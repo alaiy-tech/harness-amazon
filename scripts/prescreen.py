@@ -1,7 +1,9 @@
 # prescreen.py <out.jpg> <batch>...: one picture of the raw supplier photos of every sourced product, one row each, so brand
 # copies and products shown only on people can be dropped before the slow photo cleaning. Prints the products and their options.
+# Each product is shown once (runs/batch/_factory/prescreened.txt remembers): looking again costs tokens for nothing.
 import glob, json, sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -24,10 +26,12 @@ def thumb(url):
         return np.full((T, T, 3), 230, np.uint8)
 
 
+SEEN = Path("runs/batch/_factory/prescreened.txt")
+seen = set(SEEN.read_text().split()) if SEEN.exists() else set()
 rows = []
 for f in sorted(glob.glob("runs/batch/1*/state.json")):
     s = json.load(open(f))
-    if s["stage"] != "sourced" or s["batch"] not in batches:
+    if s["stage"] != "sourced" or s["batch"] not in batches or s["pid"] in seen:
         continue
     try:
         p = nayaglobal.product(s["pid"])
@@ -50,3 +54,4 @@ half = -(-len(strips) // 3)
 for n, i in enumerate(range(0, len(strips), max(half, 1)), 1):
     cv2.imwrite(out.replace(".jpg", f"{n}.jpg"), np.vstack(strips[i:i + half]), [1, 88])
 print(len(strips), "products")
+SEEN.write_text("\n".join(sorted(seen | {pid for pid, _ in rows})))
