@@ -532,14 +532,22 @@ FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|
 SEEN_IN = re.compile(r"(?:,? (?:and|or)(?: is)?)?(?:,? (?:in )?the (?:colou?r|design|style|print|pattern))?,? (?:as )?(?:shown|seen|pictured) in (?:the |its )?(?:main |own )?(?:photos?|images?|pictures?)\b|,? as pictured\b", re.I)
 
 
+DANGLING = re.compile(r"\b(?:is|are|be|and|or|as|the|a|in|of|with|comes?)\s*[,.;]", re.I)
+
+
+def unseen(sentence):
+    cut = SEEN_IN.sub("", sentence)
+    return "" if cut != sentence and DANGLING.search(cut) else cut  # a cut that leaves half a sentence takes it all
+
+
 def complete(s, got):
     # what Amazon asks for and reviewers forget; a spec put right by hand needs it too
     t = got["template"]
     t["draft"]["batch"] = s["batch"]
     if text := t["draft"].get("description"):
-        t["draft"]["description"] = SEEN_IN.sub("", " ".join(x for x in re.split(r"(?<=[.!?])\s+", text) if not FILLER.search(x)))
+        t["draft"]["description"] = " ".join(u for x in re.split(r"(?<=[.!?])\s+", text) if not FILLER.search(x) and (u := unseen(x)))
     if bullets := t["draft"].get("bullets"):
-        t["draft"]["bullets"] = [SEEN_IN.sub("", b) for b in bullets]
+        t["draft"]["bullets"] = [unseen(b) or b for b in bullets]
     if t["draft"].get("product_type"):
         t["draft"]["product_type"] = amazon.real_type(t["draft"]["product_type"])
     for v in got["variants"].values():  # Amazon refuses a colour over 50 characters (90225)
