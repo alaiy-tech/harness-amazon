@@ -618,6 +618,15 @@ SOFT = {"HAT", "SCARF", "GLOVES", "PET_APPAREL", "SHIRT", "FACE_MASK"}  # one ne
 
 
 def print_of(path):
+    kept = Path(path).with_suffix(".print.json")  # a new main is a new print; reading all of them took over a minute
+    if kept.exists() and kept.stat().st_mtime >= Path(path).stat().st_mtime:
+        return (got := read(kept)) and (got[0], np.asarray(got[1]))
+    got = _print(path)
+    write(kept, got and [got[0], got[1].tolist()])
+    return got
+
+
+def _print(path):
     # shape and colours of the product on white; the same product from two suppliers differs by about 3, others by 19 or more
     im = Image.open(path).convert("RGB")
     im.thumbnail((400, 400))
