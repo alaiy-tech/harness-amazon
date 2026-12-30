@@ -1,4 +1,9 @@
 {
+ "BACKPACK": [
+  "number_of_compartments",
+  "outer",
+  "style"
+ ],
  "BICYCLE_SEAT": [
   "model_name",
   "weight_capacity"
