@@ -1,6 +1,7 @@
 # Writes a spec.try.json (preflight.py turns it into spec.json when Amazon's preview passes) from a short description, for simple products the session names itself instead of paying for a reviewer.
 # from hand_spec import spec; spec(pid, title=..., bullets=[5], description=..., keywords=..., hsn=..., ptype=..., names={"01": "Red", ...},
-#   extra={"material": "Cotton"}, dims=(l, w, h), images=[...], main={"mode": "cutout"}, per={"01": {...}}, skip={"04": "why"})
+#   extra={"material": "Cotton"}, dims=(l, w, h), images=[...], main={"mode": "cutout"}, per={"01": {...}}, skip={"04": "why"}, tried=["02"])
+# tried: options whose main is the cutout try_mains.py made and you looked at, used as it is; the build's own repair can spoil it
 import json, re
 from pathlib import Path
 
@@ -8,7 +9,7 @@ TEXT = lambda v: [{"value": v, "language_tag": "en_IN"}]
 CM = lambda v: {"value": v, "unit": "centimeters"}
 
 
-def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, dims, images, main=None, per=None, skip=None, brand="BlueSailor", check=None):
+def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, dims, images, main=None, per=None, skip=None, brand="BlueSailor", check=None, tried=()):
     assert len(set(names.values())) == len(names), "two options share a colour name: put the design in it"
     folder = Path(__file__).parent.parent / "runs" / "batch" / pid
     photos = json.loads((folder / "photos.json").read_text())
@@ -19,8 +20,11 @@ def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, d
     variants, dropped = {}, {}
     for v in photos:
         n = v["id"][-2:]
+        own = str(folder.resolve() / "try" / f"{n}.jpg")
+        if n in tried and own not in v["photos"]:
+            v["photos"].append(own)
         if n in names:
-            variants[v["id"]] = {"photo": v["photos"][0], "main": main or {"mode": "cutout"}, "color": names[n]} | ({"check": check} if check else {}) | (per or {}).get(n, {})
+            variants[v["id"]] = {"photo": own if n in tried else v["photos"][0], "main": {"mode": "pad"} if n in tried else main or {"mode": "cutout"}, "color": names[n]} | ({"check": check} if check else {}) | (per or {}).get(n, {})
         else:
             dropped[v["id"]] = (skip or {}).get(n, "no clean main")
     fill = lambda text, v: re.sub(r"\{(\w+)\}", lambda m: str(v.get(m[1], m[0])), text)
@@ -28,5 +32,6 @@ def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, d
     long = {c: n for c, n in long.items() if max(n) > 150}
     if long or len(description) < 880 or len(keywords.encode()) > 249:
         raise SystemExit(f"over 150 characters (title, bullets): {long}, description {len(description)}, keywords {len(keywords)}")
+    (folder / "photos.json").write_text(json.dumps(photos, ensure_ascii=False))
     (folder / "spec.try.json").write_text(json.dumps({"template": {"images": images, "draft": draft}, "variants": variants, "dropped": dropped}, ensure_ascii=False))
     print(pid, len(variants), "variants, description", len(description), "keywords", len(keywords.encode()))

@@ -9,3 +9,9 @@
 
 ## Price rule
 ASP over 2x the term's median drops the variant. It drops nearly all diamond painting and crochet, and the embroidered clasp bags (Rs 991 against 896).
+
+<!-- factory -->
+| code | message | product type | cause | fix | count |
+|---|---|---|---|---|---|
+| 8560 | Your product details aren't complete enough to find a matching ASIN or create a new one. To fix this, verify your product identifiers (UPCs should have 12 digits, EANs 13 digits, and ISBNs 10 digits) are correct and include all required product information. You can then either search for your ASIN a | ART_SUPPLIES | first on 101000051333600002 (preview, 30 Dec 00:00) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+<!-- /factory -->
