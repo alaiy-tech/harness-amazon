@@ -215,6 +215,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Size arrows wrong: 1.7 cm across a button and its base together, 21 cm across a 38 cm belt | the figure was right, but for one part of what the photo shows | brief: draw a size only when the main shows exactly the part the figure measures; else use close-ups |
 | 30 Dec 2026 | Small steel tools priced out: guessed at up to 420 g, supplier 26 g | reviewer replaced a believable supplier weight | brief: supplier weights that differ sensibly between options are real: use them plus packing |
 | 30 Dec 2026 | A slim belt like four just put under review was already sending | it was approved before the hold showed | after each send read holds first, then approve look-alikes |
+| 30 Dec 2026 | Two buttons with another company's product name (Perfect Fit Button) were marked ready to send | the background approval ran before the last look, and `verd.py` cannot change a set already approved | approve in the background only sets whose every main was already looked at; `cut.py` drops variants from a ready set |
+| 30 Dec 2026 | Search "cat t shirt" brought people's T-shirts with cats on them | the wording fits both | term removed, skip words added in theme 26 |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
