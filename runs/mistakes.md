@@ -551,3 +551,5 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | Dinosaur toys with a sewn maker's tag in Chinese passed the reviewer | Zoom on any tag or label on the product before approving |
 | 31 Dec | A second supplier's copy of toys already listed, and a lanyard with its dark backdrop inside the loop, reached the look step | Compare new toy sets with earlier ones by eye; main mode pad or drop for looped cords |
 | 31 Dec | The same plush toys arrive from several suppliers with different photos, which the same-main check misses | Compare each toy sheet with the ones approved earlier; drop repeats |
+| 31 Dec | A scarf with Givenchy's 4G monogram passed review and building; the reviewer only looks for names and logos | Look at every scarf and bag print for brand monograms and famous designs; added to the review brief |
+| 31 Dec | The cutout removed clasp gates and ends of clear resin letters, and kept a basket bag in scarf mains; reviewers passed both | Look at clasps and clear parts at build; a grabcut redo restores them; drop mains with props |

@@ -24,7 +24,7 @@ A clear, see-through or very light product on a white photo: main mode pad, neve
 
 Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character, smiley face print, a mesh bath or shower tote with handles (Amazon holds them) or Chinese text printed on the
 product itself or its packaging (when only some variants have it, as in a set of patches or stickers, drop those variants and list the rest); needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
-worn; a copy of a famous design; no usable photo of the product at all; not a kind of the theme or a neighbouring kind. Never for low
+worn; a copy of a famous design (also a print that copies a brand monogram or a well-known designer scarf print, with no name on it); no usable photo of the product at all; not a kind of the theme or a neighbouring kind. Never for low
 demand, price, a missing size or few photos: 1 or 2 clean photos list when the main plus our drawn images (size from the
 supplier's figures, box, features cropped from the real photos) reach 3, and drawn images state only facts from the supplier's data. A suspicion you can't settle from the photos (is that mark a brand? what exactly ships? a
 character?): write your best spec and add `"doubt": "<what to look at>"`. Only for those three questions: it costs a second
