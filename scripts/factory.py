@@ -1246,7 +1246,8 @@ def stops(batch):
     all_ = products(batch)
     held = [s for s in all_ if s["stage"] == "held"]
     listed = [s for s in all_ if count(s, "sent", "live", "held", "failed")]
-    if len(held) >= 3 and len(held) > 0.05 * len(listed):
+    known = set(meta(batch).get("held_at_resume", []))  # a person saw these and said go on: any new hold stops it again
+    if len(held) >= 3 and len(held) > 0.05 * len(listed) and {s["pid"] for s in held} - known:
         stop(batch, f"{len(held)} products held at once, of {len(listed)} listed")
     old = [s["pid"] for s in held if any(time.time() - v.get("since", time.time()) > 48 * 3600 for v in s["variants"].values())]
     if old:
@@ -1442,6 +1443,7 @@ if __name__ == "__main__":
     elif command == "unpark":  # with the factory stopped: factory.py unpark <batch> <its log file>
         unpark(plain[0], plain[1])
     elif command == "resume":
-        edit_meta(plain[0], lambda m: m.update(stopped=None, supply=""))
+        held = [s["pid"] for s in products(plain[0]) if s["stage"] == "held"]
+        edit_meta(plain[0], lambda m: m.update(stopped=None, supply="", held_at_resume=held))
     else:
         sys.exit(__doc__)

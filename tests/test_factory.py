@@ -692,3 +692,14 @@ def test_a_field_amazon_asked_for_is_in_the_next_reviewers_list(world, monkeypat
     factory.learn_needed("HANDBAG", {"a": "missing attributes: ['capacity', 'not_a_field']"})
     assert factory.with_needed({"HANDBAG": {"style": "x"}, "HAT": {}}) == {"HANDBAG": {"style": "x", "capacity": "shape"}, "HAT": {}}
     assert "HANDBAG" not in factory.with_needed({"HAT": {}})
+
+
+def test_holds_a_person_accepted_do_not_stop_a_batch_again_but_a_new_one_does(world, monkeypatch):
+    held = [{"pid": str(n), "stage": "held", "variants": {"v": {"s": "held", "since": factory.time.time()}}} for n in range(3)]
+    monkeypatch.setattr(factory, "products", lambda batch: held)
+    factory.edit_meta("29", lambda m: m.update(held_at_resume=["0", "1", "2"]))
+    factory.stops("29")
+    assert not factory.meta("29")["stopped"]
+    held.append(held[0] | {"pid": "9"})
+    factory.stops("29")
+    assert factory.meta("29")["stopped"]
