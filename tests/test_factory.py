@@ -1,8 +1,10 @@
 import json
+import os
 import sys
 import types
 
 import pytest
+from PIL import Image
 
 sys.path.insert(0, "scripts")
 import factory
@@ -15,12 +17,12 @@ SPEC = {"template": {"images": [], "draft": {"title": "BlueSailor Box", "bullets
 @pytest.fixture
 def world(tmp_path, monkeypatch, cloud):
     w = types.SimpleNamespace(sent=[], problems={}, listings={}, feed={})
-    for name in ("WORK", "META", "QUEUE", "CONFIG", "LEDGERS"):
+    for name in ("WORK", "META", "QUEUE", "CONFIG", "LEDGERS", "NEEDED"):
         monkeypatch.setattr(factory, name, tmp_path / name.lower())
     factory.LEDGERS.mkdir()
     factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"], "wide": ["basket"]}}))
     photo = tmp_path / "p.jpg"
-    photo.write_text("x")
+    Image.new("RGB", (40, 40), "red").save(photo)
     w.photo = str(photo)
     monkeypatch.setattr(factory.nayaglobal, "search", lambda term, page, platform: (
         [{"id": f"{term}{n}", "title": term, "variant_count": n + 1} for n in (1, 2)] if page == 1 else [], False))
@@ -36,7 +38,7 @@ def world(tmp_path, monkeypatch, cloud):
 
     def build(pid, spec):
         s = json.loads(spec.read_text())
-        drafts = {vid: s["template"]["draft"] | {"photos": ["main.jpg", "inuse1.jpg", "size.jpg", "box.jpg"]} for vid in s["variants"]}
+        drafts = {vid: s["template"]["draft"] | {"photos": ["main.jpg", "inuse1.jpg", "size.jpg", "box.jpg"], "extra": {"color": vid}} for vid in s["variants"]}
         factory.write(factory.WORK / pid / "drafts.json", drafts)
         return drafts, {}
 
@@ -49,6 +51,7 @@ def world(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(steps, "check", lambda pid, previewed=(): dict(w.problems))
     monkeypatch.setattr(factory.server, "list_feed", list_feed)
     monkeypatch.setattr(factory, "product_types", lambda batch, term: {"STORAGE_BOX": {}})
+    monkeypatch.setattr(factory.amazon, "real_type", lambda t: t)
     monkeypatch.setattr(factory.amazon, "listing", lambda vid: w.listings.get(vid, {"summaries": [{"asin": "B0" + vid, "productType": "STORAGE_BOX", "status": ["DISCOVERABLE", "BUYABLE"]}]}))
     monkeypatch.setattr(factory.bets, "load", lambda: [])
     monkeypatch.setattr(factory.bets, "save", lambda changes: None)
@@ -238,6 +241,27 @@ def test_held_products_get_no_more_and_three_stop_the_batch(world, monkeypatch):
     assert (factory.LEDGERS / "amazon-errors-29.md").read_text().count("| 100521 |") == 1
 
 
+def test_a_hold_that_ended_in_a_removal_frees_its_term(world):
+    factory.source("29")
+    s = factory.state("box2")
+    ids = list(s["variants"])
+    factory.save(s | {"stage": "held", "sent_at": 1, "read_at": 0, "variants": {ids[0]: {"s": "held"}, ids[1]: {"s": "sent", "at": factory.time.time()}}})
+    world.listings = {ids[0]: {"summaries": [{"asin": "B1", "productType": "STORAGE_BOX"}], "issues": [{"code": "18146", "severity": "ERROR", "message": "Trademark misuse"}]},
+                      ids[1]: {"summaries": [{"asin": "B2", "productType": "STORAGE_BOX", "status": ["DISCOVERABLE"]}], "issues": []}}
+    factory.readback("29")
+    s = factory.state("box2")
+    assert s["stage"] == "sent" and s["variants"][ids[0]]["s"] == "failed" and s["variants"][ids[1]]["s"] == "sent"
+    assert not factory.held_terms("29")
+
+
+def test_a_title_a_few_characters_over_is_cut_at_a_word():
+    title = "BlueSailor Gold Line Flower Canvas Painting | Modern Flower Wall Art Print for Living Room | Unframed Canvas Core | 70 x 100 cm | Black and Gold and Teal and Blue"
+    assert 150 < len(title) <= 165
+    cut = factory.shorter(title)
+    assert len(cut) <= 150 and "70 x 100 cm" in cut and " for |" not in cut
+    assert factory.shorter("Short | title") == "Short | title"
+
+
 def test_a_redo_keeps_what_passed(world):
     factory.source("29")
     factory.advance("box2", "claude")
@@ -357,3 +381,339 @@ def test_price_line(tmp_path, monkeypatch):
     monkeypatch.setattr(factory.server, "demand", lambda term: {"prices": [100, 200, 900]})
     assert factory.line("29", "box") == factory.price.MAX_ASP
     assert factory.line("10", "box") == 400
+
+
+def test_new_terms_start_an_exhausted_batch_again(world):
+    while factory.source("29"):
+        pass
+    assert not factory.has_supply("29")
+    factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box", "lamp"], "wide": ["basket"]}}))
+    assert factory.has_supply("29")
+
+
+def test_source_passes_over_another_computers_products(world, monkeypatch):
+    monkeypatch.setattr(factory.claims, "taken", lambda ids: {"box2": {}} if "box2" in ids else {})
+    factory.source("29")
+    assert not factory.state("box2") and "box2" not in factory.meta("29")["skip"]
+
+
+def test_reviewer_is_told_what_we_already_sell(monkeypatch):
+    monkeypatch.setattr(factory, "_sold", {"at": 0, "titles": []})
+    monkeypatch.setattr(factory.bets, "load", lambda: [
+        {"listed_title": "BlueSailor Foam Wall Panel | Brick", "state": "live"}, {"listed_title": "BlueSailor Foam Wall Panel | Stone", "state": "failed"},
+        {"listed_title": "BlueSailor Hair Clip", "state": "live"}])
+    assert factory.already_sold("3D foam brick wall sticker") == ["BlueSailor Foam Wall Panel | Brick"]
+
+
+def test_size_image_is_drawn_on_the_finished_main():
+    made = {"template": {"images": [{"kind": "size", "photo": "{photo}", "crop": [0, 0, 1, 1]}, {"kind": "inuse", "photo": "{photo}"}, {"kind": "size", "photo": "other.jpg"}]},
+            "variants": {"a": {"photo": "p.jpg"}}}
+    assert [i["photo"] for i in factory.clean_size_photo(made)["template"]["images"]] == ["{built_main}", "{photo}", "other.jpg"]
+
+
+def test_nothing_is_sent_before_the_supervisor_has_looked(world):
+    factory.CONFIG.write_text(json.dumps({"look": True, "29": {"terms": ["box"], "wide": []}}))
+    factory.source("29")
+    to_ready("box2", world)
+    assert factory.state("box2")["stage"] == "ready"
+    assert not factory.send("29", force=True) and world.sent == []
+    (factory.WORK / "box2" / "seen").touch()
+    factory.send("29", force=True)
+    assert world.sent == [["box2a", "box2b"]]
+
+
+def test_a_description_just_short_is_finished_here(world, monkeypatch):
+    monkeypatch.setitem(SPEC["template"]["draft"], "description", "d" * 880)
+    factory.source("29")
+    to_ready("box2", world)
+    drafts = factory.read(factory.WORK / "box2" / "drafts.json")
+    assert all(900 <= len(d["description"]) <= 1100 for d in drafts.values()) and factory.state("box2")["fixes"] == 0
+
+
+def test_variants_without_option_names_need_their_own_photos():
+    import batch
+    v = lambda photo: {"image": photo, "options": {}}
+    assert batch.told_apart([v("a"), v("b")]) and batch.told_apart([v(None)])
+    assert not batch.told_apart([v("a"), v("a")]) and not batch.told_apart([v("a"), v(None)])
+
+
+def test_a_thickness_of_foam_is_not_a_brand():
+    from harness import rules
+    assert rules.text_reject("a soft 3 mm foam face") is None and rules.text_reject("a soft 3mm foam face") is None
+    assert rules.text_reject("MM Foam panel") == "brand"
+
+
+def test_a_shared_fault_is_written_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    folder = tmp_path / "1"
+    folder.mkdir()
+    factory.write(folder / "drafts.json", {v: {"photos": ["main.jpg", "a.jpg", "b.jpg"]} for v in "abc"})
+    monkeypatch.setattr(factory, "answer", lambda *a: {"ok": ["a"], "redo": {"*": "no height", "b": "wrong name"}})
+    asked = {}
+    monkeypatch.setattr(factory, "again", lambda s, problems: asked.update(problems) or True)
+    s = {"pid": "1", "batch": "18", "fixes": 0, "stage": "checked", "variants": {v: {"s": "new"} for v in "abc"}}
+    factory.verdict(s, "claude")
+    assert asked["reviewer of the built images"] == {"b": "no height; wrong name", "c": "no height"}
+    assert s["variants"]["a"]["s"] == "passed"
+
+
+def test_figures_outside_the_crop_do_not_change_the_main():
+    crop = [0.18, 0.13, 0.78, 0.72]
+    assert not factory.inside([0.8, 0.33, 0.98, 0.46], crop) and not factory.inside([0.37, 0.7, 0.59, 0.81], crop)
+    assert factory.inside([0.3, 0.3, 0.5, 0.4], crop) and factory.inside([0.8, 0.33, 0.98, 0.46], None)
+
+
+def test_a_nameless_variant_without_its_own_photo_is_not_reviewed(tmp_path, monkeypatch):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    (tmp_path / "1").mkdir()
+    lost = [{"photo": "/w/1/01.jpg", "why": "Chinese on the product"}]
+    factory.write(tmp_path / "1/photos.json", [{"id": "a", "options": {}, "photos": ["x"], "dropped": lost}, {"id": "b", "options": {}, "photos": ["x"], "dropped": []},
+                                               {"id": "c", "options": {"Color": "Red"}, "photos": ["x"], "dropped": lost}])
+    monkeypatch.setattr(factory.steps, "photos", lambda pid: None)
+    s = {"pid": "1", "batch": "18", "stage": "sourced", "at": {}, "variants": {v: {"s": "new"} for v in "abc"}}
+    factory.photograph(s, "claude")
+    assert [v for v, x in s["variants"].items() if x["s"] == "dropped"] == ["a"]
+
+
+def test_a_spec_corrected_by_hand_is_used_and_brings_no_dropped_variant_back(world):
+    pid = "shelf1"
+    factory.write(factory.WORK / pid / "packet.json", {"variants": [{"id": pid + "a"}, {"id": pid + "b"}], "sheets": {}})
+    s = {"pid": pid, "batch": "02", "stage": "photographed", "at": {}, "fixes": 0, "variants": {pid + "a": {"s": "dropped", "why": "build: cut off"}, pid + "b": {"s": "dropped", "why": "reviewer: x"}}}
+    factory.write(factory.WORK / pid / "spec.json", spec(pid, world))
+    factory.write(factory.WORK / pid / "mine.json", spec(pid, world, notes="mine"))
+    factory.write(factory.WORK / pid / "photos.json", [])
+    factory.corrected(s)
+    assert s["stage"] == "specced" and not (factory.WORK / pid / "mine.json").exists()
+    factory.build(s, "claude")
+    made = json.loads((factory.WORK / pid / "spec.json").read_text())
+    assert made["notes"] == "mine" and list(made["variants"]) == [pid + "a"]
+
+
+def test_the_reviewers_photo_list_says_shared_things_once():
+    v = lambda i: {"id": i, "options": {"Color": i}, "photos": [f"{i}.jpg", "room.jpg", "room.jpg"], "text": ["hello", i], "translated": ["room.jpg"],
+                   "dropped": [{"photo": f"/w/{i}/01.jpg", "why": "Chinese"}] if i == "b" else []}
+    out = factory.short_list([v("a"), v("b"), v("c")], ["a", "b"])
+    assert out["photos_every_variant_has"] == ["room.jpg"] and out["text_on_every_variant"] == ["hello"] and out["translated"] == ["room.jpg"]
+    assert [x["own_photos"] for x in out["variants"]] == [["a.jpg"], ["b.jpg"]] and [x.get("own_photo_dropped") for x in out["variants"]] == [None, "Chinese"]
+
+
+def test_an_estimated_weight_keeps_the_size_image():
+    assert not factory.size_guessed("weight estimated: the supplier's 10 g is a placeholder; film thickness assumed") and not factory.size_guessed(None)
+    assert not factory.size_guessed("thickness estimated from the photos (no figure stated for the 8 cm strips); size from the option names")
+    assert not factory.size_guessed("thickness 0.1 cm estimated")
+    assert factory.size_guessed("weight estimated; dimensions estimated from the photos")
+
+
+def test_values_several_variants_share_are_filled_in():
+    got = factory.merged({"shared": {"pink": {"photo": "a", "color": "Pink"}, "s1": {"length": 100}}, "variants": {"1": {"use": ["pink", "s1"], "check": "x"}, "2": {"use": "pink", "color": "Rose"}, "3": {"photo": "b"}}}, ["/w/a", "/w/z"])
+    assert got["variants"] == {"1": {"photo": "/w/a", "color": "Pink", "length": 100, "check": "x"}, "2": {"photo": "/w/a", "color": "Rose"}, "3": {"photo": "b"}}
+
+
+def test_images_given_per_design_become_one_template():
+    im = lambda photo, dims: [{"kind": "size", "photo": photo, "dims": dims}, {"kind": "inuse", "photo": photo, "caption": "Room"}]
+    got = factory.merged({"template": {"images": "{imgs}", "draft": {}}, "shared": {"x": {"imgs": im("a", [1])}, "y": {"imgs": im("b", [2])}}, "variants": {"1": {"use": "x", "photo": "a"}, "2": {"use": "y", "photo": "b"}}})
+    assert got["template"]["images"] == [{"kind": "size", "photo": "{img0_photo}", "dims": "{img0_dims}"}, {"kind": "inuse", "photo": "{img1_photo}", "caption": "Room"}]
+    assert got["variants"]["2"] == {"photo": "b", "img0_photo": "b", "img0_dims": [2], "img1_photo": "b"}
+    got = factory.merged({"template": {"images": ["{one}", {"kind": "box"}]}, "variants": {"1": {"one": {"kind": "size", "dims": [1]}}, "2": {"one": {"kind": "size", "dims": [2]}}}})
+    assert got["template"]["images"] == [{"kind": "size", "dims": "{img0_dims}"}, {"kind": "box"}]
+
+
+def test_themes_take_turns_and_builds_come_first():
+    s = lambda pid, stage, n=1: {"pid": pid, "stage": stage, "variants": {str(i): {"s": "new"} for i in range(n)}}
+    a, b = [s("a1", "photographed"), s("a2", "sourced"), s("a3", "sourced")], [s("b1", "sourced"), s("b2", "sourced")]
+    assert [x["pid"] for x in factory.to_clean({"18": [s("few", "sourced", 2), s("many", "sourced", 40)]}, {}, 1)] == ["many"]
+    assert [x["pid"] for x in factory.to_clean({"18": a, "10": b}, {}, 3)] == ["b1", "a2", "b2"]
+    assert [x["pid"] for x in factory.to_clean({"18": [*a, s("a4", "specced")], "10": b}, {}, 3)] == ["b1"]
+
+
+def test_the_send_and_the_build_share_the_plant_exemption(monkeypatch, tmp_path):
+    im = Image.new("RGB", (400, 400), "white")
+    for x in range(60, 340, 4):
+        im.paste("green", (x, 60 + x % 24, x + 2, 340 - x % 28))
+    im.save(p := tmp_path / "p.png")
+    assert "ragged_edge" in factory.images.qa_main(p, "RUG") and "ragged_edge" not in factory.images.qa_main(p, "ARTIFICIAL_PLANT")
+
+
+def test_a_weight_beside_the_variant_reaches_the_draft(monkeypatch, tmp_path):
+    monkeypatch.setattr(factory.server.images, "prep_once", lambda *a, **k: {})
+    monkeypatch.setattr(factory.server.images, "WORK", tmp_path)
+    template = {"images": [], "draft": {"title": "x"}, "photo_notes": "", "notes": ""}
+    got = factory.server._build("1", template, {"photo": "p", "weight_g": 550, "weight_source": "estimate: area"})
+    assert (got["weight_g"], got["weight_source"]) == (550, "estimate: area")
+    assert "weight_g" not in factory.server._build("1", template, {"photo": "p"})
+
+
+def test_a_variant_left_out_by_hand_is_dropped(monkeypatch, tmp_path):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    (tmp_path / "9").mkdir()
+    (tmp_path / "9" / "mine.json").write_text(json.dumps({"template": {"images": [], "draft": {}}, "variants": {"1": {"photo": "p"}}, "dropped": {"2": "Chinese"}}))
+    s = {"pid": "9", "batch": "18", "stage": "checked", "at": {}, "variants": {"1": {"s": "ok"}, "2": {"s": "ok"}}}
+    factory.corrected(s)
+    assert s["stage"] == "specced" and s["variants"]["2"] == {"s": "dropped", "why": "Chinese"}
+
+
+def test_a_wrongly_dropped_variant_comes_back_only_when_named(monkeypatch, tmp_path):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    (tmp_path / "9").mkdir()
+    (tmp_path / "9" / "mine.json").write_text(json.dumps({"template": {"images": [], "draft": {}}, "variants": {"1": {"photo": "p"}, "2": {"photo": "p"}}, "revive": ["2"]}))
+    s = {"pid": "9", "batch": "18", "stage": "checked", "at": {}, "variants": {"1": {"s": "dropped", "why": "reviewer: x"}, "2": {"s": "dropped", "why": "reviewer: y"}}}
+    factory.corrected(s)
+    assert s["variants"]["1"]["s"] == "dropped" and s["variants"]["2"] == {"s": "new"}
+    assert "revive" not in json.loads((tmp_path / "9" / "spec.json").read_text())
+
+
+def test_two_variants_with_one_title_colour_and_size_go_back():
+    red, blue = {"color": [{"value": "Red"}]}, {"color": [{"value": "Blue"}]}
+    d = {"1": {"title": "Patch", "extra": red}, "2": {"title": "patch", "extra": red}, "3": {"title": "Patch", "extra": blue}}
+    assert factory.twins(d) == ["1", "2"]
+
+
+def test_a_hand_correction_without_photos_is_not_used(monkeypatch, tmp_path):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    (tmp_path / "9").mkdir()
+    (tmp_path / "9" / "mine.json").write_text(json.dumps({"template": {"images": [], "draft": {}}, "variants": {"1": {}}}))
+    s = {"pid": "9", "batch": "18", "stage": "checked", "at": {}, "variants": {"1": {"s": "ok"}}}
+    factory.corrected(s)
+    assert s["stage"] == "checked" and (tmp_path / "9" / "mine.bad.json").exists()
+
+
+def test_a_soft_item_with_a_parcel_volume_for_weight_goes_back(world):
+    factory.source("29")
+    world.kg = {"box2a": .3, "box2b": .79}
+    factory.advance("box2", "claude")
+    got = spec("box2", world)
+    review("box2", "spec", got | {"template": got["template"] | {"draft": got["template"]["draft"] | {"product_type": "HAT"}}})
+    factory.advance("box2", "claude")
+    assert "package volume" in json.dumps(factory.read(factory.WORK / "box2/fix.json"))
+
+
+def test_a_spec_one_bracket_short_is_mended_and_a_broken_one_goes_out_again(tmp_path):
+    f = tmp_path / "spec.json"
+    f.write_text('{"template": {"draft": {"title": "x"},\n "shared": {"a": {}},\n "variants": {"1": {"use": ["a"]}}}')
+    factory.mended(f)
+    assert set(factory.read(f)) == {"template", "shared", "variants"}
+    f.write_text('{"template": oops')
+    factory.mended(f)
+    assert f.exists()  # may still be being written
+    os.utime(f, (0, 0))
+    factory.mended(f)
+    assert not f.exists()
+
+
+def test_same_main_from_another_supplier_is_found(tmp_path, monkeypatch):
+    from PIL import Image, ImageDraw
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    for pid, color, box in (("1", "red", (50, 100, 350, 200)), ("2", "red", (80, 90, 380, 191)), ("3", "blue", (50, 100, 350, 200))):
+        im = Image.new("RGB", (400, 400), "white")
+        ImageDraw.Draw(im).rectangle(box, fill=color)
+        im.save(tmp_path / f"{pid}.png")
+        factory.write(tmp_path / pid / "drafts.json", {pid + "a": {"photos": [str(tmp_path / f"{pid}.png")]}})
+        factory.write(tmp_path / pid / "state.json", {"variants": {pid + "a": {"s": "ok"}}})
+    assert factory.same_mains("1") == {"1a": "2a"}
+    assert factory.same_mains("3") == {}
+
+
+def test_a_spec_put_right_by_hand_gets_the_fields_amazon_asks_for(tmp_path, monkeypatch):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    monkeypatch.setattr(factory.amazon, "real_type", lambda t: t)
+    (tmp_path / "9").mkdir()
+    (tmp_path / "9" / "photos.json").write_text(json.dumps([{"photos": ["p"]}]))
+    (tmp_path / "9" / "mine.json").write_text(json.dumps({"template": {"images": [], "draft": {"title": "Gloves", "product_type": "GLOVES", "extra": {}}}, "variants": {"1": {"photo": "p"}}}))
+    factory.corrected({"pid": "9", "batch": "14", "stage": "photographed", "variants": {"1": {"s": "new"}}, "at": {}, "term": "gloves"})
+    assert {"model_name", "glove_type", "hand_orientation"} <= json.loads((tmp_path / "9" / "spec.json").read_text())["template"]["draft"]["extra"].keys()
+
+
+def test_a_knit_pattern_is_not_a_figure():
+    assert [factory.is_figure(t) for t in ("12cm", "20.5cm", "100", "8", "0000000", "000008")] == [True, True, True, False, False, False]
+
+
+def test_bluegears_is_not_offered_again_where_amazon_refused_it():
+    made = lambda brand, ptype: {"template": {"draft": {"brand": brand, "product_type": ptype}}}
+    codes = {"8560 GLOVES": {}}
+    assert factory.no_exemption(made("BLUEGEARS", "GLOVES"), codes) == "GLOVES"
+    assert factory.no_exemption(made("BlueSailor", "GLOVES"), codes) is None
+    assert factory.no_exemption(made("BLUEGEARS", "CAR_COVER"), codes) is None
+    assert factory.no_exemption(made("BLUETAILS", "WAIST_PACK"), {}) == "WAIST_PACK"
+    assert factory.no_exemption(made("BLUETAILS", "PET_APPAREL"), {"8560 PET_APPAREL": {}}) is None
+
+
+def test_plain_text_is_nested_for_every_type(monkeypatch):
+    monkeypatch.setattr(factory.amazon, "real_type", lambda t: t)
+    extra = {"outer": [{"material": "Oxford"}], "inner": [{"material": "Nylon"}], "closure": [{"type": "Zipper"}], "size_info": [{"display_name": "20 cm"}]}
+    size = {"kind": "size", "dims": [20, 14], "width_cm": 20}
+    got = {"variants": {}, "template": {"images": [size], "draft": {"title": "Bag", "product_type": "HANDBAG", "extra": extra}}}
+    factory.complete({"batch": "04"}, got)
+    assert extra["closure"] == [{"type": [{"value": "Zipper", "language_tag": "en_IN"}]}]
+    assert all(isinstance(x, list) for k in ("outer", "inner", "size_info") for x in extra[k][0].values())
+    assert size == {"kind": "size", "dims": [20, 14]}
+
+
+def test_a_variants_own_photo_counts_when_the_gallery_has_it_too():
+    red, grey, back = "/c/red.jpg", "/c/grey.jpg", "/c/back.jpg"
+    vs = [{"id": "1", "photos": [red, grey, back]}, {"id": "2", "photos": [grey, grey, back]},
+          {"id": "3", "photos": [grey, back], "dropped": [{"photo": "/w/3/01.jpg", "why": "Chinese"}]}]
+    short = factory.short_list(vs, ["1", "2", "3"])
+    assert [v.get("own_photos") for v in short["variants"]] == [["red.jpg"], ["grey.jpg"], None]
+
+
+def test_nested_fields_are_filled_and_leftovers_refused():
+    import server
+    assert server._fill("Fit: {b2}", {"b2": "waist of {waist}", "waist": "30 cm"}) == "Fit: waist of 30 cm"
+    d = {"title": "BLUETAILS Pants {size}", "bullets": ["b"] * 5, "description": "d" * 950, "keywords": "k"}
+    assert "unfilled" in factory.text_problems(d)[0]
+
+
+def test_filler_sentences_are_left_out():
+    got = {"variants": {}, "template": {"images": [], "draft": {"description": "A small nylon bag. Pick the colour that suits you, and check the photos for the exact shade. It holds a phone. Each bag ships as one unit."}}}
+    factory.complete({"batch": "04"}, got)
+    assert got["template"]["draft"]["description"] == "A small nylon bag. It holds a phone."
+
+
+def test_plain_shared_values_reach_every_variant():
+    spec = factory.merged({"shared": {"material": "Cotton", "red": {"color": "Red"}}, "variants": {"1": {"use": ["red"]}, "2": {"material": "Linen"}}, "template": {}})
+    assert spec["variants"] == {"1": {"material": "Cotton", "color": "Red"}, "2": {"material": "Linen"}}
+
+
+def test_an_estimated_volume_or_depth_leaves_the_size_image():
+    assert not factory.size_guessed("storage volume in litres estimated from the size; depth 6 cm is estimated")
+    assert factory.size_guessed("length 24 cm estimated from the photos")
+
+
+def test_a_photo_that_cuts_the_product_off_is_marked():
+    whole, cut = Image.new("RGB", (400, 400), "white"), Image.new("RGB", (400, 400), "white")
+    whole.paste("navy", (100, 100, 300, 300))
+    cut.paste("navy", (100, 200, 300, 400))
+    assert factory.images.touches_edge(cut) and not factory.images.touches_edge(whole)
+
+
+def test_a_field_amazon_asked_for_is_in_the_next_reviewers_list(world, monkeypatch):
+    monkeypatch.setattr(factory.amazon, "_schema", lambda name: {"properties": {"capacity": {}}})
+    monkeypatch.setattr(factory, "shape_of", lambda prop: "shape")
+    factory.learn_needed("HANDBAG", {"a": "missing attributes: ['capacity', 'not_a_field']"})
+    assert factory.with_needed({"HANDBAG": {"style": "x"}, "HAT": {}}) == {"HANDBAG": {"style": "x", "capacity": "shape"}, "HAT": {}}
+    assert "HANDBAG" not in factory.with_needed({"HAT": {}})
+
+
+def test_holds_a_person_accepted_do_not_stop_a_batch_again_but_a_new_one_does(world, monkeypatch):
+    held = [{"pid": str(n), "stage": "held", "variants": {"v": {"s": "held", "since": factory.time.time()}}} for n in range(3)]
+    monkeypatch.setattr(factory, "products", lambda batch: held)
+    factory.edit_meta("29", lambda m: m.update(held_at_resume=["0", "1", "2"]))
+    factory.stops("29")
+    assert not factory.meta("29")["stopped"]
+    held.append(held[0] | {"pid": "9"})
+    factory.stops("29")
+    assert factory.meta("29")["stopped"]
+
+
+def test_parents_take_up_to_six_variants_with_none_left_alone():
+    assert [len(g) for g in factory.parts(list(range(13)), 6)] == [4, 4, 5] and factory.parts([1, 2], 6) == [[1, 2]]
+
+
+def test_a_new_kind_goes_out_as_one_product_until_one_is_live(monkeypatch):
+    ready = [{"pid": str(n), "stage": "ready", "kind": "a|T", "variants": {}} for n in range(3)]
+    monkeypatch.setattr(factory, "products", lambda batch: ready)
+    assert [s["pid"] for s in factory.first_of_kind("29", ready)] == ["0"]
+    ready[0] |= {"stage": "sent"}
+    assert factory.first_of_kind("29", ready[1:]) == []
+    ready[0] |= {"stage": "done", "variants": {"v": {"s": "live"}}}
+    assert len(factory.first_of_kind("29", ready[1:])) == 2

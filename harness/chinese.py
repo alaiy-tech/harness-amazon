@@ -1,4 +1,5 @@
 import hashlib
+import json
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -8,11 +9,13 @@ import numpy as np
 from PIL import Image
 
 from . import remote
+from .config import ROOT
 
 HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 _raw = {}  # md5 of the photo -> [[text, score, box], ...]
 
 
+READ = ROOT / "work" / "ocr"  # what was read on this machine, by the photo's md5: a restart does not read it again
 _model, _loading = None, threading.Lock()
 
 
@@ -30,6 +33,18 @@ def _key(path):
 
 
 def _local(path):
+    kept = READ / f"{_key(path)}.json"
+    if kept.exists():
+        return json.loads(kept.read_text())
+    out = _read_here(path)
+    READ.mkdir(parents=True, exist_ok=True)
+    part = kept.with_suffix(f".{threading.get_ident()}")
+    part.write_text(json.dumps(out, ensure_ascii=False))
+    part.replace(kept)
+    return out
+
+
+def _read_here(path):
     ocr = _ocr()
     with remote.gate():
         out = ocr(str(path))
@@ -55,9 +70,17 @@ def prefetch(paths):
         print("Modal OCR failed, reading locally:", e)
 
 
+def not_text(path):
+    # someone looked at this image and the doubtful Chinese is only its pattern; a confident reading (0.8 up) always stays
+    key = _key(path)
+    _raw[key] = [r for r in _local(path) if r[1] >= .8 or not HAN.search(r[0])]
+    (READ / f"{key}.json").write_text(json.dumps(_raw[key], ensure_ascii=False))
+
+
 def read(path, min_score=0.7):
     key = _key(path)
-    if key not in _raw:
+    # a doubtful reading may have been cleared (not_text) by another process since
+    if key not in _raw or any(r[1] < .8 and HAN.search(r[0]) for r in _raw[key]):
         _raw[key] = _local(path)
     w, h = Image.open(path).size
     found = []

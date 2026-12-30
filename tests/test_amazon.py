@@ -147,3 +147,12 @@ def test_a_feed_is_uploaded_created_and_its_report_read(monkeypatch):
     assert uploaded[0]["messages"] == [{"messageId": 1, "sku": "V1", "operationType": "UPDATE", "productType": "HOME",
                                         "requirements": "LISTING", "attributes": {"a": 1}}]
     assert calls[1][2]["inputFeedDocumentId"] == "D1"
+
+
+def test_wallpaper_counts_square_metres():
+    size = [{"length": {"value": 1000, "unit": "centimeters"}, "width": {"value": "10", "unit": "centimeters"}}]
+    draft = {"title": "t", "bullets": [], "description": "d", "keywords": "k", "hsn": "1", "weight_g": 200,
+             "product_type": "WALLPAPER", "extra": {"item_length_width": size}}
+    count = lambda sku: amazon.listing_attributes(sku, draft, "B", 499, ["u"])["unit_count"][0]
+    assert (count("V1")["value"], count("V1")["type"]["value"]) == (1.0, "square metre")
+    assert count("V1-3PK")["value"] == 3.0

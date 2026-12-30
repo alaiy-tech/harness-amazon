@@ -36,14 +36,15 @@ import batch as steps
 import cv2
 import numpy as np
 import server
-from PIL import Image
-from harness import amazon, bets, chinese, images, nayaglobal, price, remote
+from PIL import Image, ImageDraw
+from harness import amazon, bets, chinese, claims, images, nayaglobal, price, remote
 
 WORK = steps.WORK
 META = WORK / "_factory"
 QUEUE = WORK / "_queue"
 CONFIG = ROOT / "rules/factory.json"
 BRIEF = ROOT / "scripts/factory_brief.md"
+NEEDED = ROOT / "rules/needed_attributes.json"  # product type: fields Amazon turned out to need
 LEDGERS = ROOT / "runs"
 THEMES = json.loads((ROOT / "rules/batches.json").read_text())
 HOLD = "100521"
@@ -58,6 +59,7 @@ READBACK_AFTER = 5 * 60
 READBACK_EVERY = 10 * 60
 HELD_EVERY = 3600
 NOT_BUYABLE_AFTER = 24 * 3600
+NEAR_MISS = " Please check the size, colour and quantity given in the title before you order."
 SENDS = 4  # feeds waiting for Amazon's report at once
 MISSING_AFTER = 3 * 3600
 MAX_WAIT = 15 * 60  # ready drafts go even when the group is not full
@@ -71,6 +73,22 @@ def read(path, default=None):
         return json.loads(Path(path).read_text())
     except (OSError, ValueError):
         return default
+
+
+def mended(path):
+    # reviewers sometimes close the template one bracket short: put it back, or set the file aside so the task goes out again
+    try:
+        text = Path(path).read_text()
+        json.loads(text)
+    except OSError:
+        return
+    except ValueError:
+        text = re.sub(r',(\s*"(?:shared|variants)"\s*:)', r"},\1", text, count=1)
+        try:
+            Path(path).write_text(json.dumps(json.loads(text), ensure_ascii=False))
+        except ValueError:
+            if time.time() - Path(path).stat().st_mtime > 60:  # younger may still be being written
+                Path(path).rename(Path(path).with_suffix(".bad.json"))
 
 
 def write(path, data):
@@ -187,20 +205,151 @@ def product_types(batch, term):
     return known
 
 
+def with_needed(types, passed=()):
+    # fields Amazon asked for only once the other values were in: learned from every theme's refusals, for these types and those that passed here
+    out = {k: dict(v) for k, v in types.items()}
+    for name, fields in (read(NEEDED) or {}).items():
+        if name in types or name in passed:
+            props = amazon._schema(name)["properties"]
+            out.setdefault(name, {}).update({a: shape_of(props[a]) for a in fields if a in props and a not in out.get(name, {})})
+    return out
+
+
+def learn_needed(ptype, problems):
+    found = {a for lack in re.findall(r"missing attributes: \[(.*?)\]", json.dumps(problems, ensure_ascii=False)) for a in re.findall(r"'([a-z_]+)'", lack)}
+    known = read(NEEDED) or {}
+    if ptype and found - set(known.get(ptype, [])):
+        write(NEEDED, dict(sorted((known | {ptype: sorted(found | set(known.get(ptype, [])))}).items())))
+
+
+_sold = {"at": 0, "titles": []}
+
+
+def already_sold(title, n=25):
+    # our live listings most like this product, for the reviewer to spot a duplicate (R86)
+    if time.time() - _sold["at"] > 1800:
+        _sold.update(titles=sorted({b["listed_title"] for b in bets.load() if b.get("listed_title") and b.get("state") in ("live", "winning")}), at=time.time())
+    words = lambda t: set(re.findall(r"[a-z]{4,}", t.lower()))
+    mine = words(title)
+    near = sorted(((len(mine & words(t)), t) for t in _sold["titles"]), reverse=True)[:n]
+    return [t for score, t in near if score >= 2]
+
+
+def size_guessed(check):
+    # an estimated weight or thickness says nothing about the length and width drawn
+    apart = ("weight", "thickness", "volume", "litre", "depth", "capacity")
+    return any("estimat" in part and not any(w in part for w in apart) for part in re.split(r"[;.](?!\d)", str(check or "").lower()))
+
+
+def ruled_sheets(photos, folder, per=9, tile=520):
+    # the usable photos big enough to judge, with tenths marked on the edges so a crop can be read off: 9 photos for one image's tokens
+    out = []
+    for start in range(0, min(len(photos), 45), per):
+        part = photos[start:start + per]
+        page = Image.new("RGB", (3 * tile, (len(part) + 2) // 3 * tile), "white")
+        draw = ImageDraw.Draw(page)
+        for n, p in enumerate(part):
+            x, y = n % 3 * tile, n // 3 * tile
+            im = Image.open(p).convert("RGB")
+            cut = images.touches_edge(im)
+            im.thumbnail((tile - 34, tile - 34))
+            page.paste(im, (x + 26, y + 26))
+            draw.text((x + 26, y + 1), Path(p).name + ("  TOUCHES THE EDGE: not for a main" if cut else ""), fill="red")
+            for k in range(11):
+                draw.text((x + 22 + k * im.width // 10, y + 13), str(k), fill="blue")
+                draw.text((x + 10, y + 20 + k * im.height // 10), str(k), fill="blue")
+        out.append(str(folder / f"photos{start // per + 1}.jpg"))
+        page.save(out[-1], quality=88)
+    return out
+
+
+def full_paths(x, names):
+    if isinstance(x, dict):
+        return {k: full_paths(v, names) for k, v in x.items()}
+    return [full_paths(v, names) for v in x] if isinstance(x, list) else names.get(x, x) if isinstance(x, str) else x
+
+
+def merged(spec, photos=()):
+    """Values several variants share are written once under `shared` and named in a variant's `use`; photos may go by file name."""
+    spec = full_paths(spec, {Path(p).name: p for p in photos})
+    shared = (spec or {}).get("shared") or {}
+    plain = {k: x for k, x in shared.items() if not isinstance(x, dict)}  # written straight under `shared`: meant for every variant
+    for vid, v in ((spec or {}).get("variants") or {}).items():
+        names = v.pop("use", [])
+        base = {k: x for name in ([names] if isinstance(names, str) else names) for k, x in (shared.get(name) if isinstance(shared.get(name), dict) else {}).items()}
+        spec["variants"][vid] = plain | base | v
+    return spread(spec)
+
+
+def spread(spec):
+    """A reviewer may give each design its own images ("images": "{imgs}" or ["{size_img}", ...]): written out as one template
+    whose differing values are the variants' own."""
+    images, variants = ((spec or {}).get("template") or {}).get("images"), list(((spec or {}).get("variants") or {}).values())
+    name = lambda x: x.strip("{}") if isinstance(x, str) else None
+    if not variants or not (name(images) or isinstance(images, list) and any(map(name, images))):
+        return spec
+    if name(images):
+        lists = [v.pop(name(images), None) or [] for v in variants]
+        images = [[one[n] for one in lists] for n in range(min(map(len, lists)))]
+    else:
+        images = [[v.pop(name(i), None) for v in variants] if name(i) else i for i in images]
+    out = []
+    for n, each in enumerate(images):
+        if isinstance(each, dict):
+            out.append(each)
+        elif all(isinstance(i, dict) and i.get("kind") == each[0].get("kind") for i in each):
+            one = {}
+            for k in {k: 1 for i in each for k in i}:
+                values = [i.get(k) for i in each]
+                same = all(x == values[0] for x in values)
+                one[k] = values[0] if same else f"{{img{n}_{k}}}"
+                for v, x in zip(variants, values):
+                    v.update({} if same else {f"img{n}_{k}": x})
+            out.append(one)
+    spec["template"]["images"] = out
+    return spec
+
+
+def short_list(variants, ids, facts=()):
+    """photos.json without its repeats: what all variants share is written once. facts: the packet's variants, for weight and price."""
+    facts = {v["id"]: {k: v[k] for k in ("weight_g", "asp", "dimensions") if v.get(k) is not None} for v in facts}
+    variants = [v for v in variants if v["id"] in ids]
+    shared = {}
+    for k in ("photos", "text"):
+        lists = [v.get(k) or [] for v in variants]
+        shared[k] = [x for x in dict.fromkeys(lists[0] if lists else []) if len(lists) > 1 and all(x in l for l in lists)]
+    name = lambda paths: [Path(p).name for p in paths]
+    used = {p for v in variants for p in v["photos"]}
+    marked = lambda k: sorted(name({str(p) for v in variants for p in v.get(k) or []} & used))
+    # its first photo is its own even when the gallery holds it too, unless 01.jpg was dropped and the list starts with the gallery
+    own = lambda v: v["photos"][0] if len(variants) > 1 and v["photos"] and not any(Path(d["photo"]).name == "01.jpg" for d in v.get("dropped") or []) else None
+    logos = sorted({v["check_logo"] for v in variants if v.get("check_logo")})  # the supplier's name: a photo showing it can't be used
+    return {"photos_every_variant_has": name(shared["photos"]), "text_on_every_variant": shared["text"], "check_logo": logos,
+            "already_white": marked("already_white"), "translated": marked("translated"), "recoloured": marked("recoloured"),
+            "variants": [{k: x for k, x in ({
+                "id": v["id"], "options": v.get("options"), "own_photos": name(p for p in dict.fromkeys(v["photos"]) if p not in shared["photos"] or p == own(v)),
+                "own_text": [t for t in v.get("text") or [] if t not in shared["text"]],
+                "own_photo_dropped": next((d["why"] for d in v.get("dropped") or [] if Path(d["photo"]).name == "01.jpg"), None)}
+                | facts.get(v["id"], {})).items() if x or k == "options"} for v in variants]}
+
+
 def ticket(s, kind, **more):
     # for the claude reviewer; `queue` hands these out
     m = meta(s["batch"])
     folder = WORK / s["pid"]
     if kind == "spec":
-        sheets = {}
-        for v in read(folder / "photos.json"):
-            if v["sheet"] and v["id"] in left(s):
-                sheets.setdefault(tuple(v["photos"][1:]), v["sheet"])
-        packet = read(folder / "packet.json")["sheets"]
+        packet = read(folder / "packet.json")
+        short = short_list(read(folder / "photos.json"), left(s), packet["variants"])
+        write(folder / "product.json", {k: packet.get(k) for k in ("title", "category", "attributes", "bullet_points")} | short)
+        path = {Path(p).name: p for v in read(folder / "photos.json") for p in v["photos"]}
+        usable = dict.fromkeys([*[p for v in short["variants"] for p in v.get("own_photos", [])], *short["photos_every_variant_has"]])
+        sheets = ruled_sheets([path[p] for p in usable if Path(path[p]).exists()], folder)
         write(folder / "hints.json", {
             "batch": s["batch"], "theme": THEMES[s["batch"]], "term": s["term"], "variants_to_list": left(s),
-            "sheets": [*sheets.values(), *[packet[k] for k in ("variants", "description") if packet.get(k)]],
-            "product_types": product_types(s["batch"], s["term"]), "attributes_that_passed": m["examples"],
+            "theme_leaves_out": config(s["batch"])["skip"],
+            "we_already_sell": already_sold((packet.get("title") or "") + " " + s["term"]),
+            "sheets": [*sheets, *[x for x in [packet["sheets"].get("description")] if x]],
+            "product_types": with_needed(product_types(s["batch"], s["term"]), m["examples"]), "attributes_that_passed": m["examples"],
             "amazon_fixes": [{"code": k.split(" ")[0], "product_type": k.split(" ")[-1], "message": c["message"]}
                              for k, c in m["codes"].items() if not k.startswith(HOLD)]})
     write(QUEUE / f"{kind}-{s['pid']}.json", {"kind": kind, "pid": s["pid"], "batch": s["batch"], "brief": str(BRIEF), "folder": str(folder),
@@ -210,6 +359,7 @@ def ticket(s, kind, **more):
 def answer(s, kind, reviewer):
     """The reviewer's spec or verdict, or None while it is still to come."""
     folder, task = WORK / s["pid"], QUEUE / f"{kind}-{s['pid']}.json"
+    mended(folder / f"{kind}.json")
     got = read(folder / f"{kind}.json")
     waiting = read(task)
     alone = reviewer == "both" and not (waiting or {}).get("doubt") and time.time() - asked() > NOBODY and time.time() - s["at"][s["stage"]] > NOBODY
@@ -250,6 +400,7 @@ def again(s, problems):
     folder = WORK / s["pid"]
     s["fixes"] += 1
     old = folder / f"spec.{s['fixes']}.json"
+    learn_needed((((read(folder / "spec.json") or {}).get("template") or {}).get("draft") or {}).get("product_type"), problems)
     if (folder / "spec.json").exists():
         (folder / "spec.json").replace(old)
     for name in ("verdict.json", "drafts.json"):
@@ -264,10 +415,34 @@ def again(s, problems):
 
 # ---- one product, up to ready
 
+def corrected(s):
+    """mine.json is a spec put right by hand: used between two steps, so a step already running can't write over it."""
+    folder = WORK / s["pid"]
+    if s["stage"] not in ("photographed", "specced", "checked") or not (mine := read(folder / "mine.json")):
+        return
+    revive = mine.pop("revive", [])  # dropped by mistake: only ids named here come back
+    mine = merged(mine, {p for v in read(folder / "photos.json") or [] for p in v["photos"]})
+    if lacking := [vid for vid, v in mine["variants"].items() if not v.get("photo")]:  # e.g. `shared` taken out before it was merged
+        (folder / "mine.json").rename(folder / "mine.bad.json")
+        return log(s["batch"], s["pid"], "mine.json ignored, variants without a photo:", lacking[:3])
+    mine["template"] = {"photo_notes": "built by the factory from the supplier's own photos", "notes": f"Batch {s['batch']} {THEMES.get(s['batch'])}"} | mine["template"]
+    if mine["template"].get("draft", {}).get("title"):
+        complete(s, mine)
+    write(folder / "spec.json", mine)
+    for name in ("mine.json", "fix.json", "verdict.json"):
+        (folder / name).unlink(missing_ok=True)
+    for vid in mine["variants"]:  # what only failed to build gets another try; what a reviewer dropped stays out
+        if vid in revive or str((s["variants"].get(vid) or {}).get("why", "")).startswith("build"):
+            s["variants"][vid] = {"s": "new"}
+    for vid in [v for v in left(s) if v not in mine["variants"]]:
+        drop(s, [vid], str((mine.get("dropped") or {}).get(vid, "left out by hand"))[:150])
+    move(s, "specced", why="spec corrected by hand")
+
+
 def advance(pid, reviewer):
     s = state(pid)
     try:
-        while s["stage"] in OPEN and STEP[s["stage"]](s, reviewer):
+        while s["stage"] in OPEN and (corrected(s) or True) and STEP[s["stage"]](s, reviewer):
             pass
     except remote.OverLimit as e:
         stop(s["batch"], f"photo spend limit: {e}")
@@ -286,11 +461,34 @@ def advance(pid, reviewer):
             chinese._raw.clear()
 
 
+def shorter(title):
+    # a few characters over 150 is not worth another review: words go from the end of the longest part between the bars
+    parts = title.split(" | ")
+    while 150 < len(" | ".join(parts)) <= 165 and len(parts) > 2:
+        n = max(range(1, len(parts)), key=lambda i: len(parts[i]))
+        words = parts[n].split(" ")[:-1]
+        while words and words[-1].lower() in ("for", "and", "with", "of", "in", "to", "the", "a", "&"):
+            words.pop()
+        if len(words) < 2:
+            break
+        parts[n] = " ".join(words)
+    return " | ".join(parts)
+
+
 def photograph(s, reviewer):
     folder = WORK / s["pid"]
+    # the theme's skip words may have grown since it was sourced: cleaning is the slow step
+    if hit := re.search(config(s["batch"])["skip"], (read(folder / "packet.json") or {}).get("title") or "", re.I):
+        return move(s, "dropped", why=f"theme leaves out: {hit.group()}")
+    if (cover := read(folder / "cover.json") or {}).get("drop"):  # scripts/covers.py: seen on the cover sheet
+        return move(s, "dropped", why=f"cover photos: {cover['drop']}")
     steps.photos(s["pid"])
     short = [v["id"] for v in read(folder / "photos.json") if not v["photos"]]  # 1 or 2 list with our drawn images
     drop(s, short, "no photo left after cleaning")
+    # no option name and its own photo (the first) gone: nothing says which design it is, so no review is spent on it
+    nameless = [v["id"] for v in read(folder / "photos.json") if not any((v.get("options") or {}).values())
+                and any(Path(d["photo"]).name == "01.jpg" for d in v.get("dropped") or [])]
+    drop(s, nameless, "no option name and its own photo was dropped")
     # variants the supplier's data can't tell apart (same options, other price): what ships is unknown, so none is listed
     options = Counter(json.dumps(v.get("options"), sort_keys=True) for v in read(folder / "photos.json"))
     drop(s, [v["id"] for v in read(folder / "photos.json") if v.get("options") and options[json.dumps(v["options"], sort_keys=True)] > 1],
@@ -301,6 +499,95 @@ def photograph(s, reviewer):
     return True
 
 
+def inside(box, crop):
+    # figures the crop leaves out need no painting; a sliver at its edge is not on the product
+    if not crop:
+        return True
+    w, h = min(box[2], crop[2]) - max(box[0], crop[0]), min(box[3], crop[3]) - max(box[1], crop[1])
+    return w > 0 and h > 0 and w * h > 0.3 * (box[2] - box[0]) * (box[3] - box[1])
+
+
+# sentences that tell a shopper nothing; reviewers add them to reach the length
+FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|sold) as one (unit|piece)|available in (several|many|multiple) colou?rs|^the photos show", re.I)
+
+
+def complete(s, got):
+    # what Amazon asks for and reviewers forget; a spec put right by hand needs it too
+    t = got["template"]
+    t["draft"]["batch"] = s["batch"]
+    if text := t["draft"].get("description"):
+        t["draft"]["description"] = " ".join(x for x in re.split(r"(?<=[.!?])\s+", text) if not FILLER.search(x))
+    if t["draft"].get("product_type"):
+        t["draft"]["product_type"] = amazon.real_type(t["draft"]["product_type"])
+    for v in got["variants"].values():  # Amazon refuses a colour over 50 characters (90225)
+        if len(v.get("color") or "") > 50:
+            v["color"] = v["color"][:51].rsplit(" ", 1)[0].rstrip(" ,") if " " in v["color"][:51] else v["color"][:50]
+    t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
+    extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
+    if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):
+        extra["item_dimensions"] = size
+    for k, sub in (("outer", "material"), ("inner", "material"), ("closure", "type"), ("size_info", "display_name")):  # plain text here gets a bare "InvalidInput"
+        for x in extra.get(k) or []:
+            if isinstance(x.get(sub), str):
+                x[sub] = [{"value": x[sub], "language_tag": "en_IN"}]
+    if t["draft"].get("product_type") in ("WAIST_PACK", "HANDBAG"):  # the arrow would span the strap as well as the bag
+        for im in t["images"]:
+            if im["kind"] == "size":
+                im.pop("width_cm", None)
+                im.pop("height_cm", None)
+    if t["draft"].get("product_type") == "STICKER_DECAL":  # without it Amazon warns 18448
+        t["draft"]["extra"].setdefault("recommended_uses_for_product", [{"value": "Wall", "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") in images.LEAFY:  # Amazon asks for it, reviewers forget it
+        t["draft"]["extra"].setdefault("included_components", [{"value": "Artificial Plant", "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") == "SPORT_ACTIVITY_GLOVE":  # Amazon asks for it, reviewers forget it
+        t["draft"]["extra"].setdefault("included_components", [{"value": "1 Pair of Gloves", "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") == "GLOVES":
+        text = lambda v: [{"value": v, "language_tag": "en_IN"}]
+        for k, v in {"included_components": text("1 Pair of Gloves"), "hand_orientation": text("Left and Right"), "glove_type": text("Gloves"),
+                     "water_resistance_level": [{"value": "not_water_resistant"}]}.items():
+            t["draft"]["extra"].setdefault(k, v)
+    if t["draft"].get("product_type") == "BODY_STRAP":  # the type bag hooks and D-rings pass under; its clothing fields are asked for all the same
+        for k, v in {"fabric_type": "Not Applicable", "age_range_description": "Adult", "care_instructions": "Hand Wash Only", "department": "Unisex"}.items():
+            extra.setdefault(k, [{"value": v, "language_tag": "en_IN"}])
+        extra.setdefault("target_gender", [{"value": "unisex"}])
+    if t["draft"].get("product_type") == "PET_APPAREL":  # asked for on some of them only; reviewers forget them
+        fabric = (extra.get("material") or [{"value": "Fabric"}])[0]["value"]
+        for k, v in {"fabric_type": fabric, "breed_recommendation": "All Breeds", "style": "Casual"}.items():
+            extra.setdefault(k, [{"value": v, "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") == "ART_CRAFT_KIT":  # 90220 without it, 90244 for any other wording
+        extra["ink"] = [{"base": [{"value": "no_ink"}]}]
+    if t["draft"].get("product_type") == "HANDBAG":  # asked for on every one; reviewers forget it
+        extra.setdefault("size_info", [{"display_name": [{"value": "One Size", "language_tag": "en_IN"}]}])
+        extra.setdefault("style", [{"value": "Contemporary", "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") == "SHOES":
+        t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
+        t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
+        for x in t["draft"]["extra"].get("footwear_size") or []:
+            x.setdefault("width", "medium")  # 99022 without it, 90004205 for a plain letter size
+        for x in [v for v in got["variants"].values() if "size_code" in v]:
+            x["size_code"] = {"s": "small", "m": "medium", "l": "large", "xl": "x_l", "xxl": "xx_l"}.get(x["size_code"], x["size_code"])
+    if t["draft"].get("product_type") == "WAIST_PACK":  # 18448 without it; we never claim resistance
+        t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
+        words = " ".join([t["draft"]["title"], *t["draft"].get("bullets", [])]).lower()
+        if kind := "Zipper" if "zip" in words else "Flap" if "flap" in words else "":
+            t["draft"]["extra"].setdefault("closure", [{"type": [{"value": kind, "language_tag": "en_IN"}]}])
+    if t["draft"].get("product_type") == "BACKPACK":  # 90220 without them; storage_volume is the reviewer's
+        said = lambda value: [{"value": value, "language_tag": "en_IN"}]
+        none = said("Not applicable: the item has no warranty")
+        for k, value in {"water_resistance_level": [{"value": "not_water_resistant"}], "lining_description": said("Not Applicable"),
+                         "base_product_mfg_warranty_period": [{"value": 0, "unit": "months"}], "base_product_mfg_warranty_tnc_description": said("No warranty"),
+                         "steps_to_avail_mfg_warranty_description": none, "warranty_provider_contact_information": none}.items():
+            t["draft"]["extra"].setdefault(k, value)
+    if t["draft"].get("product_type") == "HAT":
+        form = next((v for k, v in HAT_FORMS.items() if k in t["draft"]["title"].lower()), None)
+        if form:
+            t["draft"]["extra"].setdefault("hat_form_type", [{"value": form}])
+    if t["draft"].get("product_type") == "PET_APPAREL":  # without it Amazon warns 18448
+        kind = re.search(r"dress|raincoat|hat|scarf|bandana|sweater|costume", t["draft"]["title"].lower())
+        t["draft"]["extra"].setdefault("pet_apparel_type", [{"type": kind.group() if kind else "shirt"}])
+        t["draft"]["extra"].setdefault("specific_uses_for_product", [{"value": "Outdoor", "language_tag": "en_IN"}])
+
+
 def spec(s, reviewer):
     folder = WORK / s["pid"]
     got = answer(s, "spec", reviewer)
@@ -308,7 +595,9 @@ def spec(s, reviewer):
         return False
     if got.get("drop"):
         return move(s, "dropped", why="reviewer: " + str(got["drop"])[:200])
-    wrong = shape(got, left(s), {p for v in read(folder / "photos.json") for p in v["photos"]})
+    photos = {p for v in read(folder / "photos.json") for p in v["photos"]}
+    got = merged(got, photos)
+    wrong = shape(got, left(s), photos)
     if wrong:
         if not again(s, {"spec": [wrong]}):
             move(s, "dropped", why="spec not usable: " + wrong)
@@ -317,6 +606,15 @@ def spec(s, reviewer):
         drop(s, [vid], "reviewer: " + str((got.get("dropped") or {}).get(vid, "left out of the spec"))[:150])
     got["variants"] = {vid: v for vid, v in got["variants"].items() if vid in left(s)}
     t = got["template"]
+    # the supplier's name can hide what it is (a "garland" that is a wreath): the theme's skip words apply to our own words too
+    skip = re.compile(config(s["batch"])["skip"], re.I)
+    for vid, v in list(got["variants"].items()):
+        words = " ".join([t["draft"]["title"], *[x for k, x in v.items() if isinstance(x, str) and k not in ("photo", "check", "weight_source", "caption")]])
+        if hit := skip.search(words):
+            drop(s, [vid], f"theme leaves out: {hit.group()}")
+            del got["variants"][vid]
+    if not got["variants"]:
+        return move(s, "dropped", why="theme leaves it out")
     # the small model writes a features image as one flat close-up: wrap it; fewer than 2 close-ups is not an image
     for i in t["images"]:
         if i.get("kind") == "features" and "items" not in i:
@@ -324,22 +622,22 @@ def spec(s, reviewer):
     t["images"] = [i for i in t["images"] if i.get("kind") != "features" or len(i["items"]) > 1]
     # the image ladder: clean photos and our own drawn images first; a translated photo only while there are fewer than 3; 4 at most
     translated = {p for v in read(folder / "photos.json") for p in v.get("translated") or []}
-    uses = lambda image: bool(translated & set(re.findall(r'"photo": "([^"]+)"', json.dumps(image))))
+    # an in-use photo cropped clear of its text is a clean lifestyle image
+    uses = lambda image: not (image.get("kind") == "inuse" and image.get("crop")) and bool(translated & set(re.findall(r'"photo": "([^"]+)"', json.dumps(image))))
     clean_ones = [i for i in t["images"] if not uses(i)]
     t["images"] = (clean_ones + [i for i in t["images"] if uses(i)][:max(0, 2 - len(clean_ones))])[:3]
     # size figures printed on a main are painted out from the text reading: a reviewer's guessed boxes smear the product
     for v in got["variants"].values():
         main = {**(t.get("main") or {}), **(v.get("main") or {})}
-        x0, y0, x1, y1 = main.get("crop") or (0, 0, 1, 1)  # figures the crop cuts off are no reason to repaint
-        if printed := [b for b in figures(v["photo"]) if b[0] < x1 and b[2] > x0 and b[1] < y1 and b[3] > y0]:
-            # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
+        if main.get("mode") == "crop":
+            continue
+        if printed := [b for b in figures(v["photo"]) if inside(b, main.get("crop"))]:  # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
             small = [b for b in main.get("inpaint") or [] if len(b) == 4 and (b[2] - b[0]) * (b[3] - b[1]) < .02]
             both = [*small, *printed]
             # dimension lines come with the figures: only a cutout takes them off (pad keeps the whole photo)
             keep = main.get("mode") == "pad" and (folder / "fix.json").exists()  # asked for again after a bad cutout
             v["main"] = {**main, "mode": "pad" if keep else "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
-    t["draft"]["batch"] = s["batch"]
-    t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
+    complete(s, got)
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
     write(folder / "spec.json", got)
@@ -347,6 +645,8 @@ def spec(s, reviewer):
     return True
 
 
+HAT_FORMS = {"baseball": "baseball_cap", "bucket": "bucket_hat", "trapper": "trapper_hat", "sun hat": "sun_hat", "beanie": "beanie",
+             "cycling cap": "biker_cap", "helmet liner": "biker_cap"}
 CLAIMS = re.compile(r"water[- ]?proof|water[- ]resistan\w+|water[- ]repellen\w+|dust[- ]?proof|moisture[- ]?proof|mou?ld[- ]?proof|mildew\w*|anti[- ]?bacterial"
                     r"|anti[- ]?microbial|fire[- ]?proof|flame[- ]retardan\w+|non[- ]?toxic|bpa[- ]free|food[- ]grade|eco[- ]friendly|odou?r[- ]?(?:less|free|proof)"
                     r"|moth[- ]?proof|insect[- ]?proof|uv[- ]?(?:proof|resistan\w+|protection)|hypo[- ]?allergenic|tear[- ]?proof|scratch[- ]?proof")
@@ -363,6 +663,10 @@ def items(main):
     return sum(x >= areas[0] / 3 for x in areas) if areas else 0
 
 
+def is_figure(text):  # a hook or a zip is read as a lone digit, a mesh or knit as 0000000
+    return bool(re.search(r"\d", text)) and len(text.strip()) > 1 and not re.search(r"000", text)
+
+
 def figures(photo):
     try:
         found = chinese.read(photo)
@@ -370,7 +674,7 @@ def figures(photo):
         print("no text read from", photo, e, flush=True)
         return []
     return [[round(max(0, b[0] - .015), 3), round(max(0, b[1] - .015), 3), round(min(1, b[2] + .015), 3), round(min(1, b[3] + .015), 3)]
-            for b in (p["box"] for p in found if re.search(r"\d", p["text"]) and len(p["text"].strip()) > 1 and p.get("score", 1) >= .6 and (p["box"][2] - p["box"][0]) * (p["box"][3] - p["box"][1]) < .045)]  # a hook or a zip is read as a lone digit; big digits are the product's own print
+            for b in (p["box"] for p in found if is_figure(p["text"]) and p.get("score", 1) >= .6 and (p["box"][2] - p["box"][0]) * (p["box"][3] - p["box"][1]) < .045)]  # a hook or a zip is read as a lone digit; big digits are the product's own print
 
 
 def shape(got, vids, clean=()):
@@ -381,6 +685,8 @@ def shape(got, vids, clean=()):
         return f"draft lacks {gaps}"
     if t["draft"]["brand"] not in ("BlueSailor", "BLUETAILS", "BLUEGEARS"):
         return "brand must be BlueSailor, BLUETAILS or BLUEGEARS"
+    if t["draft"]["brand"] == "BLUETAILS" and t["draft"].get("product_type") == "PET_APPAREL" and re.search(r"\b(bibs?|saliva|towel)\b", t["draft"]["title"], re.I):
+        return "call it a dog bandana or scarf in the title, not a bib or towel: Amazon reads those as not for pets and refuses BLUETAILS (8560)"
     if not set(got["variants"]) & set(vids):
         return "no variant id of this product in variants"
     if lacking := [vid for vid, v in got["variants"].items() if not isinstance(v, dict) or not v.get("photo")]:
@@ -396,25 +702,98 @@ def text_problems(d):
     if len(d["bullets"]) != 5:
         out.append(f"{len(d['bullets'])} bullets, exactly 5 are needed")
     out += [f"bullet {i} is {len(b)} characters, at most 150" for i, b in enumerate(d["bullets"], 1) if len(b) > 150]
+    if left := sorted(set(re.findall(r"\{\w+\}", json.dumps([d["title"], d["bullets"], d["description"], d.get("keywords", ""), d.get("extra", {})])))):
+        out.append(f"unfilled fields left in the text: {left}")
     if len(d["description"]) < 900:
         out.append(f"description is {len(d['description'])} characters, add about {(1000 - len(d['description'])) // 6} words to reach 900 to 1,100")
     return out
 
 
+SOFT = {"HAT", "SCARF", "GLOVES", "PET_APPAREL", "SHIRT", "FACE_MASK"}  # one never weighs 300 g
+
+
+def print_of(path):
+    kept = Path(path).with_suffix(".print.json")  # a new main is a new print; reading all of them took over a minute
+    if kept.exists() and kept.stat().st_mtime >= Path(path).stat().st_mtime:
+        return (got := read(kept)) and (got[0], np.asarray(got[1]))
+    got = _print(path)
+    write(kept, got and [got[0], got[1].tolist()])
+    return got
+
+
+def _print(path):
+    # shape and colours of the product on white; the same product from two suppliers differs by about 3, others by 19 or more
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((400, 400))
+    a = np.asarray(im).astype(int)
+    ys, xs = np.where(a.min(2) < 245)
+    if len(ys) < 50:
+        return None
+    c = im.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    return c.width / c.height, np.asarray(c.resize((24, 24))).astype(int)
+
+
+def same_mains(pid):
+    # {variant: variant of another product with the same main}: other suppliers sell the same product
+    def mains(p):
+        s = read(WORK / p / "state.json") or {"variants": {}}
+        return {vid: (*got, (d.get("extra") or {}).get("size")) for vid, d in (read(WORK / p / "drafts.json") or {}).items()
+                if s["variants"].get(vid, {}).get("s") in ("ok", "sent", "live") and Path(d["photos"][0]).exists() and (got := print_of(d["photos"][0]))}
+    others = {vid: x for f in WORK.glob("[0-9]*/drafts.json") if f.parent.name != pid for vid, x in mains(f.parent.name).items()}
+    return {vid: other for vid, (r, a, size) in mains(pid).items()  # another size of the same garment is a new listing
+            for other, (q, b, theirs) in others.items() if size == theirs and abs(r / q - 1) < .06 and abs(a - b).mean() < 6}
+
+
+def twins(drafts):
+    # Amazon refuses the second of two listings with the same title, colour and size (100730)
+    key = lambda d: json.dumps([d["title"].lower(), *[(d.get("extra") or {}).get(k) for k in ("color", "size")]], sort_keys=True)
+    seen = Counter(map(key, drafts.values()))
+    return [vid for vid, d in drafts.items() if seen[key(d)] > 1]
+
+
+def clean_size_photo(made):
+    # the supplier's photo keeps its banners and dimension lines, which the arrows then measure: draw on the finished main
+    for i in made["template"]["images"]:
+        own = i.get("photo") == "{photo}" or {i.get("photo")} == {v["photo"] for v in made["variants"].values()}
+        if i.get("kind") == "size" and own:
+            i["photo"] = "{built_main}"
+            i.pop("crop", None)
+    return made
+
+
+def no_exemption(made, codes):
+    d = made["template"]["draft"]
+    ptype, brand = d.get("product_type"), d.get("brand")
+    # BLUETAILS is refused by wording too (see shape), so only the type known to fail whatever the wording counts
+    return ptype if (brand, ptype) == ("BLUETAILS", "WAIST_PACK") or brand == "BLUEGEARS" and f"8560 {ptype}" in codes else None
+
+
 def build(s, reviewer):
     folder = WORK / s["pid"]
+    made = clean_size_photo(read(folder / "spec.json"))
+    if ptype := no_exemption(made, meta(s["batch"])["codes"]):  # the spec stays: it can go once Amazon grants the exemption
+        move(s, "dropped", why=f"{made['template']['draft']['brand']} has no barcode exemption for {ptype} (8560); spec kept")
+        return False
+    gone = [vid for vid in made["variants"] if (s["variants"].get(vid) or {}).get("s") == "dropped"]  # an earlier spec put back brings no dropped one back
+    write(folder / "spec.json", made | {"variants": {vid: v for vid, v in made["variants"].items() if vid not in gone}})
     for vid in read(folder / "spec.json")["variants"]:  # a rebuild starts clean, so inuse1.jpg is always the first in-use image
         for old in [*(images.WORK / vid).glob("inuse*.jpg"), *[images.WORK / vid / f"{n}.jpg" for n in ("main", "size", "size_chart", "box", "features", "steps")]]:
             old.unlink(missing_ok=True)
+    (folder / "seen").unlink(missing_ok=True)  # new images: to be looked at again
     with _build:
         drafts, failed = steps.build(s["pid"], folder / "spec.json")
     for d in drafts.values():  # too long is cut at a sentence or a word; too short goes back to the reviewer
+        if 900 - len(NEAR_MISS) <= len(d["description"]) < 900:  # a near miss is not worth another review
+            d["description"] = d["description"].rstrip() + NEAR_MISS
         if len(d["description"]) > 1100:
             d["description"] = d["description"][:1100].rsplit(". ", 1)[0] + "."
+        d["title"] = shorter(d["title"])
         while len(d["keywords"].encode()) >= 250:
             d["keywords"] = d["keywords"].rsplit(" ", 1)[0]
     write(folder / "drafts.json", drafts)
     exact = {vid: ps for vid, d in drafts.items() if (ps := text_problems(d))}
+    for vid in twins(drafts):
+        exact.setdefault(vid, []).append("another variant has the same title, colour and size: name what differs (the design) in the title")
     # what a quick reviewer misses, checked here: unbacked claims, an in-use photo of another variant unlabelled, a group photo as main
     made = read(folder / "spec.json")
     backed = json.dumps([read(folder / "packet.json"), [v.get("text") for v in read(folder / "photos.json")]], ensure_ascii=False).lower()
@@ -431,8 +810,15 @@ def build(s, reviewer):
     for vid, d in drafts.items():
         v = server._variant(vid)
         guessed = str(d.get("weight_source", "")).startswith("estimate")
-        if not v["kg"] and not (d.get("weight_g") and d.get("weight_source")):
-            exact.setdefault(vid, []).append('the supplier gives no weight: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
+        if d.get("weight_g") and not d.get("weight_source"):  # refused at the send otherwise
+            if d["weight_g"] == round((v["kg"] or 0) * 1000):
+                del d["weight_g"]  # the supplier's own figure repeated
+            else:
+                exact.setdefault(vid, []).append('"weight_g" needs "weight_source": the photo it was read from, or "estimate: <how>"')
+        if d.get("product_type") in SOFT and (v["kg"] or 0) >= .3 and not d.get("weight_g"):
+            exact.setdefault(vid, []).append(f'the supplier\'s {v["kg"]} kg is a package volume, not the weight of a soft item: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
+        if (v["kg"] or 0) <= .01 and not (d.get("weight_g") and d.get("weight_source")):
+            exact.setdefault(vid, []).append('the supplier gives no weight, or 10 g or less, a placeholder: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
         elif d.get("weight_g") and d.get("weight_source"):
             kg = d["weight_g"] / 1000
             if kg >= price.MAX_KG or price.asp(v["price"]["amount"], kg) >= price.MAX_ASP:
@@ -475,8 +861,25 @@ def build(s, reviewer):
                                      m["examples"].setdefault(first["product_type"], first.get("extra") or {})))
     for vid in drafts:
         s["variants"][vid] = {"s": "ok"}
+    s["kind"], s["unsure"] = kind_of(s), unsure(s)
     move(s, "checked")
     return True
+
+
+def kind_of(s):
+    draft = ((read(WORK / s["pid"] / "spec.json") or {}).get("template") or {}).get("draft") or {}
+    return s.get("kind") or f"{s.get('term')}|{draft.get('product_type')}"
+
+
+def unsure(s):
+    folder = WORK / s["pid"]
+    spec, product = read(folder / "spec.json") or {}, read(folder / "product.json") or {}
+    template, variants = spec.get("template") or {}, (spec.get("variants") or {}).values()
+    mains = [v.get("main") or template.get("main") or {} for v in variants]
+    why = {"reviewer doubt": spec.get("doubt"), "fix round": s.get("fixes"), "maker's name seen": any(v.get("check_logo") for v in [product, *product.get("variants", [])]),
+           "main is a cutout": any(m.get("mode") != "pad" for m in mains), "in-use photo": any(i.get("kind") == "inuse" for i in template.get("images") or []),
+           "photo cuts the product off": any(images.touches_edge(Image.open(v["photo"])) for v in variants if Path(str(v.get("photo"))).is_file())}
+    return [k for k, x in why.items() if x]
 
 
 def verdict(s, reviewer):
@@ -488,6 +891,9 @@ def verdict(s, reviewer):
     if got.get("usd") is not None:  # the OpenRouter reviewer is shown 300 characters of the description: "it ends mid-sentence" is not a fault
         cut = {vid for vid, why in (got.get("redo") or {}).items() if re.search(r"description.{0,80}(mid-sentence|cut off|truncat|incomplete|unfinished)", str(why), re.I | re.S)}
         got = {**got, "redo": {v: w for v, w in (got.get("redo") or {}).items() if v not in cut}, "ok": [*(got.get("ok") or []), *cut]}
+    for part in ("redo", "drop"):  # "*": one fault all share, written once
+        if why := (got.get(part) or {}).pop("*", None):
+            got[part] |= {vid: "; ".join(filter(None, [why, got[part].get(vid)])) for vid in drafts if vid not in (got.get("ok") or [])}
     redo = {vid: why for vid, why in (got.get("redo") or {}).items() if vid in drafts} if s["fixes"] < FIXES else {}
     for vid, why in {**(got.get("redo") or {}), **(got.get("drop") or {})}.items():
         if vid not in redo and drafts.pop(vid, None):
@@ -497,9 +903,11 @@ def verdict(s, reviewer):
         drop(s, [vid], "reviewer: not passed")
     bad = dict(got.get("drop_images") or {})
     # a drawn image states only what the supplier's data says: an estimated size is listed and flagged, never drawn
-    for vid, v in ((read(folder / "spec.json") or {}).get("variants") or {}).items():
-        if "estimat" in str(v.get("check", "")).lower():
-            bad[vid] = [*bad.get(vid, []), *[Path(p).name for p in (drafts.get(vid) or {}).get("photos", [])[1:] if Path(p).name.startswith("size")]]
+    made = read(folder / "spec.json") or {}
+    stated = any(i.get("kind") == "size" and i.get("height_cm") and not i.get("width_cm") for i in (made.get("template") or {}).get("images") or [])  # its length alone
+    for vid, v in (made.get("variants") or {}).items():
+        if not stated and size_guessed(v.get("check")):
+            bad[vid] = [*bad.get(vid, []), *[Path(p).name for p in (drafts.get(vid) or {}).get("photos", [])[1:] if Path(p).name == "size.jpg"]]  # a size chart is the supplier's own table
     for vid, names in {v: [*bad.get("*", []), *bad.get(v, [])] for v in drafts if v not in redo}.items():
         if names:
             keep = [p for p in drafts[vid]["photos"] if Path(p).name not in names]
@@ -529,6 +937,12 @@ STEP = {"sourced": photograph, "photographed": spec, "specced": build, "checked"
 
 # ---- sourcing
 
+def has_supply(batch):
+    # "exhausted" holds only for the terms searched so far: ones added to rules/factory.json since then start it again
+    c, m = config(batch), meta(batch)
+    return not m["supply"].startswith("exhausted") or any(t not in m["terms"] for t in [*c["terms"], *c["wide"]])
+
+
 def source(batch):
     c, m = config(batch), meta(batch)
     held = held_terms(batch)
@@ -544,6 +958,8 @@ def source(batch):
         known = set(m["skip"])
         fresh = [r for r in rows if r["id"] not in known and not (WORK / r["id"]).exists() and want.search(r["title"]) and not skip.search(r["title"])
                  and (r.get("variant_count") != 1 or m.get("singles"))]
+        others = claims.taken([r["id"] for r in fresh]) if fresh else {}  # another computer's: no request spent on them
+        fresh = [r for r in fresh if r["id"] not in others]
         fresh.sort(key=lambda r: -(r.get("variant_count") or 1))  # more variants for each read of Nayaglobal
         if not fresh:
             t = {"page": t["page"] + 1, "done": not more or t["page"] >= c["pages"]}
@@ -595,15 +1011,17 @@ def take(batch, c, ids, term, wide):
 
 
 def unpark(batch, log_file):
-    # products an earlier run passed over only because the supplier gives no weight: they are estimated now
+    # products an earlier run passed over only for no weight (estimated now) or no option names (their own photos tell them apart)
     back, waiting = {}, []
     for line in Path(log_file).open(errors="replace"):
-        if (m := re.match(r"(\d{10,}) nothing (\{.*?\}) taken", line)) and re.fullmatch(r"\{'no weight': \d+(, 'tried': \d+)?\}", m[2]):
+        if (m := re.match(r"(\d{10,}) nothing (\{.*?\}) taken", line)) and re.fullmatch(r"\{\}|\{'no weight': \d+(, 'tried': \d+)?\}", m[2]):
             waiting.append(m[1])
         elif m := re.search(rf" {batch} sourced (.+?) \d+ of \d+ products", line):
             back |= {pid: m[1] for pid in waiting}
             waiting = []
-    back = {p: t for p, t in back.items() if not (WORK / p / "state.json").exists()}
+    # batches log side by side: only what this batch itself passed over
+    mine = set(meta(batch)["skip"])
+    back = {p: t for p, t in back.items() if p in mine and not (WORK / p / "state.json").exists()}
     edit_meta(batch, lambda m: m.update(skip=[p for p in m["skip"] if p not in back], retry=(m.get("retry") or {}) | back,
                                         supply="" if back else m["supply"]))
     print(json.dumps({"batch": batch, "unparked": len(back)}))
@@ -629,9 +1047,31 @@ def send(batch, group=100, force=False):
         _sending.difference_update(s["pid"] for s in ready)
 
 
+def first_of_kind(batch, ready):
+    # a kind with nothing buyable yet goes out as one product; the rest once that one is live without a hold
+    all_ = products(batch)
+    cleared = {kind_of(s) for s in all_ if count(s, "live")}
+    trying = {kind_of(s) for s in all_ if s["stage"] in ("sent", "sending", "held")}
+    out = []
+    for s in ready:
+        k = kind_of(s)
+        if s["stage"] == "sending" or k in cleared:
+            out.append(s)
+        elif k not in trying:
+            trying.add(k)
+            out.append(s)
+    return out
+
+
 def to_send(batch, group, force):
     held = held_terms(batch)
     ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["term"] not in held and s["pid"] not in _sending]
+    if (WORK / "_drain").exists():  # touch it before a restart: open sends finish, no new one starts
+        ready = [s for s in ready if s["stage"] == "sending"]
+    if (read(CONFIG) or {}).get("look"):  # the supervisor looks at each built set first: `factory.py seen <product>...`
+        ready = [s for s in ready if s["stage"] == "sending" or (WORK / s["pid"] / "seen").exists()]
+    if (read(CONFIG) or {}).get("one_first"):
+        ready = first_of_kind(batch, ready)
     drafts = {}
     for s in ready:
         mine = {vid: d for vid, d in (read(WORK / s["pid"] / "drafts.json") or {}).items() if s["variants"][vid]["s"] == "ok"}
@@ -640,6 +1080,7 @@ def to_send(batch, group, force):
             for vid in live:
                 s["variants"][vid] = {"s": "sent", "at": int(time.time())}
                 mine.pop(vid)
+            to_check(s, list(live))
             move(s, "ready" if mine else "sent", sent_at=int(time.time()))
         drafts |= mine
     ready = [s for s in ready if s["stage"] == "ready"]
@@ -649,6 +1090,31 @@ def to_send(batch, group, force):
     for s in ready:
         move(s, "sending")
     return ready, drafts
+
+
+def to_check(s, went):
+    spec = read(WORK / s["pid"] / "spec.json") or {}
+    shared = spec.get("check") or (spec.get("template") or {}).get("check") or ((spec.get("template") or {}).get("draft") or {}).get("check")
+    notes = {}
+    for vid in went:
+        if note := ((spec.get("variants") or {}).get(vid) or {}).get("check") or shared:
+            notes.setdefault(str(note)[:200], []).append(vid)
+    for note, vids in notes.items():
+        server.check_bet(vids, note)
+
+
+def priced(pid):
+    """Prints what each size is priced on, for the look before sending; returns the variants whose spec weight is not in the draft."""
+    spec, drafts, sizes, lost = read(WORK / pid / "spec.json") or {}, read(WORK / pid / "drafts.json") or {}, {}, []
+    for vid, d in drafts.items():
+        v, x = server._variant(vid), (spec.get("variants") or {}).get(vid) or {}
+        grams = d.get("weight_g") or round((v["kg"] or 0) * 1000)
+        if x.get("weight_g") and x["weight_g"] != grams:
+            lost.append(vid)
+        sizes.setdefault((x.get("size_text"), grams, round(price.asp(v["price"]["amount"], grams / 1000)), str(d.get("weight_source") or "Nayaglobal")[:60]), []).append(vid[-3:])
+    for (size, grams, asp, source), ids in sizes.items():
+        print(pid, size, f"{grams} g ({source}) Rs {asp}", ids)
+    return lost
 
 
 def deliver(batch, ready, drafts):
@@ -694,8 +1160,7 @@ def deliver(batch, ready, drafts):
                 move(s, "dropped", why="nothing could be sent")
     for s in ready:  # estimated dimensions and the like: under "To check" on the tracker
         went = [vid for vid, v in s["variants"].items() if v["s"] == "sent" and vid in drafts]
-        if went and (note := (read(WORK / s["pid"] / "spec.json") or {}).get("check")):
-            server.check_bet(went, str(note)[:200])
+        to_check(s, went)
     log(batch, "sent", sum(r.get("state") == "live" for r in results.values()), "of", len(drafts), "codes", out.get("codes"))
     return len(drafts)
 
@@ -746,8 +1211,8 @@ def readback(batch):
     if late := [s for s in products(batch) if s["stage"] == "done" and "families" not in s and count(s, "live") > 1]:
         asp = {b["variant_id"]: b.get("asp") for b in bets.load()}  # products finished before families were made here
         for s in late:
-            family(s, asp)
-            s.setdefault("families", {})
+            if family(s, asp) != "later":
+                s.setdefault("families", {})
             save(s)
     if not due:
         return
@@ -790,9 +1255,17 @@ def readback(batch):
             family(s, asp)
             move(s, "done")
             tidy(s)
+        elif s["stage"] == "held":  # the hold is over, the rest just isn't buyable yet: its term must not stay paused
+            move(s, "sent")
         else:
             save(s)
     stops(batch)
+
+
+def parts(group, size):
+    # as even as can be, so no variant is left on its own
+    n = -(-len(group) // size)
+    return [group[len(group) * i // n:len(group) * (i + 1) // n] for i in range(n)]
 
 
 def family(s, asp):
@@ -801,14 +1274,20 @@ def family(s, asp):
     title = (((read(WORK / s["pid"] / "spec.json") or {}).get("template") or {}).get("draft") or {}).get("title")
     if len(live) < 2 or not title or "families" in s:
         return
+    rule = (read(CONFIG) or {}).get("family") or {"size": 6, "split_accepted": False}
+    prices = [[vid for vid in live if asp.get(vid) == price] for price in sorted({asp.get(vid) for vid in live} - {None})]
+    if not rule["split_accepted"] and any(len(g) > rule["size"] for g in prices):
+        trial = read(META / "split.json") or {"pid": s["pid"]}
+        if trial["pid"] != s["pid"]:
+            return "later"
+        write(META / "split.json", trial)
     s["families"] = {}
     try:
         bets.save({vid: {"asin": asin} for vid, asin in live.items()})
-        for price in sorted({asp.get(vid) for vid in live} - {None}):
-            group = [vid for vid in live if asp.get(vid) == price]
+        for price, n, group in ((asp[g[0]], n, part) for g in prices if g for n, part in enumerate(parts(g, rule["size"]))):
             if len(group) > 1:  # the parent's title: the shared one without the pieces that name a colour or size
                 out = server.make_family(group, group[0], " | ".join(piece for piece in title.split(" | ") if "{" not in piece))
-                s["families"][str(price)] = out.get("parent_sku") or "refused: " + str(out.get("refused"))[:200]
+                s["families"][f"{price}.{n}" if n else str(price)] = out.get("parent_sku") or "refused: " + str(out.get("refused"))[:200]
     except Exception as e:
         s["families"]["error"] = repr(e)[:200]
     log(s["batch"], s["pid"], "families", s["families"])
@@ -818,7 +1297,8 @@ def stops(batch):
     all_ = products(batch)
     held = [s for s in all_ if s["stage"] == "held"]
     listed = [s for s in all_ if count(s, "sent", "live", "held", "failed")]
-    if len(held) >= 3 and len(held) > 0.05 * len(listed):
+    known = set(meta(batch).get("held_at_resume", []))  # a person saw these and said go on: any new hold stops it again
+    if len(held) >= 3 and len(held) > 0.05 * len(listed) and {s["pid"] for s in held} - known:
         stop(batch, f"{len(held)} products held at once, of {len(listed)} listed")
     old = [s["pid"] for s in held if any(time.time() - v.get("since", time.time()) > 48 * 3600 for v in s["variants"].values())]
     if old:
@@ -848,7 +1328,24 @@ def quick_variant():
     server._variant = variant
 
 
+def to_clean(by_batch, busy, workers):
+    """The next products whose photos to clean. One machine does it all, so reviewed products are built before new photos are cleaned,
+    and each theme gets its turn: the one with the fewest products under way goes first. A review costs about the same for 2 variants
+    as for 40, so within a theme the product with the most goes first."""
+    every = [s for all_ in by_batch.values() for s in all_]
+    cleaning = lambda s: s["stage"] == "sourced" and s["pid"] in busy and not busy[s["pid"]].done()
+    room = (1 if any(s["stage"] == "specced" for s in every) else workers) - sum(map(cleaning, every))
+    under_way = {b: sum(s["stage"] in ("photographed", "specced", "checked") or cleaning(s) for s in all_) for b, all_ in by_batch.items()}
+    waiting, out = {b: sorted((s for s in all_ if s["stage"] == "sourced" and not cleaning(s)), key=lambda s: -len(left(s))) for b, all_ in by_batch.items()}, []
+    while len(out) < room and any(waiting.values()):
+        b = min((b for b in waiting if waiting[b]), key=under_way.get)
+        out.append(waiting[b].pop(0))
+        under_way[b] += 1
+    return out
+
+
 def run(batches, reviewer="both", workers=3, group=100):
+    os.environ.setdefault("PHOTO_RECOLOUR", "0")  # no listing used one of 128 recoloured photos; other colours go in with `shown_in`
     for b in batches:
         config(b)
     if why := steps.run.check(sources=steps.run.PLATFORMS, destination="amazon_in_eshwar"):
@@ -866,22 +1363,30 @@ def run(batches, reviewer="both", workers=3, group=100):
                     stop(key[0], str(busy[key].exception())[:300])
             busy[key] = where.submit(fn, *args)
     log("factory", batches, "reviewer", reviewer, "workers", workers, "pid", os.getpid())
+    turns = {}
     while True:
+        hungry = []
         for b in batches:
             m, all_ = meta(b), products(b)
             start((b, "readback"), jobs, readback, b)
             if not m["stopped"]:
                 open_ = [s for s in all_ if s["stage"] in OPEN]
                 for s in open_:
-                    # reading a verdict is quick: it never waits behind a build
-                    where = {"sourced": pool, "checked": quick}.get(s["stage"], later)
-                    start(s["pid"], where, advance, s["pid"], reviewer)
+                    if s["stage"] != "sourced":  # reading a verdict is quick: it never waits behind a build
+                        start(s["pid"], quick if s["stage"] == "checked" else later, advance, s["pid"], reviewer)
                 listed = sum(count(s, "sent", "live", "held", "ok") for s in all_)
                 idle = not any(s["stage"] in ("sourced", "specced") for s in open_)
                 for slot in range(SENDS):
                     start((b, "send", slot), senders, send, b, group, idle and not open_)
-                if len(open_) < AHEAD and listed < config(b)["target"] and not m["supply"].startswith("exhausted"):
-                    start(("all", "source"), jobs, source, b)
+                if len(open_) < AHEAD and listed < config(b)["target"] and has_supply(b):
+                    hungry.append(b)
+        # one sourcing job at a time, the batch that waited longest first: else the first in the list takes every turn
+        if hungry and (("all", "source") not in busy or busy["all", "source"].done()):
+            b = min(hungry, key=lambda b: turns.get(b, 0))
+            turns[b] = time.time()
+            start(("all", "source"), jobs, source, b)
+        for s in to_clean({b: [] if meta(b)["stopped"] else products(b) for b in batches}, busy, workers):
+            start(s["pid"], pool, advance, s["pid"], reviewer)
         write(META / "run.json", {"pid": os.getpid(), "at": int(time.time()), "batches": batches, "reviewer": reviewer,
                                   "peak_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024})
         time.sleep(10)
@@ -943,8 +1448,8 @@ def queue(batch=None, n=None):
     for path in sorted(tasks, key=lambda p: (not p.name.startswith("verdict"), p.stat().st_mtime)):
         t = tasks[path]
         if now - t.get("handed", 0) >= HANDED:
-            groups.setdefault((t["kind"], claude.get("model") or t["model"]), []).append(path)
-    for (kind, model), paths in groups.items():
+            groups.setdefault(claude.get("model") or t["model"], []).append(path)  # both kinds together: a subagent's fixed cost is most of its bill
+    for model, paths in groups.items():
         for at in range(0, len(paths), claude["per_subagent"]):
             if n <= 0:
                 return
@@ -952,7 +1457,7 @@ def queue(batch=None, n=None):
             stamp = int(now) + n  # one stamp per subagent, so the ones still out can be counted
             for path in group:
                 write(path, tasks[path] | {"handed": stamp})
-            print(json.dumps({"model": model, "kind": kind, "products": [tasks[p]["pid"] for p in group],
+            print(json.dumps({"model": model, "kind": "+".join(sorted({tasks[p]["kind"] for p in group})), "products": [tasks[p]["pid"] for p in group],
                               "prompt": PROMPT.format(brief=BRIEF, tasks="\n".join(f"{i}. {p}" for i, p in enumerate(group, 1)))}))
             n -= 1
 
@@ -971,13 +1476,34 @@ if __name__ == "__main__":
         run(plain, flags.get("reviewer", "both"), int(flags.get("workers", 3)), int(flags.get("group", 100)))
     elif command == "status":
         status(plain)
+    elif command == "seen":
+        for pid in plain:
+            if lost := priced(pid):
+                print(pid, "NOT marked: weight in the spec is not the one priced:", lost)
+            elif "same" not in flags and (same := same_mains(pid)):
+                print(pid, "NOT marked: same main as another product (--same yes if they really differ, in size say):", same)
+            else:
+                (WORK / pid / "seen").touch()
+    elif command == "nottext":  # images looked at: a doubtful Chinese reading in them is only their pattern
+        for path in plain:
+            chinese.not_text(path)
     elif command == "queue":
         queue(plain[0] if plain else None)
     elif command == "sample":
         sample(plain[0], int(plain[1]) if len(plain) > 1 else 20)
     elif command == "unpark":  # with the factory stopped: factory.py unpark <batch> <its log file>
         unpark(plain[0], plain[1])
+    elif command == "miss":  # a product the unsure() rules passed that the supervisor would not: `miss <batch> <pid> "<why>"`
+        s = state(plain[1])
+        s["miss"] = plain[2]
+        save(s)
+    elif command == "exception":  # how approval by exception would have done: only products looked at count
+        looked = [s for s in products(plain[0]) if "unsure" in s and ((WORK / s["pid"] / "seen").exists() or "miss" in s)]
+        clean = [s for s in looked if not s["unsure"]]
+        listings = lambda group: sum(len(s["variants"]) - count(s, "dropped") for s in group)
+        print(json.dumps({"looked_at": listings(looked), "clean": listings(clean), "misses": {s["pid"]: s["miss"] for s in clean if "miss" in s}}))
     elif command == "resume":
-        edit_meta(plain[0], lambda m: m.update(stopped=None, supply=""))
+        held = [s["pid"] for s in products(plain[0]) if s["stage"] == "held"]
+        edit_meta(plain[0], lambda m: m.update(stopped=None, supply="", held_at_resume=held))
     else:
         sys.exit(__doc__)

@@ -1,6 +1,7 @@
 # Images drawn from real data for variants short of photos (R19/R31 size image, R70 slot 6 what's in the box).
 # Claude gives the facts (checked dimensions, box contents); the script cuts the product out and draws.
 import math
+import textwrap
 
 import cv2
 import numpy as np
@@ -52,7 +53,7 @@ def dims_text(dims):
     return " x ".join(f"{float(d):g}" for d in dims) + " cm"
 
 
-def size_image(photo, out, dims, width_cm, height_cm=None, crop=None):
+def size_image(photo, out, dims, width_cm=None, height_cm=None, crop=None):
     colour = accent(photo)
     product = _fit(_cut(photo, crop), SIZE * 0.6, SIZE * 0.55)
     canvas = Image.new("RGB", (SIZE, SIZE), "white")
@@ -61,8 +62,14 @@ def size_image(photo, out, dims, width_cm, height_cm=None, crop=None):
     x0, y0 = (SIZE - product.width) // 2 - (80 if height_cm else 0), 260 + (round(SIZE * 0.55) - product.height) // 2
     canvas.paste(product, (x0, y0))
     x1, y1 = x0 + product.width, y0 + product.height
-    _arrow(draw, (x0, y1 + 70), (x1, y1 + 70), colour)
-    draw.text(((x0 + x1) / 2, y1 + 150), f"{float(width_cm):g} cm", fill=colour, font=_font(64), anchor="mm")
+    if width_cm and not height_cm and len(dims) == 2 and all(dims) and float(width_cm) in map(float, dims):
+        # a flat product's two sizes are often given longest first: the arrow takes the one that fits the drawn shape
+        width_cm, other = float(width_cm), min(map(float, dims)) if float(width_cm) == max(map(float, dims)) else max(map(float, dims))
+        off = lambda ratio: abs(math.log(ratio * product.height / product.width))
+        width_cm = other if off(other / width_cm) + 0.02 < off(width_cm / other) else width_cm
+    if width_cm:
+        _arrow(draw, (x0, y1 + 70), (x1, y1 + 70), colour)
+        draw.text(((x0 + x1) / 2, y1 + 150), f"{float(width_cm):g} cm", fill=colour, font=_font(64), anchor="mm")
     if height_cm:
         _arrow(draw, (x1 + 70, y0), (x1 + 70, y1), colour)
         draw.text((x1 + 110, (y0 + y1) / 2), f"{float(height_cm):g} cm", fill=colour, font=_font(64), anchor="lm")
@@ -103,7 +110,10 @@ def box_image(items, out):
         left, top = 60 + (i % cols) * tw, 220 + (i // cols) * th
         im = _fit(_cut(item["photo"], item.get("crop")), tw * 0.8, th - 150)
         canvas.paste(im, (round(left + (tw - im.width) / 2), round(top + (th - 120 - im.height) / 2)))
-        draw.text((left + tw / 2, top + th - 70), f"{item['count']} x {item['name']}", fill=colour, font=_font(58), anchor="mm")
+        text, px = f"{item['count']} x {item['name']}", 58
+        while px > 34 and len(textwrap.wrap(text, int(tw / px * 1.9))) > 2:
+            px -= 4
+        draw.multiline_text((left + tw / 2, top + th - 70), "\n".join(textwrap.wrap(text, int(tw / px * 1.9))), fill=colour, font=_font(px), anchor="mm", align="center")
     return _save(canvas, out)
 
 
@@ -145,10 +155,12 @@ def features_image(items, out):
         tx = px + im.width + 60 if left else 70
         tw = SIZE - 70 - tx if left else px - 60 - 70
         lines = wrap(draw, item["text"], _font(46), tw)
-        y = top + rh / 2 - (80 + 56 * len(lines)) / 2
-        draw.text((tx, y), item["title"], fill=colour, font=_font(62))
+        titles = wrap(draw, item["title"], _font(62), tw)
+        y = top + rh / 2 - (6 + 74 * len(titles) + 56 * len(lines)) / 2
+        for n, line in enumerate(titles):
+            draw.text((tx, y + 74 * n), line, fill=colour, font=_font(62))
         for n, line in enumerate(lines):
-            draw.text((tx, y + 86 + 56 * n), line, fill=(90, 90, 90), font=_font(46))
+            draw.text((tx, y + 12 + 74 * len(titles) + 56 * n), line, fill=(90, 90, 90), font=_font(46))
     return _save(canvas, out)
 
 

@@ -50,7 +50,8 @@ def test_nothing_is_translated_with_three_clean_photos(tmp_path, monkeypatch):
     monkeypatch.setattr(chinese, "read", lambda p: [{"text": "包邮", "han": True, "box": [0.05, 0.05, 0.3, 0.1]}] if p == chinese_one else [])
     clean = [_photo(tmp_path, f"{i}.jpg", (180 + 20 * i, 30, 30)) for i in range(3)]
     monkeypatch.setattr(translate, "english", lambda texts: pytest.fail("translated"))
-    r = photos.clean([*clean, chinese_one], tmp_path / "out")[chinese_one]
+    assert photos.clean([*clean, chinese_one], tmp_path / "out")[chinese_one]["out"] is None  # not needed
+    r = photos.clean([*clean, chinese_one], tmp_path / "out", [chinese_one])[chinese_one]  # a variant's own photo is
     assert np.asarray(Image.open(r["out"]))[20:40, 20:120].mean() > 200  # painted out, nothing written
 
 
@@ -98,3 +99,14 @@ def test_other_colour_photo_is_recoloured_or_dropped(tmp_path, monkeypatch):
     assert r["red"]["kept"][1] == r["red"]["recoloured"][0]
     assert r["blue"]["recoloured"] == [] and len(r["blue"]["kept"]) == 2
     assert r["green"]["dropped"] == [{"photo": shared, "why": "shows another colour only"}]
+
+
+def test_without_recolouring_no_photo_is_masked_or_lost(tmp_path, monkeypatch):
+    _setup(monkeypatch, [])
+    monkeypatch.setenv("PHOTO_RECOLOUR", "0")
+    own, shared = _photo(tmp_path, "red.jpg"), _photo(tmp_path, "blue.jpg", (30, 30, 200))
+    monkeypatch.setattr(images, "fetch", lambda v: [own, shared])
+    monkeypatch.setattr(images, "WORK", tmp_path)
+    monkeypatch.setattr(recolour, "carriers", lambda own: 1 / 0)
+    r = photos.for_product([{"id": "red", "product_id": "p"}])["red"]
+    assert len(r["kept"]) == 2 and not r["dropped"]

@@ -25,7 +25,7 @@ def store(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(server.chinese, "prefetch", lambda paths: None)
     monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [])
     monkeypatch.setattr(nayaglobal, "current", lambda p, v: {"id": v, "price": {"amount": 1.0}})
-    monkeypatch.setattr(images, "qa_main", lambda p: [])
+    monkeypatch.setattr(images, "qa_main", lambda *a: [])
     monkeypatch.setattr(images, "upload", lambda paths: ["https://x/" + p for p in paths])
     monkeypatch.setattr(server, "_variant", lambda vid: {"V1": {"id": "V1", "product_id": "P1", "title": "Box", "asp": 499, "kg": 0.2, "category": {}}}.get(vid))
     monkeypatch.setattr(amazon, "put_listing", lambda sku, pt, a, preview=False: sent.append(preview) or {"status": "ACCEPTED", "issues": []})
@@ -85,7 +85,7 @@ def test_list_bet_fails_gone_variant(store, monkeypatch):
 
 def test_list_bet_refuses_bad_main(store, monkeypatch):
     path, sent = store
-    monkeypatch.setattr(images, "qa_main", lambda p: ["cut_off"])
+    monkeypatch.setattr(images, "qa_main", lambda *a: ["cut_off"])
     server.save_photo_verdict("V1", ["main.jpg"], "clean")
     server.save_demand(["V1"], "big sales")
     assert "cut_off" in server.list_bet("V1", DRAFT)["refused"]
@@ -170,13 +170,16 @@ def test_list_bets_refuses_a_product_another_laptop_holds(store):
 
 
 def test_list_gate_refuses_few_images_chinese_and_brands(monkeypatch):
-    seen = {"a": "25 cm", "b": "ok", "c": "ok", "d": "不锈钢", "e": "Pikachu"}
+    seen = {"a": "25 cm", "b": "ok", "c": "ok", "d": "不锈钢", "e": "Pikachu", "f": "·馨", "x/size.jpg": "山", "x/main.jpg": "山"}
     monkeypatch.setattr(server.chinese, "prefetch", lambda paths: None)
-    monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [{"text": seen[p]}])
+    monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [{"text": seen[p], "score": 0.6 if p == "f" else 0.95}])
+    assert server._unclean(["a", "b", "f"], DRAFT) is None  # a snowflake in a print
     assert server._unclean(["a", "b", "c"], DRAFT) is None
     assert "at least 3" in server._unclean(["a", "b", "b"], DRAFT)
     assert "Chinese" in server._unclean(["a", "b", "d"], DRAFT)
     assert "brand" in server._unclean(["a", "b", "e"], DRAFT)
+    assert server._unclean(["a", "b", "x/size.jpg"], DRAFT) is None  # a buckle on our own drawing
+    assert "Chinese" in server._unclean(["a", "b", "x/main.jpg"], DRAFT)
 
 
 def test_listings_carry_their_approved_batch(store):
@@ -526,3 +529,13 @@ def test_pack_main_passes_the_main_checks(tmp_path, n):
     im.save(photo)
     out = server.drawn.pack_image(str(photo), n, photo)
     assert images.qa_main(out) == []
+
+
+def test_a_variant_without_a_size_only_loses_its_size_image(monkeypatch):
+    monkeypatch.setattr(server.images, "prep_once", lambda *a, **k: {})
+    for kind in ("size", "box"):
+        monkeypatch.setitem(server.BUILDERS, kind, lambda vid, kind=kind, **k: kind)
+    template = {"images": [{"kind": "size", "photo": "{built_main}", "dims": "{dims}"}, {"kind": "box", "items": []}],
+                "draft": {"title": "x"}, "photo_notes": "", "notes": ""}
+    assert server._build("1", template, {"photo": "p", "dims": [1, 2]})["photos"][1:] == ["size", "box"]
+    assert server._build("1", template, {"photo": "p"})["photos"][1:] == ["box"]

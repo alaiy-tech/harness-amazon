@@ -80,6 +80,14 @@ def packet(pid, kept):
                       "asp": v["asp"], "dimensions": v.get("dimensions")} for v in kept]})
 
 
+
+
+def told_apart(found):
+    # Nayaglobal gives some products no option names: a photo of its own then says which variant it is
+    photos = [v.get("image") for v in found]
+    return len(found) == 1 or (all(photos) and len(set(photos)) == len(photos))
+
+
 def source(config):
     c = read(config)
     if why := run.check(sources=run.PLATFORMS):
@@ -112,6 +120,7 @@ def source(config):
         try:
             found = nayaglobal.variants(pid)
             fresh, why = [], {}
+            named = told_apart(found)
             for v in found:
                 if v["id"] in tried or v["id"] in have:
                     why["tried"] = why.get("tried", 0) + 1
@@ -119,8 +128,10 @@ def source(config):
                     why[r] = why.get(r, 0) + 1
                 elif v["asp"] > c.get("max_asp", price.MAX_ASP):
                     why["over the term's price line"] = why.get("over the term's price line", 0) + 1
-                elif len(found) == 1 or any(v["options"].values()):
+                elif named or any(v["options"].values()):
                     fresh.append(v)
+                else:
+                    why["no option names"] = why.get("no option names", 0) + 1
             fresh = fresh[:c.get("per_product", 60)]
             with ThreadPoolExecutor(4) as pool:
                 kept = [v for v, ok in zip(fresh, pool.map(free, [v["id"] for v in fresh])) if ok]
@@ -135,7 +146,7 @@ def source(config):
             return
         with bets.locked():
             known = {v["id"]: v for v in server._kept()} | {v["id"]: v for v in kept}
-            server.LATEST.write_text(json.dumps({"kept": list(known.values())}, ensure_ascii=False))
+            server._save_latest({"kept": list(known.values())})
             total[0] += len(kept)
         made.append(pid)
         store.merge("tried", {"variants": {v["id"]: "sent" for v in kept}})
@@ -167,7 +178,7 @@ def build(pid, spec):
     def one(vid):
         try:
             built = server._build(vid, s["template"], s["variants"][vid])
-            if issues := images.qa_main(built["photos"][0]):
+            if issues := images.qa_main(built["photos"][0], built.get("product_type"), built.get("cropped")):
                 return "main image: " + ", ".join(issues)
             if len(set(built["photos"])) < server.MIN_LIST_PHOTOS:
                 return "fewer than 3 images"

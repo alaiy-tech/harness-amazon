@@ -21,6 +21,8 @@ Every account, session and subagent follows these; where a section below differs
   (the default when unset).
 - **A listing is done only when** (the user, 29 Dec 2026) it is live on Amazon and buyable, has no Amazon error 48 hours after that, and none 7 days
   after that. An error or a lost buy button starts the count again once put right. Targets count done listings; "accepted" or "sent" is not done.
+- **Log every mistake** (the user, 29 Dec 2026) in `runs/mistakes.md`: read it before a run, add each new one with what now prevents it (code or a
+  test first, the brief second), and commit it. Keep lowering Claude tokens per listing while quality goes up; record what was measured there.
 - **Spend fewer Claude tokens** (the user, 30 Dec 2026). Measured over 3,217 listings: the supervising session was about 95% of the cost,
   because it re-read about 264,000 tokens at every step. So, in every session:
   1. Keep the supervising conversation short: compact it, or hand over to a fresh one, every 100 to 200 listings. `runs/batch` and `work` exist
@@ -30,8 +32,16 @@ Every account, session and subagent follows these; where a section below differs
   4. Photos that cut the product off are never the main; check before writing any text.
   5. Look up every field Amazon needs for the product type before writing the text, those it asked for earlier included.
   6. A new kind of product goes out as one product first; the rest once Amazon has cleared it.
+- **Scaling without losing quality** (the user, 30 Dec 2026), in `scripts/factory.py` and `rules/factory.json`:
+  - A family parent takes at most 6 variants; a product with more is split into several parents (`family.size`). One split product goes first:
+    set `family.split_accepted` true only once its parents and children show no Amazon issue after a few hours.
+  - `one_first`: a new kind (search term and product type) goes out as one product; the rest once it is buyable and not held.
+  - Approval by exception is being tested, not on: every built product records `unsure` (why it would still need eyes). Record each one you
+    reject or fix that had none: `factory.py miss <batch> <product> "<why>"`. After 100 clean listings (`factory.py exception <batch>`) with no
+    miss, passing clean products unseen may be switched on, still checking 1 in 10. Any miss: no, and say what slipped through.
 - **Theme owners**: account Alaiy works on 02, 05, 12, 13, 21 and 27 until each is complete (about 1,500 live). Others leave these six
   alone and add their own themes to this line before starting.
+  The session on branch `claude/zen-ramanujan-z04pr6` works on 04, 10, 14, 18 and 26 (from 29 Dec 2026) and 03 and 08 (from 30 Dec 2026).
 
 ## Branches
 `Pradyun` is where Pradyun's listing work runs (from 28 Dec 2026). Commit new rules and code here. Only a rule meant for
@@ -131,7 +141,7 @@ Every step is saved in `runs/batch/<product>/state.json`: after a kill or restar
 - Feed the reviewer: `uv run python scripts/factory.py queue <batch>` prints one JSON line per subagent you may start now
   (it keeps to `claude.day` / `claude.night` in `rules/factory.json`, with `claude.per_subagent` products each, 4 by
   default: a subagent's fixed cost is about 105,000 tokens, so several products share one). For each line start one
-  subagent with the line's `model` and exactly its `prompt`, nothing added. When `queue` has not been called for 10 minutes
+  subagent of type `listing-reviewer` (only Read and Write, about a third of the tokens) with the line's `model` and exactly its `prompt`, nothing added. When `queue` has not been called for 10 minutes
   (the usage limit), the factory sends waiting tasks to `harness.review` (OpenRouter) by itself, and comes back to Claude
   when `queue` is called again. That needs `harness/review.py` on the branch: while it is missing (29 Dec, being written),
   tasks simply wait for a subagent, and a batch stalls at the usage limit.

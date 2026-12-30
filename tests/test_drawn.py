@@ -134,3 +134,26 @@ def test_size_chart_draws_a_square(tmp_path):
     im.save(src)
     out = drawn.size_chart(str(src), tmp_path / "c.jpg", [["Size", "Chest"], ["S", "35 cm"], ["M", "40 cm"]], "Measure the chest")
     assert Image.open(out).size == (1600, 1600)
+
+
+def test_width_arrow_takes_the_side_that_fits_the_drawn_shape(tmp_path, monkeypatch):
+    monkeypatch.setattr(drawn, "_cut", lambda photo, crop=None: Image.new("RGB", (200, 300), (200, 40, 40)))
+    said = []
+    real = drawn.ImageDraw.Draw
+    class Draw:
+        def __init__(self, c): self.d = real(c)
+        def __getattr__(self, n): return getattr(self.d, n)
+        def text(self, xy, s, **k): said.append(s); self.d.text(xy, s, **k)
+    monkeypatch.setattr(drawn.ImageDraw, "Draw", Draw)
+    photo = _photo(tmp_path, "a.jpg", (250, 150, 150))
+    for dims, width in (([3, 2], 3), ([2, 3], 2), ([3, 2, 1], 3)):
+        drawn.size_image(photo, tmp_path / "s.jpg", dims, width)
+    assert [s for s in said if " x " not in s] == ["2 cm", "2 cm", "3 cm"]
+
+
+def test_a_long_feature_title_wraps_inside_the_picture(tmp_path, monkeypatch):
+    _setup(monkeypatch)
+    items = [{"photo": _photo(tmp_path, "a.jpg"), "title": "Zip Pocket with Reflective Strip", "text": "Front pocket"},
+             {"photo": _photo(tmp_path, "b.jpg"), "title": "Buckle", "text": "Quick release"}]
+    a = np.asarray(Image.open(drawn.features_image(items, tmp_path / "f.jpg")))
+    assert a[:, -40:].min() > 240
