@@ -134,6 +134,11 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | A close-up title ran off the image | Titles were drawn on one line at a fixed size | code + test: titles wrap |
 | 30 Dec 2026 | Black dog tops called "Dark Purple", a bulldog patch called "Cat Face" and "Butt" | Named from the photo's tint or at a glance | brief: use the supplier's option name for colour and subject, then check it against the photo |
 | 30 Dec 2026 | See-through shoe covers show another maker's logo from the shoe inside | Logo looked like part of the product | look: check what shows through clear or thin products |
+| 30 Dec 2026 | 12 good black patches dropped after approval: "0.1 cm" in a note was split at its decimal point, so a thickness estimate read as a guessed size | The guess check cut the note at every full stop | code + test: a full stop before a digit no longer splits |
+| 30 Dec 2026 | A restart ran out of time because new sends kept opening | Nothing told the factory to stop sending | code: `touch runs/batch/_drain` lets open sends finish and starts none; remove it at the restart |
+| 30 Dec 2026 | Brick panels priced on 80 g while the supplier says 150 g; "odourless" and "formaldehyde-free" claimed with no backing | Reviewer estimated over a stated figure, and copied sales words | look: compare every weight with the supplier's in `seen`; claims only from the data |
+| 30 Dec 2026 | Framed canvas prints had a main with no frame | The supplier has no framed photo per option | look: a frame, stand or hook option needs a photo that shows it, or it is left out |
+| 30 Dec 2026 | In-use photo kept half an English label ("ld kettle") | Crop went through a caption | look: check photo edges for cut-off words |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:

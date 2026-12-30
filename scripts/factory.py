@@ -219,7 +219,7 @@ def already_sold(title, n=25):
 
 def size_guessed(check):
     # an estimated weight or thickness says nothing about the length and width drawn
-    return any("estimat" in part and "weight" not in part and "thickness" not in part for part in re.split(r"[;.]", str(check or "").lower()))
+    return any("estimat" in part and "weight" not in part and "thickness" not in part for part in re.split(r"[;.](?!\d)", str(check or "").lower()))
 
 
 def ruled_sheets(photos, folder, per=9, tile=520):
@@ -910,6 +910,8 @@ def send(batch, group=100, force=False):
 def to_send(batch, group, force):
     held = held_terms(batch)
     ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["term"] not in held and s["pid"] not in _sending]
+    if (WORK / "_drain").exists():  # touch it before a restart: open sends finish, no new one starts
+        ready = [s for s in ready if s["stage"] == "sending"]
     if (read(CONFIG) or {}).get("look"):  # the supervisor looks at each built set first: `factory.py seen <product>...`
         ready = [s for s in ready if s["stage"] == "sending" or (WORK / s["pid"] / "seen").exists()]
     drafts = {}
