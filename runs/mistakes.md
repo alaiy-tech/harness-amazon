@@ -164,6 +164,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | A white patterned pet top came out with holes; a close-up showed part of the size table | cutout on white fabric; a crop box reaching past the product | reviewer prompt: pad for white patterned fabric, crops show only the product |
 | 30 Dec 2026 | Glove sets put right by hand kept failing on missing Amazon fields | a hand-corrected spec skipped the step that fills them in | code: `complete` now runs on both, with a test |
 | 30 Dec 2026 | Panels passed review with the supplier's banner over their edge; one bag set carried a web address on every photo | the reviewer saw the clean middle of the photo only | brief: a main shows the whole product with nothing over it; drop a set whose every photo has a web address |
+| 30 Dec 2026 | Black slivers left at the edge of panel mains; one in-use photo showed another pattern | the crop box was drawn loosely around a stack on black | brief: crop just inside the front sheet's edges; an in-use photo shows the same design |
+| 30 Dec 2026 | A pack of 10 wall panels priced on the supplier's 300 g (about 900 g really) | the supplier's weight is for the wrong count | brief: for a pack, check that the weight fits the count; nearly sent, caught at the look |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:

@@ -58,6 +58,8 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - A product photographed at an angle, or with a strap sticking out, gets no drawn arrow: the figure would be wrong. Give `dims` without `width_cm`.
 - Flat stickers on a white sheet (stars, dots, letters): never `cutout`, it eats them: `"main": {"mode": "pad", "crop": [...]}` just inside the sheet's outline.
 - A main shows the whole product with nothing over it: a banner, label or vase across an edge means another photo or no listing. A web address or shop name on every photo drops the product.
+- A panel or sheet photographed as a stack: mode "crop" just inside the front sheet's edges, no background left. An in-use photo shows the same design, another colour at most.
+- A pack: the weight must fit the count (one 70 x 70 cm foam sheet is about 80 g, ten are about 850 g). A supplier weight that doesn't is replaced by your estimate.
 - White fabric with a pattern on a white background: `pad`, not `cutout` (it eats the white parts). A close-up crop shows only the product, never part of a size table.
 - A rectangular panel, tile or sheet seen straight on, on any background: `"main": {"mode": "crop", "crop": [x0, y0, x1, y1]}` exactly along its own edges. It keeps
   the photo as it is: no holes, and size text or banners beside it stay out. Never `inpaint` text that touches the product: it smears into it.
