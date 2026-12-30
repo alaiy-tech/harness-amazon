@@ -954,7 +954,7 @@
    "wind chime",
    "felt photo wall board"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|butterfly|wreath|garland ring|\\bhooks?\\b|clock|(fairy|string|night|wall|decoration|decorative) lights?\\b|lamp|lantern|mona lisa|van gogh|starry night|flag|religious idol|christmas|halloween|nursery|\\bmovies?\\b|film poster|anti.?slip|non.?slip|(floor|stair|road|warning) tape|sandpaper",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|butterfly|wreath|garland ring|\\bhooks?\\b|clock|(fairy|string|night|wall|decoration|decorative) lights?\\b|lamp|lantern|mona lisa|van gogh|starry night|flag|religious idol|christmas|halloween|nursery|\\bmovies?\\b|film poster|anti.?slip|non.?slip|(floor|stair|road|warning) tape|sandpaper|flooring|floor plank|\\blvt\\b|lint roller",
   "per_product": 40,
   "pages": 6,
   "target": 1428
