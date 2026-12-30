@@ -945,14 +945,13 @@ def has_supply(batch):
 
 def source(batch):
     c, m = config(batch), meta(batch)
-    held = held_terms(batch)
     want, skip = re.compile(c["want"], re.I), re.compile(c["skip"], re.I)
-    if back := {p: t for p, t in (m.get("retry") or {}).items() if t not in held}:  # unparked products first
+    if back := m.get("retry"):  # unparked products first
         term = next(iter(back.values()))
         return take(batch, c, [p for p, t in back.items() if t == term][:TAKE], term, False)
     for wide, term in [(False, t) for t in c["terms"]] + [(True, t) for t in c["wide"]]:
         t = m["terms"].get(term, {"page": 1, "done": False})
-        if t["done"] or term in held:
+        if t["done"]:
             continue
         rows, more = nayaglobal.search(term, t["page"], steps.run.platform())
         known = set(m["skip"])
@@ -969,11 +968,11 @@ def source(batch):
                 return True  # the next page, next round
             continue
         return take(batch, c, [r["id"] for r in fresh[:TAKE]], term, wide)
-    if not m.get("singles") and not held:
+    if not m.get("singles"):
         # one-variant products come last: 9 of 214 were usable in batch 29 (one photo, no weight), each a Nayaglobal request
         edit_meta(batch, lambda m: m.update(singles=True, terms={}))
         return True
-    edit_meta(batch, lambda m: m.update(supply="exhausted: add terms to rules/factory.json" if not held else "waiting for holds to clear"))
+    edit_meta(batch, lambda m: m.update(supply="exhausted: add terms to rules/factory.json"))
     return False
 
 
@@ -1027,8 +1026,21 @@ def unpark(batch, log_file):
     print(json.dumps({"batch": batch, "unparked": len(back)}))
 
 
-def held_terms(batch):
-    return {s["term"] for s in products(batch) if s["stage"] == "held"}
+SIMILAR = .4  # share of title words two products have in common before a hold on one keeps the other back
+
+
+def title_words(s):
+    folder = WORK / s["pid"]
+    drafts = read(folder / "drafts.json") or {}
+    title = next(iter(drafts.values()), {}).get("title") or (((read(folder / "spec.json") or {}).get("template") or {}).get("draft") or {}).get("title")
+    words = set(re.findall(r"[a-z]{3,}", str(title or (read(folder / "packet.json") or {}).get("title") or "").lower()))
+    return words - {"bluesailor", "bluetails", "bluegears", "for", "and", "with", "the", "men", "women", "black"}
+
+
+def held_like(batch):
+    # "send no more of the held product or ones like it": like by title, not by the whole search term (the user, 30 Dec)
+    held = [title_words(s) for s in products(batch) if s["stage"] == "held"]
+    return lambda s: any(len(w & h) >= SIMILAR * max(1, len(w | h)) for w in [title_words(s)] for h in held)
 
 
 # ---- sending, reading back, the ledger and the stops
@@ -1064,8 +1076,8 @@ def first_of_kind(batch, ready):
 
 
 def to_send(batch, group, force):
-    held = held_terms(batch)
-    ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["term"] not in held and s["pid"] not in _sending]
+    like = held_like(batch)
+    ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["pid"] not in _sending and not like(s)]
     if (WORK / "_drain").exists():  # touch it before a restart: open sends finish, no new one starts
         ready = [s for s in ready if s["stage"] == "sending"]
     if (read(CONFIG) or {}).get("look"):  # the supervisor looks at each built set first: `factory.py seen <product>...`
