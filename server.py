@@ -735,7 +735,8 @@ def _unclean(paths, draft):
     chinese.prefetch(paths)
     # one lone character read without confidence is a snowflake or a curl in a print, and on our own size image an arrow or a buckle: not text
     lone = lambda t, p: len(chinese.HAN.findall(t["text"])) == 1 and len(t["text"]) < 3 and (t.get("score", 1) < 0.9 or Path(p).name == "size.jpg")
-    found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5) if not lone(t, p)]
+    seen = draft.get("misread") or ()  # a flower read as a character: put there by hand, only after looking at the photo
+    found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5) if not lone(t, p) and t["text"] not in seen]
     words = " ".join([draft["title"], *draft["bullets"], draft["description"], draft["keywords"]])
     if any(map(chinese.HAN.search, [*found, words])):
         return "Chinese text in the images or the listing"

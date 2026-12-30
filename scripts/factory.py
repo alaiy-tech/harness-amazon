@@ -528,6 +528,8 @@ def complete(s, got):
             extra.setdefault(k, [{"value": v, "language_tag": "en_IN"}])
     if t["draft"].get("product_type") == "ART_CRAFT_KIT":  # 90220 without it, 90244 for any other wording
         extra["ink"] = [{"base": [{"value": "no_ink"}]}]
+    if t["draft"].get("product_type") == "HANDBAG":  # asked for on every one; reviewers forget it
+        extra.setdefault("size_info", [{"display_name": [{"value": "One Size", "language_tag": "en_IN"}]}])
     if t["draft"].get("product_type") == "SHOES":
         t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
         t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
