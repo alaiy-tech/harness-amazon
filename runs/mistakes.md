@@ -329,3 +329,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 30 Dec | Reviewer passed a bag with a faint tone-on-tone maker's logo (Dickies-like) on the front pocket; only a zoom showed it | supervisor zooms the front of any bag flagged by check_logo |
 | 30 Dec | Reviewer passed mains with items inside a clear bag, a cap mangled by cutout, and a second copy of a design already dropped | brief: a clear bag main must be empty; look at each cap/part whole; supervisor checks every main |
 | 30 Dec | One pair of gloves priced on a 485 g supplier weight (Rs 1,755); leather label patches passed review on 2 glove products | supervisor checks priced weight per built set; brief: any sewn label patch is a maker's mark |
+| 30 Dec | open: TOUCHES THE EDGE fires when only a colour/size banner or backdrop reaches the frame, dropping good products (4 of 6 wall products in one batch) | to do: measure the edge after cropping banners, with a test |
