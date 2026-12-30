@@ -166,6 +166,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Panels passed review with the supplier's banner over their edge; one bag set carried a web address on every photo | the reviewer saw the clean middle of the photo only | brief: a main shows the whole product with nothing over it; drop a set whose every photo has a web address |
 | 30 Dec 2026 | Black slivers left at the edge of panel mains; one in-use photo showed another pattern | the crop box was drawn loosely around a stack on black | brief: crop just inside the front sheet's edges; an in-use photo shows the same design |
 | 30 Dec 2026 | A pack of 10 wall panels priced on the supplier's 300 g (about 900 g really) | the supplier's weight is for the wrong count | brief: for a pack, check that the weight fits the count; nearly sent, caught at the look |
+| 30 Dec 2026 | Cat bodysuits refused for "Chinese text" that was a bear print | the text reader took the pattern for a character at a low score | look at the image, then `chinese.not_text(path)` and send the spec again |
+| 30 Dec 2026 | Four patches failed to build: the crop box cut the edge or took in an arrow | the reviewer's boxes were a few percent off | brief for reviewers: a small margin round the whole item, no arrow inside |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
@@ -194,4 +196,4 @@ Late evening: 34,000 (2, both dropped at once), 56,000 (4), 72,000 (2 with 40 op
 After midnight: 47,000 (5), 52,000 (4), 56,000 (2), 56,000 (2). Later: 54,000 (3), 48,000 (3), 54,000 (3), 54,000 (3).
 After 00:50: 39,000 (4), 32,000 (6), 46,000 (5). Groups of 6 stay the cheapest.
 After 01:10: 45,000 (6), 39,000 (5), 45,000 (5), 50,000 (3), 43,000 (4), 60,000 (3).
-After 02:15: 48,000 (4), 41,000 (3), 44,000 (6), 35,000 (6), 50,000 (3), 43,000 (6), 36,000 (7), 65,000 (2). Never start one for two products.
+After 02:15: 48,000 (4), 41,000 (3), 44,000 (6), 35,000 (6), 50,000 (3), 43,000 (6), 36,000 (7), 65,000 (2). Never start one for two products. After 02:55: 44,000 (4), 45,000 (3), 42,000 (3), 43,000 (4), 38,000 (4), 44,000 (4), 36,000 (5), 22,000 (4, all drops).
