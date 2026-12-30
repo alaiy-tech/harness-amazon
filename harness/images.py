@@ -146,11 +146,18 @@ def product_mask(im):
 def _cutout(im):
     rgba = _remove(im)
     solid = (rgba[:, :, 3] > 20).astype(np.uint8)
+    # dimension lines and arrows touching the product: open the mask to cut anything thinner than about 2% of the photo,
+    # then grow back only as far as was cut, so the product keeps its edge and the labels they led to fall off as stray blobs
+    k = max(3, int(min(solid.shape) * .02) | 1)
+    core = cv2.morphologyEx(solid, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
+    solid &= cv2.dilate(core, np.ones((k + 2, k + 2), np.uint8))
+    rgba[solid == 0, 3] = 0
     n, labels, stats, _ = cv2.connectedComponentsWithStats(solid, 8)
     if n > 2:  # drop stray blobs (dimension text, arrows) unless big or inside the product's outline
         areas = stats[1:, cv2.CC_STAT_AREA]
         largest = int(np.argmax(areas)) + 1
-        contours, _ = cv2.findContours((labels == largest).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        # the outline without line stubs, or a label at the end of one counts as inside it
+        contours, _ = cv2.findContours(((labels == largest) & (core > 0)).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         hull = cv2.convexHull(np.vstack(contours))
         for i in range(1, n):
             cy, cx = np.argwhere(labels == i).mean(0)
