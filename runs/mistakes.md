@@ -312,3 +312,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 - Wall tile sheets passed review with window-shaped reflections and two panels shown for one sheet (473205, 479477); a marble roll had a square of pattern as its main (291798). Now in the reviewer brief.
 | 30 Dec | Reviewer called an earphone port a "round emblem" in the features image and a bullet (106777, 113060) | Caught at the look before sending; spec put right with mine.json. Brief now says a ringed hole with a cross is an earphone port |
 | 30 Dec | A sling bag with the maker's name on a small round metal badge passed review (529971) | Caught at the look before sending; brief says zoom on metal badges, any lettering on them drops the product |
+| 30 Dec | A suede belt bag was titled "genuine leather" though the supplier only says "genuine leather decoration" (825132) | Caught at the look before sending and reworded; check leather claims against the supplier's title |
