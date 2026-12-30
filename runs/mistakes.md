@@ -199,3 +199,11 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | The factory was killed for memory again: the preflight also loads the photo models, and ran beside `try_mains.py` | Both scripts now take turns by themselves (`scripts/one_at_a_time.py`) |
 | 30 Dec | Automatic cutout chopped the white ends off rugby balls and picked the wrong photo for ball packs | `scripts/round_cut.py` cuts any coloured round shape by its own outline; 27 clean mains in one run. Compare each main with the photo's real ends |
 | 30 Dec | A photo of one ball used for packs of 3, 5 and 10 was refused at build | Give every fixed in-use photo a "shown in" note when the listing has more than one version |
+- 30 Dec: a harness-and-leash set lost its leash: `mode="cutout"` keeps only the largest item. Guard: for a photo already on white with two items, blank the shadow and edges, then `mode="pad"`.
+- 30 Dec: two-dog leash mains came out with the supplier's dogs on them, because the automatic pick chose a shared photo. Guard: when a colour's own photo has banners, crop the product area out of it and cut that; never accept a shared group photo for a colour.
+- 30 Dec: pale green and pink harnesses on a same-colour background lost large parts. Guard: skip those colours when no other photo shows them; list the rest.
+- 30 Dec: a feature crop of a harness-and-leash main showed half of each. Guard: for sets use in-use and box images; leave the features image out.
+- 30 Dec: the title limit was passed only by the longest colour or size name. Guard: count with the longest value before running the check; keep titles near 140 characters.
+- 30 Dec: a balaclava with its own item type failed Amazon's preview (8560). Guard: product type SCARF, HSN 61171040, "Neck Gaiter" in the title.
+- 30 Dec: a weight placeholder passed as text crashed the check. Guard: weights in `per` are numbers.
+- Token saving, 30 Dec: write five products in one script and view their previews in one picture; one look instead of five.
