@@ -550,3 +550,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | Painting out a ring's backdrop (inpaint) left brown blotches, and cutouts broke key rings open; both passed the reviewer | Look at every ring at build; use main mode pad for ring products, never inpaint inside a ring |
 | 31 Dec | Dinosaur toys with a sewn maker's tag in Chinese passed the reviewer | Zoom on any tag or label on the product before approving |
 | 31 Dec | A second supplier's copy of toys already listed, and a lanyard with its dark backdrop inside the loop, reached the look step | Compare new toy sets with earlier ones by eye; main mode pad or drop for looped cords |
+| 31 Dec | The same plush toys arrive from several suppliers with different photos, which the same-main check misses | Compare each toy sheet with the ones approved earlier; drop repeats |
