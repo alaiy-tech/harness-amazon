@@ -144,3 +144,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | `solid_cut.py` cut thin parts away (loops, tug ropes, tassels) while filling pinholes | Use it only for solid shapes (bones, balls, rings); keep the ordinary cutout for thin rope and compare both |
 | 30 Dec | 18 silk yarn options sent in one go were all held for review, which stopped theme 05 | For a kind never listed before (yarn, powder, liquids), send 5 options first and the rest once they clear |
 | 30 Dec | Pet toys: photo or option name states the real weight (55 g) while the supplier's field says 200 g for all | Price on the stated weight plus packing with `weight_g`: Rs 200 to 300 cheaper, and correct |
+| 30 Dec | Preview refused a scarf title with "Festive Wear" (100473, prohibited phrase) | Never use "festive wear" in a title; "Office Wear" passed |
+| 30 Dec | Trimming the display rod off 28 scarf photos left jagged, stepped top edges; found on the preview sheet before sending | Cut the whole top straight just below the rod, never remove rows by column range |
+| 30 Dec | Scarves on a hanger with a basket and cup beside them were nearly dropped | Blank everything above the scarf, remove the wood colour, keep the largest shape: 12 of 13 were usable |
+| 30 Dec | Tasselled sheer scarves fail the ragged edge check after all the cutout work | Drop tasselled sheer scarves on busy backgrounds at the first look, before cleaning |
