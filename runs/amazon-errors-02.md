@@ -14,5 +14,5 @@ stock 1, handling 21 days and no issues. Two families made (COLOR).
 | code | message | product type | cause | fix | count |
 |---|---|---|---|---|---|
 | 5561 | Your Search Terms contains Trademarked terms [SAKURA]. Remove any trademark terms and resubmit your listing. | KEYCHAIN | first on 101000058927400003 (preview, 29 Dec 23:42) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
-| 100521 | We are reviewing this listing to determine if any additional information is required. Please allow up to 48 hours for this process to complete. You will be notified here if your action is needed, otherwise the listing will be published. | PRODUCT | first on 101000038742100015 (read-back, 30 Dec 00:10) | held for review: no more of this product or its search term until it clears | 41 |
+| 100521 | We are reviewing this listing to determine if any additional information is required. Please allow up to 48 hours for this process to complete. You will be notified here if your action is needed, otherwise the listing will be published. | PRODUCT | first on 101000038742100015 (read-back, 30 Dec 00:10) | held for review: no more of this product or its search term until it clears | 43 |
 <!-- /factory -->

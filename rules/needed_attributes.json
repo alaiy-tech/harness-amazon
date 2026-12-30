@@ -20,6 +20,10 @@
   "directions",
   "specific_uses_for_product"
  ],
+ "PET_TOY": [
+  "contains_liquid_contents",
+  "directions"
+ ],
  "SCARF": [
   "care_instructions",
   "style"
