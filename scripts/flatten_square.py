@@ -1,5 +1,5 @@
-"""Main image of a square cloth photographed flat at an angle: warp its four corners to a square on white.
-flatten_square.py <product id> <variant> x1,y1,x2,y2,x3,y3,x4,y4 (fractions of the photo: top left, top right, bottom right, bottom left)"""
+# Main image of a square cloth photographed flat at an angle: warp its four corners to a square on white.
+# flatten_square.py <product id> <variant> x1,y1,x2,y2,x3,y3,x4,y4 (fractions of the photo: top left, top right, bottom right, bottom left)
 import sys
 
 import cv2
