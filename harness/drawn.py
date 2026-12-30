@@ -151,10 +151,12 @@ def features_image(items, out):
         tx = px + im.width + 60 if left else 70
         tw = SIZE - 70 - tx if left else px - 60 - 70
         lines = wrap(draw, item["text"], _font(46), tw)
-        y = top + rh / 2 - (80 + 56 * len(lines)) / 2
-        draw.text((tx, y), item["title"], fill=colour, font=_font(62))
+        titles = wrap(draw, item["title"], _font(62), tw)
+        y = top + rh / 2 - (6 + 74 * len(titles) + 56 * len(lines)) / 2
+        for n, line in enumerate(titles):
+            draw.text((tx, y + 74 * n), line, fill=colour, font=_font(62))
         for n, line in enumerate(lines):
-            draw.text((tx, y + 86 + 56 * n), line, fill=(90, 90, 90), font=_font(46))
+            draw.text((tx, y + 12 + 74 * len(titles) + 56 * n), line, fill=(90, 90, 90), font=_font(46))
     return _save(canvas, out)
 
 

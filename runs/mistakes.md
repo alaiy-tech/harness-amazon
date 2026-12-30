@@ -120,6 +120,13 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Themes 10, 14, 04 and 26 stood still for half an hour | Each restart for a code change threw away the photo cleaning under way | habit: collect code changes and restart once, between two cleanings |
 | 29 Dec 2026 | Fixes made one at a time, each with a factory restart, so builds were redone several times | Checked the first results after starting at full speed | rule: run one product to the end, look, then widen |
 | 29 Dec 2026 | A "proxy bug" was reported that did not exist | Concluded from one failed call | rule: repeat a failure on its own before reporting a cause |
+| 30 Dec 2026 | 35 of 40 marble wall stickers dropped, because each photo shows a stack behind the one sheet | A stack photo was treated as useless | code: `scripts/flat_sheet.py` straightens the front sheet from the same camera angle; 27 designs saved with real photos |
+| 30 Dec 2026 | Dog tops at exactly 300 g nearly went out too dear | The soft-item weight check was "over 300 g" | code + test: 300 g and over goes back for an estimate |
+| 30 Dec 2026 | Dress weights were nearly raised from the supplier's 17 g to a guessed 45 g | Overrode a figure without opening its source; the supplier's table says 17 g with packaging | rule: open the photo a `weight_source` names before changing the weight |
+| 30 Dec 2026 | Two review files unreadable (one bracket short) would have waited for ever | Small model closes the template too early | code + test: `mended()` puts the bracket back, or the task goes out again |
+| 30 Dec 2026 | A close-up title ran off the image | Titles were drawn on one line at a fixed size | code + test: titles wrap |
+| 30 Dec 2026 | Black dog tops called "Dark Purple", a bulldog patch called "Cat Face" and "Butt" | Named from the photo's tint or at a glance | brief: use the supplier's option name for colour and subject, then check it against the photo |
+| 30 Dec 2026 | See-through shoe covers show another maker's logo from the shoe inside | Logo looked like part of the product | look: check what shows through clear or thin products |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
@@ -143,3 +150,4 @@ Measured on 29 Dec 2026, whole subagent, Haiku unless said:
 
 Review tokens per product, 29 Dec evening: 42,000 (group of 5), 31,000 (5), 55,000 (3), 34,000 (2, one dropped at once). Groups of 5 are the cheapest so far.
 Late evening: 34,000 (2, both dropped at once), 56,000 (4), 72,000 (2 with 40 options each), 76,000 (1 alone). Products with 40 options cost the most; a single-product review always wastes the fixed part, so wait for a second task when nothing else is pending.
+After midnight: 47,000 (5), 52,000 (4), 56,000 (2), 56,000 (2).

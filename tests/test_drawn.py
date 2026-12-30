@@ -149,3 +149,11 @@ def test_width_arrow_takes_the_side_that_fits_the_drawn_shape(tmp_path, monkeypa
     for dims, width in (([3, 2], 3), ([2, 3], 2), ([3, 2, 1], 3)):
         drawn.size_image(photo, tmp_path / "s.jpg", dims, width)
     assert [s for s in said if " x " not in s] == ["2 cm", "2 cm", "3 cm"]
+
+
+def test_a_long_feature_title_wraps_inside_the_picture(tmp_path, monkeypatch):
+    _setup(monkeypatch)
+    items = [{"photo": _photo(tmp_path, "a.jpg"), "title": "Zip Pocket with Reflective Strip", "text": "Front pocket"},
+             {"photo": _photo(tmp_path, "b.jpg"), "title": "Buckle", "text": "Quick release"}]
+    a = np.asarray(Image.open(drawn.features_image(items, tmp_path / "f.jpg")))
+    assert a[:, -40:].min() > 240

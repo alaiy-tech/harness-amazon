@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import types
 
@@ -568,9 +569,22 @@ def test_a_hand_correction_without_photos_is_not_used(monkeypatch, tmp_path):
 
 def test_a_soft_item_with_a_parcel_volume_for_weight_goes_back(world):
     factory.source("29")
-    world.kg = {"box2a": .79, "box2b": .79}
+    world.kg = {"box2a": .3, "box2b": .79}
     factory.advance("box2", "claude")
     got = spec("box2", world)
     review("box2", "spec", got | {"template": got["template"] | {"draft": got["template"]["draft"] | {"product_type": "HAT"}}})
     factory.advance("box2", "claude")
     assert "package volume" in json.dumps(factory.read(factory.WORK / "box2/fix.json"))
+
+
+def test_a_spec_one_bracket_short_is_mended_and_a_broken_one_goes_out_again(tmp_path):
+    f = tmp_path / "spec.json"
+    f.write_text('{"template": {"draft": {"title": "x"},\n "shared": {"a": {}},\n "variants": {"1": {"use": ["a"]}}}')
+    factory.mended(f)
+    assert set(factory.read(f)) == {"template", "shared", "variants"}
+    f.write_text('{"template": oops')
+    factory.mended(f)
+    assert f.exists()  # may still be being written
+    os.utime(f, (0, 0))
+    factory.mended(f)
+    assert not f.exists()

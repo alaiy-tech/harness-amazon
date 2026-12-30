@@ -74,6 +74,22 @@ def read(path, default=None):
         return default
 
 
+def mended(path):
+    # reviewers sometimes close the template one bracket short: put it back, or set the file aside so the task goes out again
+    try:
+        text = Path(path).read_text()
+        json.loads(text)
+    except OSError:
+        return
+    except ValueError:
+        text = re.sub(r',(\s*"(?:shared|variants)"\s*:)', r"},\1", text, count=1)
+        try:
+            Path(path).write_text(json.dumps(json.loads(text), ensure_ascii=False))
+        except ValueError:
+            if time.time() - Path(path).stat().st_mtime > 60:  # younger may still be being written
+                Path(path).rename(Path(path).with_suffix(".bad.json"))
+
+
 def write(path, data):
     # whole or not at all: a run can be killed at any moment
     path = Path(path)
@@ -320,6 +336,7 @@ def ticket(s, kind, **more):
 def answer(s, kind, reviewer):
     """The reviewer's spec or verdict, or None while it is still to come."""
     folder, task = WORK / s["pid"], QUEUE / f"{kind}-{s['pid']}.json"
+    mended(folder / f"{kind}.json")
     got = read(folder / f"{kind}.json")
     waiting = read(task)
     alone = reviewer == "both" and not (waiting or {}).get("doubt") and time.time() - asked() > NOBODY and time.time() - s["at"][s["stage"]] > NOBODY
@@ -582,7 +599,7 @@ def text_problems(d):
     return out
 
 
-SOFT = {"HAT", "SCARF", "GLOVES", "PET_APPAREL", "SHIRT", "FACE_MASK"}  # never over 300 g for one
+SOFT = {"HAT", "SCARF", "GLOVES", "PET_APPAREL", "SHIRT", "FACE_MASK"}  # one never weighs 300 g
 
 
 def twins(drafts):
@@ -646,7 +663,7 @@ def build(s, reviewer):
                 del d["weight_g"]  # the supplier's own figure repeated
             else:
                 exact.setdefault(vid, []).append('"weight_g" needs "weight_source": the photo it was read from, or "estimate: <how>"')
-        if d.get("product_type") in SOFT and (v["kg"] or 0) > .3 and not d.get("weight_g"):
+        if d.get("product_type") in SOFT and (v["kg"] or 0) >= .3 and not d.get("weight_g"):
             exact.setdefault(vid, []).append(f'the supplier\'s {v["kg"]} kg is a package volume, not the weight of a soft item: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
         if (v["kg"] or 0) <= .01 and not (d.get("weight_g") and d.get("weight_source")):
             exact.setdefault(vid, []).append('the supplier gives no weight, or 10 g or less, a placeholder: put "weight_g" and "weight_source": "estimate: <how>" in the draft, and a `check`')
