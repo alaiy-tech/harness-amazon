@@ -74,6 +74,11 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 29 Dec | Amazon warning 18448 on 4 hats: hat type and material missing | Not asked for in the brief | `factory.py` fills the hat type from the title; the brief asks for the material |
 | 29 Dec | A build failed with "no such file" on all variants | `{built_main}` written inside a variant's own value, where it is not filled in | Said in `factory_brief.md` |
 | 29 Dec | In-use picture of a cat tunnel showed 20 small toys that don't ship | The maker's picture was of the big set | Look for extra items in every in-use picture; replaced by close-ups |
+| 30 Dec | One shared outline spoiled the zip loops of slim wallets, because each loop hangs differently | Share an outline only when loose parts lie the same way; otherwise keep each colour's own cutout and repair only the part that failed |
+| 30 Dec | Clearing grey slivers by colour ate the white print of a scarf | Remove thin leftovers by shape (open the mask, keep the largest piece), never by colour; back up the good version first |
+| 30 Dec | The cutout ate white print on satin scarves lying flat; an outline filled in afterwards had cut-off corners | `scripts/pale_cut.py`: only pale areas touching the photo's edge count as background; 4 good mains at the first try |
+| 30 Dec | "AirPods" in the search terms was refused by the preflight (trademark) | Never name a phone, earphone or card brand in the text: write "earphones" |
+| 30 Dec | A wallet with brand letters or a famous bag's shape was only noticed after its photos were cleaned | Look at the overview sheet first and drop before any cutout: 9 of 14 products were dropped this way at almost no cost |
 
 ## Using less Claude, with better output
 Measured on 29 Dec over one session with 40 review subagents:
