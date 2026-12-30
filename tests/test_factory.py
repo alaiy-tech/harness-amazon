@@ -231,8 +231,7 @@ def test_held_products_get_no_more_and_three_stop_the_batch(world, monkeypatch):
     assert s["stage"] == "held" and s["variants"]["p2a"]["s"] == "held" and s["variants"]["p2b"]["s"] == "live"
     assert factory.state("p3")["stage"] == "done" and not factory.meta("29")["stopped"]
     factory.save(factory.state("p5") | {"stage": "ready"})
-    assert factory.send("29", force=True) == 0  # same search term as the held product: waits
-    assert not factory.source("29") and "holds" in factory.meta("29")["supply"]
+    assert factory.send("29", force=True) == 0  # titled like the held product: waits
     world.listings |= {v: world.listings["p2a"] for v in ("p3a", "p4a")}
     for pid in ("p3", "p4"):
         factory.save(factory.state(pid) | {"stage": "sent", "read_at": 0, "variants": {pid + "a": {"s": "sent"}, pid + "b": {"s": "live"}}})
@@ -251,7 +250,7 @@ def test_a_hold_that_ended_in_a_removal_frees_its_term(world):
     factory.readback("29")
     s = factory.state("box2")
     assert s["stage"] == "sent" and s["variants"][ids[0]]["s"] == "failed" and s["variants"][ids[1]]["s"] == "sent"
-    assert not factory.held_terms("29")
+    assert not factory.held_like("29")(factory.state("box2"))
 
 
 def test_a_title_a_few_characters_over_is_cut_at_a_word():
@@ -717,3 +716,11 @@ def test_a_new_kind_goes_out_as_one_product_until_one_is_live(monkeypatch):
     assert factory.first_of_kind("29", ready[1:]) == []
     ready[0] |= {"stage": "done", "variants": {"v": {"s": "live"}}}
     assert len(factory.first_of_kind("29", ready[1:])) == 2
+
+
+def test_a_hold_keeps_back_like_titles_not_the_whole_term(monkeypatch):
+    words = {"h": {"running", "waist", "belt", "pouch"}, "near": {"running", "waist", "belt", "bag"}, "far": {"leather", "phone", "case", "belt"}}
+    monkeypatch.setattr(factory, "products", lambda batch: [{"pid": "h", "stage": "held"}])
+    monkeypatch.setattr(factory, "title_words", lambda s: words[s["pid"]])
+    like = factory.held_like("29")
+    assert like({"pid": "near"}) and not like({"pid": "far"})

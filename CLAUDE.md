@@ -155,7 +155,7 @@ Every step is saved in `runs/batch/<product>/state.json`: after a kill or restar
 - `live` counts only listings Amazon marks buyable, which follows the send by minutes to hours; `on_amazon` has an ASIN.
 - `stopped` is set by the hold and stop rules (3 products held and over 5%, a hold over 48 hours, an Amazon code back after
   its fix, the bets store or photo spend failing): report it to the user; `factory.py resume <batch>` only after a person decides.
-  `supply: exhausted`: add terms. A held product's search term is paused until the hold clears.
+  `supply: exhausted`: add terms. While a hold lasts, only products titled like the held one are kept back, not its whole search term (the user, 30 Dec 2026).
 - `factory.py sample <batch>` lists 20 sent products for the Sonnet check. Commit the ledger after each session.
 ## One-call review (tested 29 Dec 2026, used only when asked for)
 `scripts/review_one.py review <product id>`: the script cleans the photos, one OpenRouter call (`harness/onecall.py`, Haiku 5.5,
