@@ -208,3 +208,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | a weight placeholder passed as text crashed the check. | weights in `per` are numbers. |
 | 30 Dec | (Token saving) One look per product costs more than needed | write five products in one script and view their previews in one picture; one look instead of five. |
 | 30 Dec | (Token and machine saving) Half of the sourced products were dropped only after the slow photo cleaning: brand copies, watermarks, hands and stands | Run `scripts/prescreen.py <out.jpg> <batch>...` after each sourcing round: three pictures show 90 products; drop the bad ones before cleaning |
+| 30 Dec | Cutting a flat, printed cloth from a pale table gave holes in 15 of 17 colours (the print and the table have the same tones) | A flat square cloth: give its four corners to `scripts/flatten_square.py`, no cutting at all. 17 good mains in one go |
+| 30 Dec | A pale item on a dark table kept bits of table; removing the dark pixels also ate the grey and green colours | Remove dark pixels only for colours clearly lighter than the table, skip the others |
+| 30 Dec | The cutout dropped one of two beads on a clasp | Compare every main with the supplier's photo for small parts (beads, rings, tassels); a clean photo of the same colour on white beats any repair |
+| 30 Dec | The title said cotton and linen, the supplier's own table says polyester and rayon | Read the fabric line in the description images before writing the material |
