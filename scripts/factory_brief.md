@@ -124,6 +124,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   (`[{"photo": "{built_main}", "count": 1, "name": "<what it is>"}]`: exactly what the buyer gets). `crop` (optional, any
   image): `[left, top, right, bottom]` fractions; never cut through the product: leave a clear margin on every side, and give photos with one layout one crop wide enough for all. Never the same photo or view twice, never
   a photo showing only another variant except as `inuse` with `shown_in`.
+- An in-use photo used by more than one variant always gets `shown_in` naming the colour or letter actually in it (the other variants show it too).
   A chain, wrist loop or strap sticking out is no reason to skip it. Thin chain or loop: `"photo": "{built_main}", "body": "auto"`, and the arrows
   span only the product. Wide strap beside the product: `"photo": "{photo}", "body": "{body}"` with each variant's `body` read off its photo: [left,
   top, right, bottom] of the product without the strap, as fractions of the picture.
