@@ -202,3 +202,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - Two pieces in the photo of a one-piece option are never a "pack of 2": the supplier would ship one. Show one alone, or leave the variant out.
 - Assorted packs sold by weight (buttons, badges, charms) are factory leftovers: zoom in for stamped brand names. One found drops the product.
 - `main` takes only mode, crop, inpaint and fill.
+- `{built_main}` works only inside template.images, never inside a variant value. A set gets one "box" item naming everything in it, not the same photo once per piece.
