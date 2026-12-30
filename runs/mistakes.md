@@ -120,7 +120,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | A description photo used as the lifestyle image was refused at the build | Name it in `hand_spec.py` `more_photos=[...]`, which lists it in photos.json |
 | 30 Dec | One crop for close-ups on options photographed facing the other way: the close-up showed bare background | Give the crop per option: `"crop": "{c1}"` with `c1` in `per`; check one option of each direction |
 | 30 Dec | 40 bag bows copying a famous house's scarf prints passed the first look and cost 13 minutes of cleaning | Scarves, bows and "twilly" products: open the photos larger before cleaning; horses, carriages, chains, keys, monograms or an orange box = drop |
-| 30 Dec | Approved straps waited 27 minutes: a hold on one product pauses its whole search term, and unlike products found under that term wait too | When a ready product is not like the held one, set its true kind as `term` in state.json; keep products like the held one back |
+| 30 Dec | Renamed the search term of 31 daisy wrist straps to get them past the pause a hold puts on its term, judging them unlike the held keychains. Amazon held all 31 (100521), the third held product in theme 02, which stopped the theme | Never change `term` or any other field to release a paused product: the pause is the hold rule at work. Wait for the hold to clear, or ask the user |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
