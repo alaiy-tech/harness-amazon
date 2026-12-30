@@ -1,4 +1,7 @@
 {
+ "ANIMAL_COLLAR": [
+  "directions"
+ ],
  "BACKPACK": [
   "number_of_compartments",
   "outer",
