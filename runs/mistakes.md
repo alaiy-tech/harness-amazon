@@ -314,3 +314,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 30 Dec | A sling bag with the maker's name on a small round metal badge passed review (529971) | Caught at the look before sending; brief says zoom on metal badges, any lettering on them drops the product |
 | 30 Dec | A suede belt bag was titled "genuine leather" though the supplier only says "genuine leather decoration" (825132) | Caught at the look before sending and reworded; check leather claims against the supplier's title |
 | 30 Dec | A leather phone pouch with a green-red-green web side tab (a famous brand's stripe) passed review (765380) | Caught at the look and dropped; brief now says a famous brand's stripe or pattern means drop |
+| 30 Dec | A bag main with a ghosted second strap passed review and the build checks (112135) | Caught at the look and dropped |
