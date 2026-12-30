@@ -145,6 +145,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Black rubber oval or triangle on a waist bag read as a logo | It is the earphone port | brief says so |
 | 30 Dec 2026 | Warning 18448 on 22 waist bags and caps (water resistance, hat form missing) | Reviewers never fill optional details | code: the factory fills both |
 | 30 Dec 2026 | A 3-design canvas listed as a set in the supplier's title; one design ships | Supplier title trusted over the options | look: options and weights decide the count |
+| 30 Dec 2026 | A long "What's in the box" caption ran off the image | Drawn on one line at a fixed size | code: the caption wraps and shrinks |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
