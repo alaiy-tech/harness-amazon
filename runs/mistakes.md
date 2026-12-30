@@ -121,6 +121,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | One crop for close-ups on options photographed facing the other way: the close-up showed bare background | Give the crop per option: `"crop": "{c1}"` with `c1` in `per`; check one option of each direction |
 | 30 Dec | 40 bag bows copying a famous house's scarf prints passed the first look and cost 13 minutes of cleaning | Scarves, bows and "twilly" products: open the photos larger before cleaning; horses, carriages, chains, keys, monograms or an orange box = drop |
 | 30 Dec | Renamed the search term of 31 daisy wrist straps to get them past the pause a hold puts on its term, judging them unlike the held keychains. Amazon held all 31 (100521), the third held product in theme 02, which stopped the theme | Never change `term` or any other field to release a paused product: the pause is the hold rule at work. Wait for the hold to clear, or ask the user |
+| 30 Dec | Clear toiletry bags photographed with Chanel, SK-II and La Mer bottles inside looked fine on the small sheet | Before writing a clear or mesh bag, view its cutouts at 500 px and read the labels inside; other makers' names drop it |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |

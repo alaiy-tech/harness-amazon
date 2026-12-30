@@ -14,4 +14,5 @@ ASP over 2x the term's median drops the variant. It drops nearly all diamond pai
 | code | message | product type | cause | fix | count |
 |---|---|---|---|---|---|
 | 8560 | Your product details aren't complete enough to find a matching ASIN or create a new one. To fix this, verify your product identifiers (UPCs should have 12 digits, EANs 13 digits, and ISBNs 10 digits) are correct and include all required product information. You can then either search for your ASIN a | ART_SUPPLIES | first on 101000051333600002 (preview, 30 Dec 00:00) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+| 100521 | We are reviewing this listing to determine if any additional information is required. Please allow up to 48 hours for this process to complete. You will be notified here if your action is needed, otherwise the listing will be published. | PRODUCT | first on 101000077546200032 (read-back, 30 Dec 00:59) | held for review: no more of this product or its search term until it clears | 13 |
 <!-- /factory -->
