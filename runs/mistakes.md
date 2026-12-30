@@ -320,3 +320,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 30 Dec | Bad cutouts (background behind handles, ragged edges) on knitted bags passed the build check (767739, 772121) | Caught at the look and dropped; theme 04 now skips knitted and cartoon bags |
 | 30 Dec | A hat and other background objects stayed in two bag mains after cutout (768928) | Caught at the look and dropped; main_ok does not catch this |
 | 30 Dec | Reviewer passed a strap with a brand-style check stripe (049798) | Dropped at the look; the brief already says so |
+| 30 Dec | A main that was a blurry fragment of a tiny source crop passed the build check (205857); a '10 pc/Pack' supplier title was listed as one piece (189346) | Caught at the look and dropped; open: code check for tiny source crops and pack counts in supplier titles |
