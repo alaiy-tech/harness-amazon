@@ -877,6 +877,8 @@ def build(s, reviewer):
         if len(d["description"]) > 1100:
             d["description"] = d["description"][:1100].rsplit(". ", 1)[0] + "."
         d["title"] = shorter(d["title"])
+        said = set(re.findall(r"\w+", d["title"].lower()))  # search words the title has add nothing
+        d["keywords"] = " ".join(w for w in d["keywords"].split() if w.lower().strip(",.;") not in said) or d["keywords"]
         while len(d["keywords"].encode()) >= 250:
             d["keywords"] = d["keywords"].rsplit(" ", 1)[0]
     write(folder / "drafts.json", drafts)
