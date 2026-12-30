@@ -39,6 +39,7 @@ Photos you may use: only paths listed in product.json (never a numbered original
 and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
 a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Colour and subject names follow the supplier's option name (translated, tidied), checked against the photo: a tinted photo makes black look purple, and a "Bulldog" patch is not a cat. A photo whose tint hides the true colour: drop the variant.
+- A sports maker's slogan printed on it ("Just do it", "Basketball never stops", "Impossible is nothing") counts as a brand: drop.
 - A clear or thin product with another maker's logo showing through from inside or behind: drop that variant.
 - Check that the JSON closes `template` before `"shared"`.
 - A variant with empty `options`: the supplier gave no names, and its first photo alone says what it is. Name its colour, design and count only from that
