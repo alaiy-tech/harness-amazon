@@ -316,3 +316,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 30 Dec | A leather phone pouch with a green-red-green web side tab (a famous brand's stripe) passed review (765380) | Caught at the look and dropped; brief now says a famous brand's stripe or pattern means drop |
 | 30 Dec | A bag main with a ghosted second strap passed review and the build checks (112135) | Caught at the look and dropped |
 | 30 Dec | Close-up (features) crops of ring toys cut the product and kept a stray size mark (589371); a measuring line stayed on a main (021611) | Caught at the look; dropped the product and that variant |
+| 30 Dec | A reviewer put one supplier size (18 cm) on mini, S and M variants, and a grey-background main passed the build check (022306) | Dropped at the look; brief now says never share one size figure across sizes |

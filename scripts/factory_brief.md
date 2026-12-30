@@ -209,3 +209,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 A round ringed hole with a cross or slot on a pouch or waist bag is an earphone cable port, not a logo or emblem.
 A badge or patch with a name on it is a maker's name: drop. Generic words only (Sport, Best Fashion, Outdoor) are fine.
 A famous brand's stripe or pattern (green-red-green or red-green web tab, check plaid, monogram) means drop, even with no name.
+Never give different sizes (mini, S, M) the same size figure: if only one is stated, leave the size out for the others, and don't list sizes you can't state.
