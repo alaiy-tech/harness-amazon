@@ -178,6 +178,9 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | The reviewer dropped 34 good rolls whose own photo was refused for a Chinese label beside the product | the cleaning drops the whole photo, so the reviewer never sees the clean part | the original is still in `work/<variant id>/01.jpg`: crop the roll out, enlarge it three times (smooth edges), save it in the product's `clean/`, hand the spec in as `mine.json` |
 | 30 Dec 2026 | Pink, lilac and light grey phone pouches lost their fronts in the cutout | mode `cutout` on a pale product against a near-white photo | one line in the brief: mode `pad`. A code fix (putting back what stands out from the backdrop) was tried and taken out: it filled the gaps of a good roll photo |
 | 30 Dec 2026 | Theme 04 fetched skirts, underwear, a watch box and shower filters | the term "waist pack" reads as clothing at the supplier | term removed; tighter ones in. Look at the covers before photos are cleaned |
+| 30 Dec 2026 | 76 new search terms for themes 10 and 26 were never searched for two hours | once a theme was marked "exhausted", terms added later did not wake it | `has_supply`: a term not searched yet starts it again; test added |
+| 30 Dec 2026 | Variants lost their only own photo because of a Chinese label printed beside the product | the cleaning step called it "Chinese on the product" and dropped the photo | `photos.beside` cuts the label off when the cut runs through plain backdrop only; refused photos that touch the product stay refused; tests added |
+| 30 Dec 2026 | A corrected main was not used after a hand fix | the saved spec already has `shared` written out per variant, so editing `shared` changes nothing | edit `variants[...]`, not `shared`, when starting from a saved spec.json |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:

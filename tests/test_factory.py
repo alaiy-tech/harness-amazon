@@ -383,6 +383,14 @@ def test_price_line(tmp_path, monkeypatch):
     assert factory.line("10", "box") == 400
 
 
+def test_new_terms_start_an_exhausted_batch_again(world):
+    while factory.source("29"):
+        pass
+    assert not factory.has_supply("29")
+    factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box", "lamp"], "wide": ["basket"]}}))
+    assert factory.has_supply("29")
+
+
 def test_source_passes_over_another_computers_products(world, monkeypatch):
     monkeypatch.setattr(factory.claims, "taken", lambda ids: {"box2": {}} if "box2" in ids else {})
     factory.source("29")

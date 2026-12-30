@@ -853,6 +853,12 @@ STEP = {"sourced": photograph, "photographed": spec, "specced": build, "checked"
 
 # ---- sourcing
 
+def has_supply(batch):
+    # "exhausted" holds only for the terms searched so far: ones added to rules/factory.json since then start it again
+    c, m = config(batch), meta(batch)
+    return not m["supply"].startswith("exhausted") or any(t not in m["terms"] for t in [*c["terms"], *c["wide"]])
+
+
 def source(batch):
     c, m = config(batch), meta(batch)
     held = held_terms(batch)
@@ -1255,7 +1261,7 @@ def run(batches, reviewer="both", workers=3, group=100):
                 idle = not any(s["stage"] in ("sourced", "specced") for s in open_)
                 for slot in range(SENDS):
                     start((b, "send", slot), senders, send, b, group, idle and not open_)
-                if len(open_) < AHEAD and listed < config(b)["target"] and not m["supply"].startswith("exhausted"):
+                if len(open_) < AHEAD and listed < config(b)["target"] and has_supply(b):
                     start(("all", "source"), jobs, source, b)
         for s in to_clean({b: [] if meta(b)["stopped"] else products(b) for b in batches}, busy, workers):
             start(s["pid"], pool, advance, s["pid"], reviewer)
