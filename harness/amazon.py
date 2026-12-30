@@ -214,7 +214,18 @@ def listing_attributes(sku, draft, brand_name, asp, image_urls):
     }
     for name, values in (draft.get("extra") or {}).items():
         a[name] = [{**v, "marketplace_id": IN} for v in values]
+    if draft.get("product_type") == "WALLPAPER" and (area := _area(a.get("item_length_width"))):  # Amazon takes no other unit (90244)
+        a["unit_count"] = [{"value": round(area * unit_of(sku)[1], 3), "type": {"value": "square metre", "language_tag": "en_IN"}, "marketplace_id": IN}]
     return a
+
+
+def _area(sizes):
+    metres = {"millimeters": .001, "centimeters": .01, "meters": 1}
+    try:
+        sides = [float(sizes[0][k]["value"]) * metres[sizes[0][k]["unit"]] for k in ("length", "width")]
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+    return sides[0] * sides[1]
 
 
 def orders_since(after):
