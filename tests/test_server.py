@@ -170,13 +170,15 @@ def test_list_bets_refuses_a_product_another_laptop_holds(store):
 
 
 def test_list_gate_refuses_few_images_chinese_and_brands(monkeypatch):
-    seen = {"a": "25 cm", "b": "ok", "c": "ok", "d": "不锈钢", "e": "Pikachu"}
+    seen = {"a": "25 cm", "b": "ok", "c": "ok", "d": "不锈钢", "e": "Pikachu", "x/size.jpg": "山", "x/main.jpg": "山"}
     monkeypatch.setattr(server.chinese, "prefetch", lambda paths: None)
     monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [{"text": seen[p]}])
     assert server._unclean(["a", "b", "c"], DRAFT) is None
     assert "at least 3" in server._unclean(["a", "b", "b"], DRAFT)
     assert "Chinese" in server._unclean(["a", "b", "d"], DRAFT)
     assert "brand" in server._unclean(["a", "b", "e"], DRAFT)
+    assert server._unclean(["a", "b", "x/size.jpg"], DRAFT) is None  # a buckle on our own drawing
+    assert "Chinese" in server._unclean(["a", "b", "x/main.jpg"], DRAFT)
 
 
 def test_listings_carry_their_approved_batch(store):
