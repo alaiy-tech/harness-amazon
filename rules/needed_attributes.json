@@ -14,7 +14,8 @@
   "target_gender"
  ],
  "HAT": [
-  "care_instructions"
+  "care_instructions",
+  "style"
  ],
  "PET_APPAREL": [
   "style"
