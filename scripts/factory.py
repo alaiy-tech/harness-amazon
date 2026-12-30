@@ -525,7 +525,7 @@ def inside(box, crop):
 
 
 # sentences that tell a shopper nothing; reviewers add them to reach the length
-FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|sold) as one (unit|piece)|available in (several|many|multiple) colou?rs|^the photos show", re.I)
+FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|sold) as one (unit|piece)|available in (several|many|multiple) colou?rs|^the photos show|before (you )?order(ing)?\b", re.I)
 
 
 def complete(s, got):
