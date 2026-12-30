@@ -20,6 +20,8 @@ Don't open the photos one by one: only the one or two where a mark, a brand or a
 
 Theme 21 is all pet toys and mats, for dogs as well as cats, whatever its name says: never drop a pet toy there as off theme.
 
+A clear, see-through or very light product on a white photo: main mode pad, never cutout (the cut eats it).
+
 Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character, smiley face print, a mesh bath or shower tote with handles (Amazon holds them) or Chinese text printed on the
 product itself or its packaging (when only some variants have it, as in a set of patches or stickers, drop those variants and list the rest); needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
 worn; a copy of a famous design; no usable photo of the product at all; not a kind of the theme or a neighbouring kind. Never for low

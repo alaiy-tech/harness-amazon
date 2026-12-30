@@ -9,6 +9,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 ## Images
 | Date | What went wrong | Cause | Prevented by |
 |---|---|---|---|
+| 30 Dec | Cutouts tore clear and very light products (resin letters, pale scarves, a pink rubber ball) | the background cut eats see-through or white areas | on a white photo use pad, not cutout; look at every main |
 | 30 Dec | Reviewers dropped dog toys in theme 21 as off theme | the theme is named Cat scratch mats but holds all pet toys | the brief says so |
 | 30 Dec | Size arrows added to 14 wallet sets spanned the wrong side or a tilted product, and 4 sets passed my look (caught by the reviewer before sending) | The figure was given as width without looking at which way the main lies | no arrow unless the main is straight and wider than tall; give dims as text only |
 | 30 Dec | Reviewers started on tasks queued before a code upgrade and wrote nothing (about 300,000 tokens) | Old tasks lacked product.json, which the new brief reads first | after a factory code change, clear queued spec tasks so they are written again |
