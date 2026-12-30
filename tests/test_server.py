@@ -170,9 +170,10 @@ def test_list_bets_refuses_a_product_another_laptop_holds(store):
 
 
 def test_list_gate_refuses_few_images_chinese_and_brands(monkeypatch):
-    seen = {"a": "25 cm", "b": "ok", "c": "ok", "d": "不锈钢", "e": "Pikachu", "x/size.jpg": "山", "x/main.jpg": "山"}
+    seen = {"a": "25 cm", "b": "ok", "c": "ok", "d": "不锈钢", "e": "Pikachu", "f": "·馨", "x/size.jpg": "山", "x/main.jpg": "山"}
     monkeypatch.setattr(server.chinese, "prefetch", lambda paths: None)
-    monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [{"text": seen[p]}])
+    monkeypatch.setattr(server.chinese, "read", lambda p, min_score=0.7: [{"text": seen[p], "score": 0.6 if p == "f" else 0.95}])
+    assert server._unclean(["a", "b", "f"], DRAFT) is None  # a snowflake in a print
     assert server._unclean(["a", "b", "c"], DRAFT) is None
     assert "at least 3" in server._unclean(["a", "b", "b"], DRAFT)
     assert "Chinese" in server._unclean(["a", "b", "d"], DRAFT)

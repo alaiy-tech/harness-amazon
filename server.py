@@ -733,8 +733,9 @@ def _unclean(paths, draft):
     if len(set(paths)) < MIN_LIST_PHOTOS:
         return f"{len(set(paths))} images: at least {MIN_LIST_PHOTOS} are needed"
     chinese.prefetch(paths)
-    # on our own size image a height arrow reads as 中 and a buckle as 山: one lone character there is not text (the main is read too)
-    found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5) if not (len(t["text"]) == 1 and Path(p).name == "size.jpg")]
+    # one lone character read without confidence is a snowflake or a curl in a print, and on our own size image an arrow or a buckle: not text
+    lone = lambda t, p: len(chinese.HAN.findall(t["text"])) == 1 and len(t["text"]) < 3 and (t.get("score", 1) < 0.9 or Path(p).name == "size.jpg")
+    found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5) if not lone(t, p)]
     words = " ".join([draft["title"], *draft["bullets"], draft["description"], draft["keywords"]])
     if any(map(chinese.HAN.search, [*found, words])):
         return "Chinese text in the images or the listing"
