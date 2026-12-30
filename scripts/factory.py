@@ -526,6 +526,8 @@ def complete(s, got):
     extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
     if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):
         extra["item_dimensions"] = size
+    if t["draft"].get("product_type") and "inner" not in extra and "inner" in amazon.missing(t["draft"]["product_type"], extra):  # lining: suppliers rarely name it, so stay generic
+        extra["inner"] = [{"material": "Synthetic"}]
     for k, sub in (("outer", "material"), ("inner", "material"), ("closure", "type"), ("size_info", "display_name")):  # plain text here gets a bare "InvalidInput"
         for x in extra.get(k) or []:
             if isinstance(x.get(sub), str):
