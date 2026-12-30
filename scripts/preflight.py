@@ -4,7 +4,7 @@
 import json, sys
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent)]
-import batch, server
+import batch, factory, server
 from PIL import Image
 from harness import images
 
@@ -13,6 +13,10 @@ for pid in sys.argv[1:]:
     trial = batch.WORK / pid / "spec.try.json"
     path = trial if trial.exists() else trial.with_name("spec.json")
     spec = json.loads(path.read_text())
+    clean = {p for v in json.loads((batch.WORK / pid / "photos.json").read_text()) for p in v["photos"]}
+    if wrong := factory.shape(spec, list(spec["variants"]), clean):  # the factory's own check, before it builds
+        print(pid, "spec:", wrong)
+        continue
     vid = max(spec["variants"], key=lambda v: len(json.dumps(spec["variants"][v])))  # the longest text: a title over 150 shows here
     spec["template"] = {"notes": "", "photo_notes": ""} | spec["template"]  # the factory fills these in
     try:

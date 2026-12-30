@@ -148,3 +148,5 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Trimming the display rod off 28 scarf photos left jagged, stepped top edges; found on the preview sheet before sending | Cut the whole top straight just below the rod, never remove rows by column range |
 | 30 Dec | Scarves on a hanger with a basket and cup beside them were nearly dropped | Blank everything above the scarf, remove the wood colour, keep the largest shape: 12 of 13 were usable |
 | 30 Dec | Tasselled sheer scarves fail the ragged edge check after all the cutout work | Drop tasselled sheer scarves on busy backgrounds at the first look, before cleaning |
+| 30 Dec | Amazon read a mannequin (18185) into 3 of 20 scarf mains: the grey background left inside the neck loop looks like a neck | Whiten the inside of the loop before building; the three pictures were replaced |
+| 30 Dec | A photo used in a spec but not listed in photos.json passed the pre-check and was refused only after the queue wait | `preflight.py` now runs the factory's own spec check first |
