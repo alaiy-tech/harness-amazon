@@ -213,3 +213,4 @@ Never give different sizes (mini, S, M) the same size figure: if only one is sta
 - A main is the product alone on pure white. A photo with any background (grey, a table, a room, a framed scene) is never the main; cut it out or drop the variant. A smudge or blur where text was painted out: don't use that photo.
 - Weight is the packed parcel: a supplier figure that leaves nothing for packing is raised and marked as an estimate.
 - `variants` and `dropped` sit beside `template`, never inside it. A features image needs at least 2 items; without it add a box image so 3 images build.
+- A clear or open bag filled with things that do not ship is never a main. After a cutout, every part must be whole.
