@@ -150,3 +150,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Tasselled sheer scarves fail the ragged edge check after all the cutout work | Drop tasselled sheer scarves on busy backgrounds at the first look, before cleaning |
 | 30 Dec | Amazon read a mannequin (18185) into 3 of 20 scarf mains: the grey background left inside the neck loop looks like a neck | Whiten the inside of the loop before building; the three pictures were replaced |
 | 30 Dec | A photo used in a spec but not listed in photos.json passed the pre-check and was refused only after the queue wait | `preflight.py` now runs the factory's own spec check first |
+| 30 Dec | Chinese text on bank cards inside an in-use photo failed the pre-check after the text was written | Zoom in on cards and papers in in-use photos before choosing them |
+| 30 Dec | Photos kept a clipped word or decorative dots at the edge of the in-use picture | Start the crop below the lettering, or keep only the product and whiten the rest |
+| 30 Dec | Keeping only the largest shape cut the green top off a rope carrot, because the top was a separate piece | Compare the cutout with the photo; on a white photo, whiten the neighbours by hand instead |
+| 30 Dec | Saving: one empty wallet photo recoloured to the other colours replaces a cutout per colour | Use it for plain parts only and say "recoloured" in the notes |
