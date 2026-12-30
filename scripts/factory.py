@@ -529,7 +529,7 @@ FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|
 
 
 # a listing's text speaks of the product, not of its photos: reviewers send these back every time
-SEEN_IN = re.compile(r"(?:,? (?:in )?the (?:colou?r|design|style|print|pattern))?,? (?:as )?(?:shown|seen|pictured) in (?:the |its )?(?:main |own )?(?:photos?|images?|pictures?)\b|,? as pictured\b", re.I)
+SEEN_IN = re.compile(r"(?:,? (?:and|or)(?: is)?)?(?:,? (?:in )?the (?:colou?r|design|style|print|pattern))?,? (?:as )?(?:shown|seen|pictured) in (?:the |its )?(?:main |own )?(?:photos?|images?|pictures?)\b|,? as pictured\b", re.I)
 
 
 def complete(s, got):
