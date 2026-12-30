@@ -135,7 +135,7 @@ def source(config):
             return
         with bets.locked():
             known = {v["id"]: v for v in server._kept()} | {v["id"]: v for v in kept}
-            server.LATEST.write_text(json.dumps({"kept": list(known.values())}, ensure_ascii=False))
+            server._save_kept({"kept": list(known.values())})
             total[0] += len(kept)
         made.append(pid)
         store.merge("tried", {"variants": {v["id"]: "sent" for v in kept}})

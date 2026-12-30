@@ -212,3 +212,6 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | A pale item on a dark table kept bits of table; removing the dark pixels also ate the grey and green colours | Remove dark pixels only for colours clearly lighter than the table, skip the others |
 | 30 Dec | The cutout dropped one of two beads on a clasp | Compare every main with the supplier's photo for small parts (beads, rings, tassels); a clean photo of the same colour on white beats any repair |
 | 30 Dec | The title said cotton and linen, the supplier's own table says polyester and rayon | Read the fabric line in the description images before writing the material |
+| 30 Dec | A preflight failed with a JSON error: it read `runs/latest-cheap.json` while the factory was writing it | The file is now written to a side file and swapped in whole; do the same for any file two processes share |
+| 30 Dec | The dimensions image was missing without a warning because `dims` was given as text | Give `dims` as a list of numbers; count the images in the preflight preview |
+| 30 Dec | A size image with width and height arrows on a draped scarf looked wrong | No size image for scarves shown draped: state the size in the box image instead |
