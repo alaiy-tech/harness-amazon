@@ -1,5 +1,6 @@
 # uv run python scripts/try_mains.py <pid> [mode]: cuts out every variant's own photo and puts them on one sheet, runs/batch/<pid>/try.jpg,
 # so a product whose mains can't work is dropped before a reviewer is paid for. Prints each variant's qa_main problems.
+import one_at_a_time  # noqa: F401
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))

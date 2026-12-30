@@ -190,3 +190,6 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | A draft fixed while the factory was building it was overwritten by the old build | `revive.py <id> redo` only once the stage reads "checked"; look at the built images again after it |
 | 30 Dec | A leftover command replaced the machine's `/dev/null`; repaired within a minute, nothing lost | Read a long command through before running it; no clean-up commands added "just in case" |
 | 30 Dec | Colour samples for recolouring landed on the hand or the table four times | Look at the photo at full size and place the sample box from it before the first run |
+| 30 Dec | The factory was killed for memory again: the preflight also loads the photo models, and ran beside `try_mains.py` | Both scripts now take turns by themselves (`scripts/one_at_a_time.py`) |
+| 30 Dec | Automatic cutout chopped the white ends off rugby balls and picked the wrong photo for ball packs | `scripts/round_cut.py` cuts any coloured round shape by its own outline; 27 clean mains in one run. Compare each main with the photo's real ends |
+| 30 Dec | A photo of one ball used for packs of 3, 5 and 10 was refused at build | Give every fixed in-use photo a "shown in" note when the listing has more than one version |

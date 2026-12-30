@@ -1,6 +1,7 @@
 # uv run python scripts/preflight.py <pid>...: builds one variant of each spec and asks Amazon's preview about it, so a wrong field is found
 # before the whole product is built. Lists nothing. Reads spec.try.json when there is one, and renames it to spec.json only when it passes:
 # the factory builds a spec.json at once, in the same folders. The images are on runs/batch/preflight.jpg.
+import one_at_a_time  # noqa: F401
 import json, sys
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent)]
