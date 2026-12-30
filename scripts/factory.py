@@ -486,7 +486,7 @@ def verdict(s, reviewer):
     drafts = read(folder / "drafts.json")
     if got.get("usd") is not None:  # the OpenRouter reviewer is shown 300 characters of the description: "it ends mid-sentence" is not a fault
         cut = {vid for vid, why in (got.get("redo") or {}).items() if re.search(r"description.{0,80}(mid-sentence|cut off|truncat|incomplete|unfinished)", str(why), re.I | re.S)}
-        got = {**got, "redo": {v: w for v, w in got["redo"].items() if v not in cut}, "ok": [*(got.get("ok") or []), *cut]}
+        got = {**got, "redo": {v: w for v, w in (got.get("redo") or {}).items() if v not in cut}, "ok": [*(got.get("ok") or []), *cut]}
     redo = {vid: why for vid, why in (got.get("redo") or {}).items() if vid in drafts} if s["fixes"] < FIXES else {}
     for vid, why in {**(got.get("redo") or {}), **(got.get("drop") or {})}.items():
         if vid not in redo and drafts.pop(vid, None):
