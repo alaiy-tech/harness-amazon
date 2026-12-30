@@ -720,7 +720,9 @@ def _unclean(paths, draft):
         return f"{len(set(paths))} images: at least {MIN_LIST_PHOTOS} are needed"
     chinese.prefetch(paths)
     found = [t["text"] for p in paths for t in chinese.read(p, min_score=0.5)
-             if len(t["text"]) > 1 or t.get("score", 1) >= 0.8]  # one doubtful character is a zip or a print; the reviewer sees every image
+             if t.get("score", 1) >= (0.95 if draft.get("busy_texture") else 0.8 if len(t["text"]) == 1 else 0.5)]
+    # one doubtful character is a zip or a print; the reviewer sees every image. busy_texture: looked at, and its rows of
+    # stones or embossing read as characters (0.94 at most, real print 1.0)
     words = " ".join([draft["title"], *draft["bullets"], draft["description"], draft["keywords"]])
     if any(map(chinese.HAN.search, [*found, words])):
         return "Chinese text in the images or the listing"

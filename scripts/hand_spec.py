@@ -12,7 +12,7 @@ ALWAYS = {"KEYCHAIN": {"department": "Unisex", "target_gender": [{"value": "unis
 CM = lambda v: {"value": v, "unit": "centimeters"}
 
 
-def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, dims, images, main=None, per=None, skip=None, brand="BlueSailor", check=None, tried=(), more_photos=()):
+def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, dims, images, main=None, per=None, skip=None, brand="BlueSailor", check=None, tried=(), more_photos=(), busy_texture=False):
     assert len(set(names.values())) == len(names), "two options share a colour name: put the design in it"
     folder = Path(__file__).parent.parent / "runs" / "batch" / pid
     photos = json.loads((folder / "photos.json").read_text())
@@ -20,6 +20,8 @@ def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, d
     draft = {"brand": brand, "title": title, "bullets": bullets, "description": description, "keywords": keywords, "hsn": hsn, "product_type": ptype,
              "extra": {"color": TEXT("{color}"), "model_name": TEXT("Not Applicable"), "age_range_description": TEXT("Adult"),
                        "item_dimensions": [dict(zip(("length", "width", "height"), map(CM, dims)))]} | more}
+    if busy_texture:  # rhinestones, embossing: you looked, and the reads are not writing
+        draft["busy_texture"] = True
     variants, dropped = {}, {}
     for v in photos:
         n = v["id"][-2:]
