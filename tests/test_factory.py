@@ -667,3 +667,8 @@ def test_filler_sentences_are_left_out():
     got = {"variants": {}, "template": {"images": [], "draft": {"description": "A small nylon bag. Pick the colour that suits you, and check the photos for the exact shade. It holds a phone. Each bag ships as one unit."}}}
     factory.complete({"batch": "04"}, got)
     assert got["template"]["draft"]["description"] == "A small nylon bag. It holds a phone."
+
+
+def test_plain_shared_values_reach_every_variant():
+    spec = factory.merged({"shared": {"material": "Cotton", "red": {"color": "Red"}}, "variants": {"1": {"use": ["red"]}, "2": {"material": "Linen"}}, "template": {}})
+    assert spec["variants"] == {"1": {"material": "Cotton", "color": "Red"}, "2": {"material": "Linen"}}

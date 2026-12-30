@@ -253,10 +253,11 @@ def merged(spec, photos=()):
     """Values several variants share are written once under `shared` and named in a variant's `use`; photos may go by file name."""
     spec = full_paths(spec, {Path(p).name: p for p in photos})
     shared = (spec or {}).get("shared") or {}
+    plain = {k: x for k, x in shared.items() if not isinstance(x, dict)}  # written straight under `shared`: meant for every variant
     for vid, v in ((spec or {}).get("variants") or {}).items():
         names = v.pop("use", [])
-        base = {k: x for name in ([names] if isinstance(names, str) else names) for k, x in (shared.get(name) or {}).items()}
-        spec["variants"][vid] = base | v
+        base = {k: x for name in ([names] if isinstance(names, str) else names) for k, x in (shared.get(name) if isinstance(shared.get(name), dict) else {}).items()}
+        spec["variants"][vid] = plain | base | v
     return spread(spec)
 
 

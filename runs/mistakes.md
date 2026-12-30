@@ -281,3 +281,4 @@ After 02:15: 48,000 (4), 41,000 (3), 44,000 (6), 35,000 (6), 50,000 (3), 43,000 
 | 30 Dec | PET_FEEDER takes one `target_species`; two gave error 99016 | Give one species for a feeder |
 | 30 Dec | Theme 26 found nothing new for an hour with 77 fresh terms: one sourcing job runs at a time and the first batch in the list took every turn | `factory.run` gives the turn to the batch that waited longest |
 | 30 Dec | A reviewer gave `main.fill` as a box to paint white; it is a number, and all five builds crashed. My own prompt listed the field without saying so | The brief says what `fill` is |
+| 30 Dec | A reviewer wrote values straight under `shared` ("material": "Fabric") as my prompt told it to; they reached no variant and two builds failed on missing fields | `factory.merged` gives plain shared values to every variant |
