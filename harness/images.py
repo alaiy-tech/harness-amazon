@@ -68,10 +68,11 @@ def sheet(paths, tile=400, out=None):
     draw = ImageDraw.Draw(canvas)
     for i, p in enumerate(paths):
         im = _rgb(p)
+        cut = touches_edge(im)
         im.thumbnail((tile - 10, tile - 30))
         x, y = (i % cols) * tile, (i // cols) * tile
         canvas.paste(im, (x + 5, y + 25))
-        draw.text((x + 8, y + 5), f"{i + 1}  {Path(p).name}", fill="red")
+        draw.text((x + 8, y + 5), f"{i + 1}  {Path(p).name}" + ("  TOUCHES THE EDGE" if cut else ""), fill="red")
     out = str(out or Path(paths[0]).parent / "sheet.jpg")
     canvas.save(out, quality=85)
     return out
@@ -179,6 +180,39 @@ def _mend(rgba, src):
             part[grown, 3] = 255
             part[grown, :3] = np.asarray(src)[y0:y1, x0:x1][grown]
     return rgba
+
+
+def _background(rgb):
+    # a little inside the edge: some photos carry a thin frame line
+    y, x = rgb.shape[0] // 50, rgb.shape[1] // 50
+    border = np.concatenate([rgb[y], rgb[-1 - y], rgb[:, x], rgb[:, -1 - x]])
+    return border, np.median(border, axis=0)
+
+
+def cut_by_photo(mask):
+    # the product runs out of the picture (a strip corner to corner): it covers part of an edge. All of an edge, or most of two
+    # opposite ones alike, is a panel that fills its photo.
+    top, bottom, left, right = [float(side.mean()) for side in (mask[0], mask[-1], mask[:, 0], mask[:, -1])]
+    part = lambda x, other: 0.03 < x < 0.9 and not (min(x, other) > 0.5 and abs(x - other) < 0.05)
+    return part(top, bottom) or part(bottom, top) or part(left, right) or part(right, left)
+
+
+def touches_edge(photo):
+    # the supplier's photo itself cuts the product off, seen without the cutter; a busy background can't be judged this way
+    im = photo.convert("RGB")
+    im.thumbnail((500, 500))
+    a = np.asarray(im).astype(int)
+    border, plain = _background(a)
+    if (np.abs(border - plain).max(1) < 25).mean() < 0.4:
+        return False
+    # only the object in the middle counts: a prop, a label or a shadow at the side may run off the photo
+    import cv2
+    stands_out = cv2.morphologyEx((np.abs(a - plain).max(2) >= 30).astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7)))
+    parts = cv2.connectedComponents(stands_out)[1]
+    h, w = parts.shape
+    middle = np.bincount(parts[h // 4:-h // 4, w // 4:-w // 4].ravel(), minlength=2)
+    middle[0] = 0
+    return bool(middle.any() and cut_by_photo(parts == middle.argmax()))
 
 
 def _cutout(im):

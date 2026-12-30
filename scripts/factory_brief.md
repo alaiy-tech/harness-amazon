@@ -14,6 +14,7 @@ only what its problems need, keep only its `only_variants`. A task that carries 
 read the draft, look at the photos it doubts, drop what really shows a brand or character, and write the final spec
 with no `doubt`.
 Then Read every image in `hints.sheets`: tiles are numbered "n file name"; a variant's own photo is the first of its list.
+A photo marked TOUCHES THE EDGE probably cuts the product off: look, and if it does, never use it as the main (a crop can't bring the rest back), fine in use or for close-ups. If only a prop or shadow touches the edge, it can be used.
 
 Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character, smiley face print, a mesh bath or shower tote with handles (Amazon holds them) or Chinese text printed on the
 product itself or its packaging; needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is

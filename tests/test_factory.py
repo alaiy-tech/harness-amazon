@@ -15,7 +15,7 @@ SPEC = {"template": {"images": [], "draft": {"title": "BlueSailor Box", "bullets
 @pytest.fixture
 def world(tmp_path, monkeypatch, cloud):
     w = types.SimpleNamespace(sent=[], problems={}, listings={}, feed={})
-    for name in ("WORK", "META", "QUEUE", "CONFIG", "LEDGERS"):
+    for name in ("WORK", "META", "QUEUE", "CONFIG", "LEDGERS", "NEEDED"):
         monkeypatch.setattr(factory, name, tmp_path / name.lower())
     monkeypatch.setattr(factory, "HOLD_SENDS", tmp_path / "hold_sends")
     factory.LEDGERS.mkdir()
@@ -465,3 +465,21 @@ def test_no_word_three_times_in_a_title():
     assert factory.no_thrice("BLUETAILS Cat Feather Wand | Feather Head | Purple Feather") == "BLUETAILS Cat Feather Wand | Feather Head | Purple"
     assert factory.no_thrice("A Cat Toy | Cat Ball | Cat | 30 x 30 cm") == "A Cat Toy | Cat Ball | 30 x 30 cm"
     assert factory.no_thrice("Cat Mat for Sofa for Wall for Door | 60 x 60 cm") == "Cat Mat for Sofa for Wall for Door | 60 x 60 cm"
+
+
+def test_a_photo_that_cuts_the_product_off_is_marked():
+    from PIL import Image
+    whole, cut = Image.new("RGB", (400, 400), "white"), Image.new("RGB", (400, 400), "white")
+    whole.paste("navy", (100, 100, 300, 300))
+    cut.paste("navy", (100, 200, 300, 400))
+    assert factory.images.touches_edge(cut) and not factory.images.touches_edge(whole)
+    whole.paste("brown", (0, 0, 60, 400))  # a prop at the side is no reason
+    assert not factory.images.touches_edge(whole)
+
+
+def test_a_field_amazon_asked_for_is_in_the_next_reviewers_list(world, monkeypatch):
+    monkeypatch.setattr(factory.amazon, "_schema", lambda name: {"properties": {"capacity": {}}})
+    monkeypatch.setattr(factory, "shape_of", lambda prop: "shape")
+    factory.learn_needed("HANDBAG", {"a": "missing attributes: ['capacity', 'not_a_field']"})
+    assert factory.with_needed({"HANDBAG": {"style": "x"}, "HAT": {}}) == {"HANDBAG": {"style": "x", "capacity": "shape"}, "HAT": {}}
+    assert "HANDBAG" not in factory.with_needed({"HAT": {}})

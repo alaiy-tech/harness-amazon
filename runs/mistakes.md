@@ -44,6 +44,9 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 ## Fixed
 | Found | Mistake | Cause | Guard |
 |---|---|---|---|
+| 30 Dec | The new mark for photos that cut the product off fired on 22 of 74 first photos; nearly all showed a whole product | It judged the whole photo, so a prop or a label at the side counted | code + test: only the object in the middle counts (9 of 74 now), and the brief says to look before ruling the photo out |
+| 30 Dec | Blanking boxes clipped corners and straps of 4 wallets (caught at the look) | A square box laid over a slanted product | blank with a polygon that follows the product, or inpaint; look at every main at full size |
+| 30 Dec | Three hand-written specs sent back for descriptions of 864 to 890 characters | The text was written to about 850 before the colour and size were filled in | aim for 960 to 1,000 characters with the shortest colour name filled in |
 | 29 Dec | 62 of 77 approved theme 12 listings never went out, with "400 InvalidInput" and no field named | `standardized_values` of the colour sent as text, Amazon needs a list | `amazon.listing_attributes` makes it a list; test in `test_amazon.py` |
 | 29 Dec | That same 400 was taken for a passing fault for over an hour | One product had passed later, so nobody looked | Same 400 on two products: remove one field at a time in preview calls until it passes. It took about a minute |
 | 29 Dec | 13 listings reported as confirmed by Amazon when they were only sent | The bets store says `live` at sending, before Amazon answers | Only `amazon.listing(sku)` with an ASIN counts as confirmed, and `BUYABLE` as live |

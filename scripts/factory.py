@@ -45,6 +45,7 @@ QUEUE = WORK / "_queue"
 HOLD_SENDS = META / "hold_sends"  # while this file is there nothing is sent to Amazon
 CONFIG = ROOT / "rules/factory.json"
 BRIEF = ROOT / "scripts/factory_brief.md"
+NEEDED = ROOT / "rules/needed_attributes.json"  # product type: fields Amazon turned out to need
 LEDGERS = ROOT / "runs"
 THEMES = json.loads((ROOT / "rules/batches.json").read_text())
 HOLD = "100521"
@@ -195,6 +196,23 @@ def product_types(batch, term, title=""):
     return {name: known.get(name) or attributes_of(name) for name in best} | known
 
 
+def with_needed(types, passed=()):
+    # fields Amazon asked for only once the other values were in: learned from every theme's refusals, for these types and those that passed here
+    out = {k: dict(v) for k, v in types.items()}
+    for name, fields in (read(NEEDED) or {}).items():
+        if name in types or name in passed:
+            props = amazon._schema(name)["properties"]
+            out.setdefault(name, {}).update({a: shape_of(props[a]) for a in fields if a in props and a not in out.get(name, {})})
+    return out
+
+
+def learn_needed(ptype, problems):
+    found = {a for lack in re.findall(r"missing attributes: \[(.*?)\]", json.dumps(problems, ensure_ascii=False)) for a in re.findall(r"'([a-z_]+)'", lack)}
+    known = read(NEEDED) or {}
+    if ptype and found - set(known.get(ptype, [])):
+        write(NEEDED, dict(sorted((known | {ptype: sorted(found | set(known.get(ptype, [])))}).items())))
+
+
 def ticket(s, kind, **more):
     # for the claude reviewer; `queue` hands these out
     m = meta(s["batch"])
@@ -208,7 +226,7 @@ def ticket(s, kind, **more):
         write(folder / "hints.json", {
             "batch": s["batch"], "theme": THEMES[s["batch"]], "term": s["term"], "variants_to_list": left(s),
             "sheets": [*sheets.values(), *[packet[k] for k in ("variants", "description") if packet.get(k)]],
-            "product_types": product_types(s["batch"], s["term"], read(folder / "packet.json").get("title", "")), "attributes_that_passed": m["examples"],
+            "product_types": with_needed(product_types(s["batch"], s["term"], read(folder / "packet.json").get("title", "")), m["examples"]), "attributes_that_passed": m["examples"],
             "amazon_fixes": [{"code": k.split(" ")[0], "product_type": k.split(" ")[-1], "message": c["message"]}
                              for k, c in m["codes"].items() if not k.startswith(HOLD)]})
     write(QUEUE / f"{kind}-{s['pid']}.json", {"kind": kind, "pid": s["pid"], "batch": s["batch"], "brief": str(BRIEF), "folder": str(folder),
@@ -258,6 +276,7 @@ def again(s, problems):
     folder = WORK / s["pid"]
     s["fixes"] += 1
     old = folder / f"spec.{s['fixes']}.json"
+    learn_needed((((read(folder / "spec.json") or {}).get("template") or {}).get("draft") or {}).get("product_type"), problems)
     if (folder / "spec.json").exists():
         (folder / "spec.json").replace(old)
     for name in ("verdict.json", "drafts.json"):
