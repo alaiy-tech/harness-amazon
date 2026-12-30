@@ -186,3 +186,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Wallets shown only in a hand were about to be dropped although one clean photo existed | `scripts/recolour_main.py` recolours the clean main to each colour's own photo (14 good mains from 2 products). Not for a colour whose stitching or gloss differs: skip that one |
 | 30 Dec | Painting the metal clasp by colour alone left it ragged | Mask metal parts by their exact rectangle |
 | 30 Dec | The same wallet came from two suppliers and was nearly written up twice | Compare with the last products of the search before writing; drop the second |
+| 30 Dec | A size image gave a wallet's width as 13 cm because the drawn arrow also spanned its wrist strap (it is 10.5 cm) | When a strap or chain sticks out sideways, use a box image instead of a size image |
+| 30 Dec | A draft fixed while the factory was building it was overwritten by the old build | `revive.py <id> redo` only once the stage reads "checked"; look at the built images again after it |
+| 30 Dec | A leftover command replaced the machine's `/dev/null`; repaired within a minute, nothing lost | Read a long command through before running it; no clean-up commands added "just in case" |
+| 30 Dec | Colour samples for recolouring landed on the hand or the table four times | Look at the photo at full size and place the sample box from it before the first run |
