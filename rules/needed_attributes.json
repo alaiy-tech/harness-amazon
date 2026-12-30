@@ -17,6 +17,10 @@
   "care_instructions",
   "style"
  ],
+ "KEYCHAIN": [
+  "size",
+  "theme"
+ ],
  "PET_APPAREL": [
   "style"
  ],
