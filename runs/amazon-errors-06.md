@@ -18,3 +18,9 @@ Our own gate: the size image's arrowhead reads as "中" on two bookmarks; listed
 02:30 UTC read-back of 523 live listings: 0 holds, 0 errors. list_feed works (262-item feed, no codes); a feed can outlast the 2 h
 background limit, and the listings it had saved stay live. Our own gate reads arrowheads and page icons as Chinese (142 refusals):
 retried without that image; where it was the main, set aside.
+
+<!-- factory -->
+| code | message | product type | cause | fix | count |
+|---|---|---|---|---|---|
+| 100521 | We are reviewing this listing to determine if any additional information is required. Please allow up to 48 hours for this process to complete. You will be notified here if your action is needed, otherwise the listing will be published. | PRODUCT | first on 101000000723500001 (read-back, 30 Dec 05:17) | held for review: no more of this product or its search term until it clears | 14 |
+<!-- /factory -->
