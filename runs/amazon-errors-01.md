@@ -5,3 +5,9 @@
 | 100521 | Under review, may need more information; catalogue item held up to 48 hours | PET_APPAREL | unknown. The "newborn" wording guess is wrong: 6 sweaters without it were held too. The first 4 cleared within about 1 hour | stop listing and report on any new hold; recheck at 24h | 10 |
 
 29 Dec 03:10 UTC: 700 live in batch 01 (54 products). Read-back of 692 new listings: all discoverable, 0 errors, 0 price mismatches, no open 100521 hold. One f258 variant (101000002213400011) fails our own listing code (TypeError), not an Amazon code. Paused on the parent's usage pacing.
+
+<!-- factory -->
+| code | message | product type | cause | fix | count |
+|---|---|---|---|---|---|
+| 8560 | Your product details aren't complete enough to find a matching ASIN or create a new one. To fix this, verify your product identifiers (UPCs should have 12 digits, EANs 13 digits, and ISBNs 10 digits) are correct and include all required product information. You can then either search for your ASIN a | PET_APPAREL | first on 101000046356300001 (preview, 30 Dec 05:41) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+<!-- /factory -->
