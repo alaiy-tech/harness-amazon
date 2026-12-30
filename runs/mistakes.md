@@ -174,6 +174,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Wood grain rolls had a grey photo block as main | mode `crop` used on a photo with a backdrop | one line in the brief; strips that touch the photo's edge are padded on white first, then cut out |
 | 30 Dec 2026 | Metal D-rings lacked clothing fields | bag hardware passes only under BODY_STRAP, which asks for them | `complete` in factory.py fills them |
 | 30 Dec 2026 | Theme 14 stopped itself: BLUEGEARS riding gloves refused (8560) a third time, in preview | the known refusal was only written down; the reviewer still chose BLUEGEARS | `no_exemption` in factory.py sets such a product aside before it is built, spec kept, tested. A person decides whether theme 14 restarts |
+| 30 Dec 2026 | Amazon hid the description of 6 dog polos (99300, promotional claims) after accepting them | cause not named by Amazon; the text spoke of ordering and of what is sold | rewritten and patched, accepted; recheck. Suspected wording is in the brief: keep ordering advice and "sold" out of descriptions |
+| 30 Dec 2026 | The reviewer dropped 34 good rolls whose own photo was refused for a Chinese label beside the product | the cleaning drops the whole photo, so the reviewer never sees the clean part | the original is still in `work/<variant id>/01.jpg`: crop the roll out, enlarge it three times (smooth edges), save it in the product's `clean/`, hand the spec in as `mine.json` |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
