@@ -17,7 +17,7 @@ SPEC = {"template": {"images": [], "draft": {"title": "BlueSailor Box", "bullets
 @pytest.fixture
 def world(tmp_path, monkeypatch, cloud):
     w = types.SimpleNamespace(sent=[], problems={}, listings={}, feed={})
-    for name in ("WORK", "META", "QUEUE", "CONFIG", "LEDGERS"):
+    for name in ("WORK", "META", "QUEUE", "CONFIG", "LEDGERS", "NEEDED"):
         monkeypatch.setattr(factory, name, tmp_path / name.lower())
     factory.LEDGERS.mkdir()
     factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"], "wide": ["basket"]}}))
@@ -677,3 +677,18 @@ def test_plain_shared_values_reach_every_variant():
 def test_an_estimated_volume_or_depth_leaves_the_size_image():
     assert not factory.size_guessed("storage volume in litres estimated from the size; depth 6 cm is estimated")
     assert factory.size_guessed("length 24 cm estimated from the photos")
+
+
+def test_a_photo_that_cuts_the_product_off_is_marked():
+    whole, cut = Image.new("RGB", (400, 400), "white"), Image.new("RGB", (400, 400), "white")
+    whole.paste("navy", (100, 100, 300, 300))
+    cut.paste("navy", (100, 200, 300, 400))
+    assert factory.images.touches_edge(cut) and not factory.images.touches_edge(whole)
+
+
+def test_a_field_amazon_asked_for_is_in_the_next_reviewers_list(world, monkeypatch):
+    monkeypatch.setattr(factory.amazon, "_schema", lambda name: {"properties": {"capacity": {}}})
+    monkeypatch.setattr(factory, "shape_of", lambda prop: "shape")
+    factory.learn_needed("HANDBAG", {"a": "missing attributes: ['capacity', 'not_a_field']"})
+    assert factory.with_needed({"HANDBAG": {"style": "x"}, "HAT": {}}) == {"HANDBAG": {"style": "x", "capacity": "shape"}, "HAT": {}}
+    assert "HANDBAG" not in factory.with_needed({"HAT": {}})

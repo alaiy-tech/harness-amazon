@@ -23,6 +23,15 @@ Every account, session and subagent follows these; where a section below differs
   after that. An error or a lost buy button starts the count again once put right. Targets count done listings; "accepted" or "sent" is not done.
 - **Log every mistake** (the user, 29 Dec 2026) in `runs/mistakes.md`: read it before a run, add each new one with what now prevents it (code or a
   test first, the brief second), and commit it. Keep lowering Claude tokens per listing while quality goes up; record what was measured there.
+- **Spend fewer Claude tokens** (the user, 30 Dec 2026). Measured over 3,217 listings: the supervising session was about 95% of the cost,
+  because it re-read about 264,000 tokens at every step. So, in every session:
+  1. Keep the supervising conversation short: compact it, or hand over to a fresh one, every 100 to 200 listings. `runs/batch` and `work` exist
+     only on the machine that runs the factory: send or finish what is ready there before moving to another machine.
+  2. Work in rounds, every 20 to 30 minutes: new products, finished images, approvals and posts in one go, not a step per alert.
+  3. Give each reviewer 5 or 6 products (30,000 to 45,000 tokens a product, against about 162,000 for one alone).
+  4. Photos that cut the product off are never the main; check before writing any text.
+  5. Look up every field Amazon needs for the product type before writing the text, those it asked for earlier included.
+  6. A new kind of product goes out as one product first; the rest once Amazon has cleared it.
 - **Theme owners**: account Alaiy works on 02, 05, 12, 13, 21 and 27 until each is complete (about 1,500 live). Others leave these six
   alone and add their own themes to this line before starting.
   The session on branch `claude/zen-ramanujan-z04pr6` works on 04, 10, 14, 18 and 26 (from 29 Dec 2026).

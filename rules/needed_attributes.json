@@ -1,0 +1,32 @@
+{
+ "BICYCLE_SEAT": [
+  "model_name",
+  "weight_capacity"
+ ],
+ "GLOVES": [
+  "glove_type",
+  "hand_orientation",
+  "water_resistance_level"
+ ],
+ "HANDBAG": [
+  "age_range_description",
+  "strap_type",
+  "target_gender"
+ ],
+ "PET_APPAREL": [
+  "style"
+ ],
+ "PET_FEEDER": [
+  "directions",
+  "specific_uses_for_product"
+ ],
+ "SPORT_ACTIVITY_GLOVE": [
+  "glove_type",
+  "hand_orientation",
+  "water_resistance_level"
+ ],
+ "VEHICLE_BAG": [
+  "model_name",
+  "weight_capacity"
+ ]
+}

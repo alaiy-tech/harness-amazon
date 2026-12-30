@@ -184,6 +184,15 @@ def cut_by_photo(mask):
     return part(top, bottom) or part(bottom, top) or part(left, right) or part(right, left)
 
 
+def touches_edge(photo):
+    # the supplier's photo itself cuts the product off, seen without the cutter; a busy background can't be judged this way
+    im = photo.convert("RGB")
+    im.thumbnail((500, 500))
+    a = np.asarray(im).astype(int)
+    border, plain = _background(a)
+    return bool((np.abs(border - plain).max(1) < 25).mean() >= 0.4 and cut_by_photo(np.abs(a - plain).max(2) >= 30))
+
+
 def _cutout(im):
     return _on_white(_cut_rgba(im))
 

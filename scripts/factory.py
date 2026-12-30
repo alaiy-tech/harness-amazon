@@ -44,6 +44,7 @@ META = WORK / "_factory"
 QUEUE = WORK / "_queue"
 CONFIG = ROOT / "rules/factory.json"
 BRIEF = ROOT / "scripts/factory_brief.md"
+NEEDED = ROOT / "rules/needed_attributes.json"  # product type: fields Amazon turned out to need
 LEDGERS = ROOT / "runs"
 THEMES = json.loads((ROOT / "rules/batches.json").read_text())
 HOLD = "100521"
@@ -204,6 +205,23 @@ def product_types(batch, term):
     return known
 
 
+def with_needed(types, passed=()):
+    # fields Amazon asked for only once the other values were in: learned from every theme's refusals, for these types and those that passed here
+    out = {k: dict(v) for k, v in types.items()}
+    for name, fields in (read(NEEDED) or {}).items():
+        if name in types or name in passed:
+            props = amazon._schema(name)["properties"]
+            out.setdefault(name, {}).update({a: shape_of(props[a]) for a in fields if a in props and a not in out.get(name, {})})
+    return out
+
+
+def learn_needed(ptype, problems):
+    found = {a for lack in re.findall(r"missing attributes: \[(.*?)\]", json.dumps(problems, ensure_ascii=False)) for a in re.findall(r"'([a-z_]+)'", lack)}
+    known = read(NEEDED) or {}
+    if ptype and found - set(known.get(ptype, [])):
+        write(NEEDED, dict(sorted((known | {ptype: sorted(found | set(known.get(ptype, [])))}).items())))
+
+
 _sold = {"at": 0, "titles": []}
 
 
@@ -233,9 +251,10 @@ def ruled_sheets(photos, folder, per=9, tile=520):
         for n, p in enumerate(part):
             x, y = n % 3 * tile, n // 3 * tile
             im = Image.open(p).convert("RGB")
+            cut = images.touches_edge(im)
             im.thumbnail((tile - 34, tile - 34))
             page.paste(im, (x + 26, y + 26))
-            draw.text((x + 26, y + 1), Path(p).name, fill="red")
+            draw.text((x + 26, y + 1), Path(p).name + ("  TOUCHES THE EDGE: not for a main" if cut else ""), fill="red")
             for k in range(11):
                 draw.text((x + 22 + k * im.width // 10, y + 13), str(k), fill="blue")
                 draw.text((x + 10, y + 20 + k * im.height // 10), str(k), fill="blue")
@@ -330,7 +349,7 @@ def ticket(s, kind, **more):
             "theme_leaves_out": config(s["batch"])["skip"],
             "we_already_sell": already_sold((packet.get("title") or "") + " " + s["term"]),
             "sheets": [*sheets, *[x for x in [packet["sheets"].get("description")] if x]],
-            "product_types": product_types(s["batch"], s["term"]), "attributes_that_passed": m["examples"],
+            "product_types": with_needed(product_types(s["batch"], s["term"]), m["examples"]), "attributes_that_passed": m["examples"],
             "amazon_fixes": [{"code": k.split(" ")[0], "product_type": k.split(" ")[-1], "message": c["message"]}
                              for k, c in m["codes"].items() if not k.startswith(HOLD)]})
     write(QUEUE / f"{kind}-{s['pid']}.json", {"kind": kind, "pid": s["pid"], "batch": s["batch"], "brief": str(BRIEF), "folder": str(folder),
@@ -381,6 +400,7 @@ def again(s, problems):
     folder = WORK / s["pid"]
     s["fixes"] += 1
     old = folder / f"spec.{s['fixes']}.json"
+    learn_needed((((read(folder / "spec.json") or {}).get("template") or {}).get("draft") or {}).get("product_type"), problems)
     if (folder / "spec.json").exists():
         (folder / "spec.json").replace(old)
     for name in ("verdict.json", "drafts.json"):

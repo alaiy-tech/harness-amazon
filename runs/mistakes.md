@@ -302,3 +302,10 @@ The figures above are each reviewer's context at its end, not all it processed. 
   save far more than cheaper reviews.
 - Fix rounds logged: 186. 69 for a main image that would not build, 52 for a missing Amazon field.
 - Variants lost to a build error: 321. In 232 the product touches the photo's edge, in 87 the cutout lost a part.
+
+## 30 Dec 2026: savings built in
+- Photos that cut the product off are marked on the reviewer's sheet (`images.touches_edge`). On 183 mains that had passed it marks 11, so it
+  warns and never drops a photo; a busy background can't be judged this way.
+- Fields Amazon asks for are kept per product type in `rules/needed_attributes.json` and shown to every later reviewer, all themes.
+- A phone pouch main with a torn corner got past the Haiku reviewer and the cutout check; seen by eye. Open: the check misses a light patch lost
+  on a light background, so every main is still looked at.
