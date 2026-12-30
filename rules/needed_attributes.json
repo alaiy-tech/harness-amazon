@@ -45,5 +45,8 @@
  "VEHICLE_BAG": [
   "model_name",
   "weight_capacity"
+ ],
+ "WALLPAPER": [
+  "theme"
  ]
 }
