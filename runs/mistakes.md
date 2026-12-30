@@ -158,4 +158,10 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Amazon 100470: one word more than twice in a title ("ball") | Count repeated words in the filled-in title, colour name included |
 | 30 Dec | A size arrow drawn on a toy photographed diagonally measured the wrong distance | Turn long products level before drawing the size |
 | 30 Dec | Scarves with white print lost the print in the cutout and were dropped at first look | `scripts/refill_print.py` puts the print back from the photo; try it before dropping |
+| 30 Dec | A wallet was written up as genuine leather though the supplier never says so | Leather only when a material field or size chart says it; else "faux leather" and a check note |
+| 30 Dec | Four wallets were approved before their built images had been looked at (all were fine) | Look at every built main first, approve second |
+| 30 Dec | A wallet's text said its strap unhooks; no photo shows it | Name only actions a photo or the supplier shows |
+| 30 Dec | A half cut "RFID" caption stayed at the edge of two in-use photos | Paint the corner white on white photos before use; look at the edges in the preflight sheet |
+| 30 Dec | Saving: main photos showing two wallets (open and closed) still gave a clean main: one outline of the closed one, lined up with each colour by its edges | Try this before dropping a product for "two items in the main" |
+| 30 Dec | Saving: one closed photo recoloured to the supplier's colour chart replaced three mains cluttered with cards and a phone | Plain parts only; compare with the chart and add a check note |
 | 30 Dec | Saving: colours photographed in one pose share one outline, so one mask cut out 33 neck gaiters | Compare two colours' outlines first (over 98% the same) |
