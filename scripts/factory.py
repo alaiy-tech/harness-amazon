@@ -504,6 +504,10 @@ def complete(s, got):
         for k, v in {"included_components": text("1 Pair of Gloves"), "hand_orientation": text("Left and Right"), "glove_type": text("Gloves"),
                      "water_resistance_level": [{"value": "not_water_resistant"}]}.items():
             t["draft"]["extra"].setdefault(k, v)
+    if t["draft"].get("product_type") == "BODY_STRAP":  # the type bag hooks and D-rings pass under; its clothing fields are asked for all the same
+        for k, v in {"fabric_type": "Not Applicable", "age_range_description": "Adult", "care_instructions": "Hand Wash Only", "department": "Unisex"}.items():
+            extra.setdefault(k, [{"value": v, "language_tag": "en_IN"}])
+        extra.setdefault("target_gender", [{"value": "unisex"}])
     if t["draft"].get("product_type") == "SHOES":
         t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
         t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
