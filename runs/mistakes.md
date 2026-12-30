@@ -331,3 +331,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 30 Dec | One pair of gloves priced on a 485 g supplier weight (Rs 1,755); leather label patches passed review on 2 glove products | supervisor checks priced weight per built set; brief: any sewn label patch is a maker's mark |
 | 30 Dec | open: TOUCHES THE EDGE fires when only a colour/size banner or backdrop reaches the frame, dropping good products (4 of 6 wall products in one batch) | to do: measure the edge after cropping banners, with a test |
 | 30 Dec | 8560 on a padded foam "bedside cushion" panel filed as STICKER_DECAL (theme 18); dropped rather than retried | open: avoid cushion/anti-collision wording for stickers, or learn the right product type |
+| 30 Dec | Tape roll size image drew the 10 m length as a horizontal arrow; a cut-off main and a wrong caption passed review | open: size image for rolls must label width only; supervisor checks size images, not only mains |
