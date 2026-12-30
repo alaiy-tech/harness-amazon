@@ -146,6 +146,10 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Warning 18448 on 22 waist bags and caps (water resistance, hat form missing) | Reviewers never fill optional details | code: the factory fills both |
 | 30 Dec 2026 | A 3-design canvas listed as a set in the supplier's title; one design ships | Supplier title trusted over the options | look: options and weights decide the count |
 | 30 Dec 2026 | A long "What's in the box" caption ran off the image | Drawn on one line at a fixed size | code: the caption wraps and shrinks |
+| 30 Dec 2026 | In-use photo of bear patches showed a puppy like a licensed character, though that variant was dropped | The reviewer dropped the variant but kept the group photo | look: a group photo may not show a design that was dropped |
+| 30 Dec 2026 | White dog vest vanished on the white background, only its print left | White fabric on a pale wall confuses the cutout | look: white products need the outline traced from their trim before building |
+| 30 Dec 2026 | Feeding bowls and cage cups sourced for the pet cooling theme, one reviewed | The wide term "pet drinking bowl" | `rules/factory.json`: term replaced |
+| 30 Dec 2026 | Same strap vest from a third supplier reviewed again, with other photos | The photo check only finds identical photos | look at the cover sheet beside what was sent; next: compare prints too |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
@@ -171,4 +175,4 @@ Review tokens per product, 29 Dec evening: 42,000 (group of 5), 31,000 (5), 55,0
 Late evening: 34,000 (2, both dropped at once), 56,000 (4), 72,000 (2 with 40 options each), 76,000 (1 alone). Products with 40 options cost the most; a single-product review always wastes the fixed part, so wait for a second task when nothing else is pending.
 After midnight: 47,000 (5), 52,000 (4), 56,000 (2), 56,000 (2). Later: 54,000 (3), 48,000 (3), 54,000 (3), 54,000 (3).
 After 00:50: 39,000 (4), 32,000 (6), 46,000 (5). Groups of 6 stay the cheapest.
-After 01:10: 45,000 (6), 39,000 (5), 45,000 (5), 50,000 (3).
+After 01:10: 45,000 (6), 39,000 (5), 45,000 (5), 50,000 (3), 43,000 (4), 60,000 (3).
