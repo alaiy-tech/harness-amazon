@@ -324,3 +324,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 30 Dec | Crops from a framed collage left stray lines in mains, and a full-bleed photo passed as a main (002775) | Dropped at the look; open: main check should require a white border |
 | 30 Dec | Reviewer used an in-use photo showing bank cards with a payment logo (107386) | Image removed at the look |
 | 30 Dec | Box captions read '1 x 1 x'; mains with a window reflection (313834) and on a grey-blue background (322776) passed the build | Captions fixed in code; both sets dropped at the look; open: main check should require a white border |
+| 30 Dec | A painted-out watermark left a smudge (338061) and scene photos passed as mains (442572, 322776): reviewers accept these | Dropped at the look; brief and main check need 'product on white only' |
