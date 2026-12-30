@@ -154,3 +154,8 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Photos kept a clipped word or decorative dots at the edge of the in-use picture | Start the crop below the lettering, or keep only the product and whiten the rest |
 | 30 Dec | Keeping only the largest shape cut the green top off a rope carrot, because the top was a separate piece | Compare the cutout with the photo; on a white photo, whiten the neighbours by hand instead |
 | 30 Dec | Saving: one empty wallet photo recoloured to the other colours replaces a cutout per colour | Use it for plain parts only and say "recoloured" in the notes |
+| 30 Dec | A treat ball's maker name, raised in the rubber, was seen only on zooming in | Zoom in around the hole and rim of every moulded toy before writing the text |
+| 30 Dec | Amazon 100470: one word more than twice in a title ("ball") | Count repeated words in the filled-in title, colour name included |
+| 30 Dec | A size arrow drawn on a toy photographed diagonally measured the wrong distance | Turn long products level before drawing the size |
+| 30 Dec | Scarves with white print lost the print in the cutout and were dropped at first look | `scripts/refill_print.py` puts the print back from the photo; try it before dropping |
+| 30 Dec | Saving: colours photographed in one pose share one outline, so one mask cut out 33 neck gaiters | Compare two colours' outlines first (over 98% the same) |
