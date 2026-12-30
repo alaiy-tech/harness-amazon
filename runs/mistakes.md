@@ -158,6 +158,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | White dog vest vanished on the white background, only its print left | White fabric on a pale wall confuses the cutout | look: white products need the outline traced from their trim before building |
 | 30 Dec 2026 | Feeding bowls and cage cups sourced for the pet cooling theme, one reviewed | The wide term "pet drinking bowl" | `rules/factory.json`: term replaced |
 | 30 Dec 2026 | Same strap vest from a third supplier reviewed again, with other photos | The photo check only finds identical photos | look at the cover sheet beside what was sent; next: compare prints too |
+| 30 Dec 2026 | Six products dropped by hand kept coming back for review (none was sent) | `covers.py drop` wrote a file read only before photo work | script: it now writes the answer the product's stage reads, and says so when it can't |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
@@ -171,6 +172,8 @@ Measured on 29 Dec 2026, whole subagent, Haiku unless said:
 | 1 (verdict) | 90,000 | 90,000 |
 | 3 (2 verdicts, 1 spec) | 149,000 | 50,000 |
 | 3 (specs, 1 a fix round) | 285,000 | 95,000 |
+| 5 (specs, 1 doubt) | 178,000 | 36,000 |
+| 6 (specs, 3 dropped) | 189,000 | 32,000 |
 
 - Most of it is fixed cost, so never start a reviewer for one product when more are coming: wait for 4, or about 7 minutes.
 - Every second round costs as much as the first: a rule that code can check or fix belongs in code.

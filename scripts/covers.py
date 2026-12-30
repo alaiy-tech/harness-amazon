@@ -48,7 +48,14 @@ def draw(group, out):
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["drop"]:
-        (BATCH / sys.argv[2] / "cover.json").write_text(json.dumps({"drop": sys.argv[3]}))
+        folder, why = BATCH / sys.argv[2], {"drop": sys.argv[3]}
+        stage = json.loads((folder / "state.json").read_text())["stage"]
+        if stage == "checked":  # a verdict that passes nothing: verdicts take the reason per variant
+            why = {"ok": [], "redo": {}, "drop_images": {}, "drop": {v: sys.argv[3] for v in json.loads((folder / "drafts.json").read_text())}}
+        name = {"sourced": "cover.json", "photographed": "spec.json", "checked": "verdict.json"}.get(stage)
+        if not name:
+            sys.exit(f"not dropped: {sys.argv[2]} is {stage}; wait until it is checked, then run this again")
+        (folder / name).write_text(json.dumps(why))
         sys.exit()
     kept = json.loads((ROOT / "runs" / "latest-cheap.json").read_text())
     by = {}
