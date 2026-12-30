@@ -347,8 +347,7 @@
    "clear makeup pouch",
    "crochet coin purse",
    "satin jewelry pouch bag",
-   "small wrist clutch"
-  ],
+   "small wrist clutch", "women short wallet", "card holder women", "passport holder", "travel toiletry bag", "jewelry travel pouch", "glasses pouch", "earphone case pouch", "cable organizer pouch", "tissue pouch", "medicine pouch portable", "crossbody phone pouch", "waist coin pouch", "long wallet women"],
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|cartoon|kitty|ziplock|zip lock|self-?sealing|\\bopp\\b|packaging|packing bag|gift bag|plastic bag|disposable|frosted|bubble bag|backpack|suitcase|custom(ized)? logo|logo custom",
   "per_product": 40,
   "pages": 6,
@@ -478,13 +477,12 @@
    "cat backpack",
    "pet slow feeder",
    "cat lick mat",
-   "cat placemat", "cat tunnel toy", "cat litter mat", "cat litter scoop", "cat litter box", "cat bell collar", "cat bow tie collar", "cat leash", "pet grooming glove", "pet hair remover roller", "pet bath brush", "pet deshedding comb", "pet nail file", "pet feeding mat", "stainless steel pet bowl", "pet food scoop", "pet food storage container", "pet water bottle portable", "pet carrier sling", "pet seat belt", "pet id tag", "dog snuffle mat", "dog puzzle toy", "dog chew toy", "dog rope toy", "dog squeaky toy", "dog ball toy", "dog collar", "dog leash", "dog harness", "dog poop bag dispenser", "pet toothbrush", "pet grooming scissors"
-  ],
+   "cat placemat", "cat tunnel toy", "cat litter mat", "cat litter scoop", "cat litter box", "cat bell collar", "cat bow tie collar", "cat leash", "pet grooming glove", "pet hair remover roller", "pet bath brush", "pet deshedding comb", "pet nail file", "pet feeding mat", "stainless steel pet bowl", "pet food scoop", "pet food storage container", "pet water bottle portable", "pet carrier sling", "pet seat belt", "pet id tag", "dog snuffle mat", "dog puzzle toy", "dog chew toy", "dog rope toy", "dog squeaky toy", "dog ball toy", "dog collar", "dog leash", "dog harness", "dog poop bag dispenser", "pet toothbrush", "pet grooming scissors", "dog bandana", "dog bow tie", "dog training toy", "puppy teething toy", "dog tug toy", "dog rubber toy", "dog plush toy", "dog feeding mat", "dog slow feeder bowl", "dog waterproof boots", "parrot chew toy", "bird swing toy", "parrot foraging toy", "hamster chew toy", "hamster hideout", "rabbit chew toy", "pet blanket", "pet towel"],
   "skip": "locator|\\bgps\\b|anti-lost|flea|\\btick\\b|scrub|doll clothes|wall decal|wall sticker|cactus|backpack|sofa cushion|leather wholesale|gloves|fortune tree|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa towel|cushion cover|bath mat|door ?mat|litter|hemp rope diy|craft rope|jute rope|binding rope|car mat|laser|automatic|shirt|\\bbags? for women|keychain|earphone|dog clothes|\\bmugs?\\b|pillow|laptop|children",
   "per_product": 40,
   "pages": 6,
   "target": 1500,
-  "want": "\\bcats?\\b|\\bcat's|kitten|\\bkitty|\\bpets?\\b|catnip"
+  "want": "\\bcats?\\b|\\bcat's|kitten|\\bkitty|\\bpets?\\b|catnip|\\bdogs?\\b|pupp(y|ies)|parrot|\\bbirds?\\b|hamster|rabbit"
  },
  "22": {
   "terms": [
