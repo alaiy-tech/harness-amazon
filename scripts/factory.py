@@ -349,7 +349,7 @@ def spec(s, reviewer):
     # size figures printed on a main are painted out from the text reading: a reviewer's guessed boxes smear the product
     for v in got["variants"].values():
         main = {**(t.get("main") or {}), **(v.get("main") or {})}
-        if printed := figures(v["photo"]):  # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
+        if not t["draft"].get("busy_texture") and (printed := figures(v["photo"])):  # a reviewer's small boxes (a watermark, a mark) stay; the big ones go
             small = [b for b in main.get("inpaint") or [] if len(b) == 4 and (b[2] - b[0]) * (b[3] - b[1]) < .02]
             both = [*small, *printed]
             # dimension lines come with the figures: only a cutout takes them off (pad keeps the whole photo)

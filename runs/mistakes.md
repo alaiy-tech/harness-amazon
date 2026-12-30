@@ -126,6 +126,9 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Old holds were counted as still held; read again, 2 of 7 products had cleared | Before stopping on the 5% hold limit, read every held listing from Amazon again and count only what is still held |
 | 30 Dec | "kitty" in the search terms of a cat tunnel was refused as a protected brand (Hello Kitty) | Never write "kitty" in pet listings; use kitten or cat |
 | 30 Dec | Rhinestone rows and embossed prints read as Chinese in the last check (scores 0.5 to 0.94; real print scores 1.0), so good options were dropped | After looking at every image, write the spec with `busy_texture=True` (hand_spec) or `"busy_texture": true` in the draft: only reads of 0.95 or more then count, for that product alone |
+| 30 Dec | A dark collar's main came out with a smudge: the build read rhinestones as printed figures and painted over them | `busy_texture` now also switches that repair off (`scripts/factory.py`); look at the built main, not only at the cutout |
+| 30 Dec | "Dioramas" is refused as the brand Dior by the last check | Write scenery, layouts or miniature scenes; leave the check as it is |
+| 30 Dec | Loose materials (model grass, foliage) looked unusable because every photo had a Chinese caption | Cut a round close view from the clean part of the option's own photo as the main, and say in the description that loose material ships, not a disc |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
