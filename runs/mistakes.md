@@ -139,6 +139,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Brick panels priced on 80 g while the supplier says 150 g; "odourless" and "formaldehyde-free" claimed with no backing | Reviewer estimated over a stated figure, and copied sales words | look: compare every weight with the supplier's in `seen`; claims only from the data |
 | 30 Dec 2026 | Framed canvas prints had a main with no frame | The supplier has no framed photo per option | look: a frame, stand or hook option needs a photo that shows it, or it is left out |
 | 30 Dec 2026 | In-use photo kept half an English label ("ld kettle") | Crop went through a caption | look: check photo edges for cut-off words |
+| 30 Dec 2026 | Rolled canvas prints weighed as if on wooden bars (300 to 800 g), and shown with a room photo of another painting | "Painting core only" was not understood | brief: what the option means, with weights; look: the in-use photo must show the same print |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
