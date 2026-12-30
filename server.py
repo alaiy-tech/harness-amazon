@@ -436,8 +436,12 @@ def _fill(x, values):
     if not isinstance(x, str):
         return x
     if whole := re.fullmatch(r"\{(\w+)\}", x):
-        return values[whole[1]]
-    return re.sub(r"\{(\w+)\}", lambda m: str(values[m[1]]), x)
+        return _nested(values[whole[1]], values)
+    return _nested(re.sub(r"\{(\w+)\}", lambda m: str(values[m[1]]), x), values)
+
+
+def _nested(x, values):  # a variant's own text may name its other fields ("a waist of {waist}"): filled once more
+    return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m[1], m[0])), x) if isinstance(x, str) else x
 
 
 def _build(vid, template, values):

@@ -665,6 +665,8 @@ def text_problems(d):
     if len(d["bullets"]) != 5:
         out.append(f"{len(d['bullets'])} bullets, exactly 5 are needed")
     out += [f"bullet {i} is {len(b)} characters, at most 150" for i, b in enumerate(d["bullets"], 1) if len(b) > 150]
+    if left := sorted(set(re.findall(r"\{\w+\}", json.dumps([d["title"], d["bullets"], d["description"], d.get("keywords", ""), d.get("extra", {})])))):
+        out.append(f"unfilled fields left in the text: {left}")
     if len(d["description"]) < 900:
         out.append(f"description is {len(d['description'])} characters, add about {(1000 - len(d['description'])) // 6} words to reach 900 to 1,100")
     return out

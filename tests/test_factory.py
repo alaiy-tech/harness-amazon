@@ -654,3 +654,10 @@ def test_a_variants_own_photo_counts_when_the_gallery_has_it_too():
           {"id": "3", "photos": [grey, back], "dropped": [{"photo": "/w/3/01.jpg", "why": "Chinese"}]}]
     short = factory.short_list(vs, ["1", "2", "3"])
     assert [v.get("own_photos") for v in short["variants"]] == [["red.jpg"], ["grey.jpg"], None]
+
+
+def test_nested_fields_are_filled_and_leftovers_refused():
+    import server
+    assert server._fill("Fit: {b2}", {"b2": "waist of {waist}", "waist": "30 cm"}) == "Fit: waist of 30 cm"
+    d = {"title": "BLUETAILS Pants {size}", "bullets": ["b"] * 5, "description": "d" * 950, "keywords": "k"}
+    assert "unfilled" in factory.text_problems(d)[0]
