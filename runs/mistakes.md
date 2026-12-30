@@ -288,3 +288,17 @@ After 02:15: 48,000 (4), 41,000 (3), 44,000 (6), 35,000 (6), 50,000 (3), 43,000 
 | 30 Dec | Two gym bag products (40 listings) dropped at the last step: my note "volume estimated from the size" read as a guessed size and took the size image away | `size_guessed` ignores volume, depth and capacity; test added |
 | 30 Dec | Five basketball drawstring bags in an hour, each with three slanted stripes copied from a famous sports brand | "basketball" is skipped at sourcing in theme 04 |
 | 30 Dec | Reviewer wrote "reversible" and "sequins front and back" for a bag whose supplier says neither; desk showed through a strap loop on the main | Both caught at the look before sending. Check any "reversible", "two-sided" or "washable" claim against product.json |
+
+## What the whole run cost, measured 30 Dec about 13:05 UTC (3,217 listings accepted)
+The figures above are each reviewer's context at its end, not all it processed. Counted from the session logs, with the prices in
+`harness/usage.py` (Opus 5.5's, as a stand-in for the supervising model):
+
+| Who | Requests | Tokens processed | Written | About |
+|---|---|---|---|---|
+| Supervising session (Opus) | 1,949 | 516 million | 1.7 million | $219 |
+| 169 Haiku reviewers | 2,237 | 239 million | 11.4 million | $11 |
+
+- The supervisor is about 95% of the cost: it re-reads 264,000 tokens on average at every step. Shorter sessions and fewer steps
+  save far more than cheaper reviews.
+- Fix rounds logged: 186. 69 for a main image that would not build, 52 for a missing Amazon field.
+- Variants lost to a build error: 321. In 232 the product touches the photo's edge, in 87 the cutout lost a part.
