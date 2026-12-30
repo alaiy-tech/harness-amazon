@@ -47,6 +47,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | A dog leash reviewed under "running belt" | Nayaglobal's search is loose | open: tighten the theme's `want` / `skip` words as they show up |
 | 30 Dec 2026 | Two suppliers sell the same waist bags and the same dog dresses; both were about to be listed | nothing compared photos across products | `factory.py seen` compares each main with every other product's and refuses a match (`--same yes` when they really differ) |
 | 30 Dec 2026 | 27 dog vests with "Basketball Never Stops", a Nike slogan, were built before being dropped | the brand check knew names, not slogans | slogans added to `rules/excluded.json` and the brief |
+| 30 Dec 2026 | 31 cycling shoe covers were reviewed and built, then refused (8560: no BLUEGEARS exemption for SHOES) | the refused types were in the ledger, not in the search terms | the cycling shoe cover term is out of theme 14; drafts kept |
+| 30 Dec 2026 | A reviewer dropped 20 patches because one had a smiley face | the brief said to drop the whole product for a brand or character | the brief: in a set of patches or stickers drop only those variants |
 
 ## Running it
 | Date | What went wrong | Cause | Prevented by |
@@ -155,4 +157,4 @@ Measured on 29 Dec 2026, whole subagent, Haiku unless said:
 
 Review tokens per product, 29 Dec evening: 42,000 (group of 5), 31,000 (5), 55,000 (3), 34,000 (2, one dropped at once). Groups of 5 are the cheapest so far.
 Late evening: 34,000 (2, both dropped at once), 56,000 (4), 72,000 (2 with 40 options each), 76,000 (1 alone). Products with 40 options cost the most; a single-product review always wastes the fixed part, so wait for a second task when nothing else is pending.
-After midnight: 47,000 (5), 52,000 (4), 56,000 (2), 56,000 (2).
+After midnight: 47,000 (5), 52,000 (4), 56,000 (2), 56,000 (2). Later: 54,000 (3), 48,000 (3), 54,000 (3), 54,000 (3).

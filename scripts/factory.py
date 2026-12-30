@@ -541,6 +541,10 @@ def spec(s, reviewer):
     if t["draft"].get("product_type") == "SHOES":
         t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
         t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
+        for x in t["draft"]["extra"].get("footwear_size") or []:
+            x.setdefault("width", "medium")  # 99022 without it, 90004205 for a plain letter size
+        for x in [v for v in got["variants"].values() if "size_code" in v]:
+            x["size_code"] = {"s": "small", "m": "medium", "l": "large", "xl": "x_l", "xxl": "xx_l"}.get(x["size_code"], x["size_code"])
         for k, sub in (("outer", "material"), ("closure", "type")):  # plain text here gets a bare "InvalidInput"
             for x in t["draft"]["extra"].get(k) or []:
                 if isinstance(x.get(sub), str):
@@ -629,11 +633,11 @@ def same_mains(pid):
     # {variant: variant of another product with the same main}: other suppliers sell the same product
     def mains(p):
         s = read(WORK / p / "state.json") or {"variants": {}}
-        return {vid: got for vid, d in (read(WORK / p / "drafts.json") or {}).items()
+        return {vid: (*got, (d.get("extra") or {}).get("size")) for vid, d in (read(WORK / p / "drafts.json") or {}).items()
                 if s["variants"].get(vid, {}).get("s") in ("ok", "sent", "live") and Path(d["photos"][0]).exists() and (got := print_of(d["photos"][0]))}
     others = {vid: x for f in WORK.glob("[0-9]*/drafts.json") if f.parent.name != pid for vid, x in mains(f.parent.name).items()}
-    return {vid: other for vid, (r, a) in mains(pid).items()
-            for other, (q, b) in others.items() if abs(r / q - 1) < .06 and abs(a - b).mean() < 6}
+    return {vid: other for vid, (r, a, size) in mains(pid).items()  # another size of the same garment is a new listing
+            for other, (q, b, theirs) in others.items() if size == theirs and abs(r / q - 1) < .06 and abs(a - b).mean() < 6}
 
 
 def twins(drafts):

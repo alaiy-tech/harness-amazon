@@ -18,7 +18,7 @@ Then Read every image in `hints.sheets`: `photosN.jpg` show every usable photo u
 read crops off them. Don't open the photos one by one: only the one or two where a mark, a brand or an edge is still in doubt.
 
 Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character, smiley face print, a mesh bath or shower tote with handles (Amazon holds them) or Chinese text printed on the
-product itself or its packaging; needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
+product itself or its packaging (when only some variants have it, as in a set of patches or stickers, drop those variants and list the rest); needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
 worn; a copy of a famous design; no usable photo of the product at all; not a kind of the theme or a neighbouring kind. Never for low
 demand, price, a missing size or few photos: 1 or 2 clean photos list when the main plus our drawn images (size from the
 supplier's figures, box, features cropped from the real photos) reach 3, and drawn images state only facts from the supplier's data. A suspicion you can't settle from the photos (is that mark a brand? what exactly ships? a
@@ -41,7 +41,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Colour and subject names follow the supplier's option name (translated, tidied), checked against the photo: a tinted photo makes black look purple, and a "Bulldog" patch is not a cat. A photo whose tint hides the true colour: drop the variant.
 - A sports maker's slogan printed on it ("Just do it", "Basketball never stops", "Impossible is nothing") counts as a brand: drop.
 - A main that shows something not included (a bottle in the pocket, a phone, shoes) misleads: use another photo of that variant without it, or drop the variant.
-- SHOES need `footwear_size` ([{"size_system": "uk_footwear_size_system", "age_group": "adult", "gender": "men", "size_class": "alpha", "size": "s|m|l|xl"}]).
+- SHOES need `footwear_size` ([{"size_system": "uk_footwear_size_system", "age_group": "adult", "gender": "men", "size_class": "alpha", "size": "small|medium|large|x_l|xx_l", "width": "medium"}]).
 - A clear or thin product with another maker's logo showing through from inside or behind: drop that variant.
 - Check that the JSON closes `template` before `"shared"`.
 - A variant with empty `options`: the supplier gave no names, and its first photo alone says what it is. Name its colour, design and count only from that
