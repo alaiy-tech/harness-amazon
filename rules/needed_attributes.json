@@ -10,6 +10,10 @@
  ],
  "HANDBAG": [
   "age_range_description",
+  "closure",
+  "department",
+  "inner",
+  "outer",
   "strap_type",
   "target_gender"
  ],
