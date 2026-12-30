@@ -13,6 +13,7 @@
  ],
  "HANDBAG": [
   "age_range_description",
+  "inner",
   "strap_type",
   "target_gender"
  ],
