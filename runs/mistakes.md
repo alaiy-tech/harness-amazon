@@ -132,3 +132,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
+| 30 Dec | Collar cutouts lost their white pom poms: the cutout can't tell white parts from a pale background | For white parts on a pale photo, divide the photo by its own background shade instead of cutting out; nothing is lost and the ground turns pure white |
+| 30 Dec | 20 good options dropped for "same options as another variant" or "no photo left after cleaning", though each one's own photo shows it clearly | Look at the option photos before accepting these two drops; put back the ones with a clean picture of their own |
+| 30 Dec | Rebuilt a product while the factory was still building it: photo_notes errors and lost options | Check the stage first; only redo a product that is "ready", "checked" or "photographed" and not in the log's last lines |
+| 30 Dec | Static grass "powder" for models: all 22 options held for review (100521) after sending | Send 5 options of a loose powder first; don't call it powder in the title ("static grass fibre") |
