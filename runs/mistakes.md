@@ -10,6 +10,7 @@ guard). If one comes back, its guard failed: fix the guard. Amazon's own error c
 | 29 Dec | A cutout can come out badly broken (only stitching left) and still pass our checks; only the reviewer sees it. A "how much of its outline is filled" test told them apart in theme 12 (broken 0.20 and 0.33, good 0.52 and up) but would refuse long thin straps | A check that allows for straps |
 | 29 Dec | Listings our final check stops are reported only after Amazon answers for the rest of the send, up to 30 minutes later | Report stopped ones at once |
 | 29 Dec | Amazon's preview runs on one product per product type, so a fault in another product's data shows only at sending | Preview one variant of every product |
+| 30 Dec | Pale printed scarves lost their white parts in the usual cutout | `scripts/book_scarf_cut.py`: blanks the book, closes the print into one outline; 11 of 12 good at the first try |
 | 30 Dec | 27 cutouts in one command while the factory cleaned photos: memory ran out and the factory was killed (restarted, nothing lost) | At most 15 cutouts a command; check the factory runs afterwards |
 | 30 Dec | Four tries to cut scarves off a wicker basket for 2 usable listings | Scarf lying on a basket of its own colour: skip that version after one try |
 | 30 Dec | One in-use photo for all versions without "shown_in": two toys failed the build and waited half an hour | `hand_spec.py` now refuses it before the build |
