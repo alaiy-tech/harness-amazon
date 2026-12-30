@@ -672,3 +672,8 @@ def test_filler_sentences_are_left_out():
 def test_plain_shared_values_reach_every_variant():
     spec = factory.merged({"shared": {"material": "Cotton", "red": {"color": "Red"}}, "variants": {"1": {"use": ["red"]}, "2": {"material": "Linen"}}, "template": {}})
     assert spec["variants"] == {"1": {"material": "Cotton", "color": "Red"}, "2": {"material": "Linen"}}
+
+
+def test_an_estimated_volume_or_depth_leaves_the_size_image():
+    assert not factory.size_guessed("storage volume in litres estimated from the size; depth 6 cm is estimated")
+    assert factory.size_guessed("length 24 cm estimated from the photos")
