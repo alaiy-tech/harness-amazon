@@ -508,6 +508,10 @@ def complete(s, got):
         for k, v in {"fabric_type": "Not Applicable", "age_range_description": "Adult", "care_instructions": "Hand Wash Only", "department": "Unisex"}.items():
             extra.setdefault(k, [{"value": v, "language_tag": "en_IN"}])
         extra.setdefault("target_gender", [{"value": "unisex"}])
+    if t["draft"].get("product_type") == "PET_APPAREL":  # asked for on some of them only; reviewers forget them
+        fabric = (extra.get("material") or [{"value": "Fabric"}])[0]["value"]
+        for k, v in {"fabric_type": fabric, "breed_recommendation": "All Breeds", "style": "Casual"}.items():
+            extra.setdefault(k, [{"value": v, "language_tag": "en_IN"}])
     if t["draft"].get("product_type") == "ART_CRAFT_KIT":  # 90220 without it, 90244 for any other wording
         extra["ink"] = [{"base": [{"value": "no_ink"}]}]
     if t["draft"].get("product_type") == "SHOES":

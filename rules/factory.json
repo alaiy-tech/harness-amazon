@@ -431,7 +431,7 @@
    "craft storage box",
    "sewing kit"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|ribbon|\\btoys?\\b|glue gun|hot melt (glue|stick|gun)|soldering|knife|blade|industrial|necklace|earring|bracelet|finger ring",
+  "skip": "plastic (circle|ring|rubber)|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|ribbon|\\btoys?\\b|glue gun|hot melt (glue|stick|gun)|soldering|knife|blade|industrial|necklace|earring|bracelet|finger ring",
   "per_product": 40,
   "pages": 6,
   "target": 1431
@@ -736,7 +736,7 @@
    "dog shoes breathable",
    "rattan pet bed"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bfans?\\b|heat(ed|ing)|winter|fleece|plush|sweater|cotton padded|down jacket|fountain|\\bdoll\\b|collar (light|gps)|medicine|\\bwom[ae]n|\\bmen'?s\\b|\\bladies|fitness|hand washing clothes",
+  "skip": "jk uniform|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bfans?\\b|heat(ed|ing)|winter|fleece|plush|sweater|cotton padded|down jacket|fountain|\\bdoll\\b|collar (light|gps)|medicine|\\bwom[ae]n|\\bmen'?s\\b|\\bladies|fitness|hand washing clothes",
   "per_product": 40,
   "pages": 6,
   "target": 1381
