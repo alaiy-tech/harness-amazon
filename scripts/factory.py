@@ -538,6 +538,8 @@ def spec(s, reviewer):
         t["draft"]["extra"].setdefault("recommended_uses_for_product", [{"value": "Wall", "language_tag": "en_IN"}])
     if t["draft"].get("product_type") in images.LEAFY:  # Amazon asks for it, reviewers forget it
         t["draft"]["extra"].setdefault("included_components", [{"value": "Artificial Plant", "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") == "SPORT_ACTIVITY_GLOVE":  # Amazon asks for it, reviewers forget it
+        t["draft"]["extra"].setdefault("included_components", [{"value": "1 Pair of Gloves", "language_tag": "en_IN"}])
     if t["draft"].get("product_type") == "SHOES":
         t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
         t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
