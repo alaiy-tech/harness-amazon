@@ -300,11 +300,13 @@ def short_list(variants, ids, facts=()):
     name = lambda paths: [Path(p).name for p in paths]
     used = {p for v in variants for p in v["photos"]}
     marked = lambda k: sorted(name({str(p) for v in variants for p in v.get(k) or []} & used))
+    # its first photo is its own even when the gallery holds it too, unless 01.jpg was dropped and the list starts with the gallery
+    own = lambda v: v["photos"][0] if len(variants) > 1 and v["photos"] and not any(Path(d["photo"]).name == "01.jpg" for d in v.get("dropped") or []) else None
     logos = sorted({v["check_logo"] for v in variants if v.get("check_logo")})  # the supplier's name: a photo showing it can't be used
     return {"photos_every_variant_has": name(shared["photos"]), "text_on_every_variant": shared["text"], "check_logo": logos,
             "already_white": marked("already_white"), "translated": marked("translated"), "recoloured": marked("recoloured"),
             "variants": [{k: x for k, x in ({
-                "id": v["id"], "options": v.get("options"), "own_photos": name(p for p in dict.fromkeys(v["photos"]) if p not in shared["photos"]),
+                "id": v["id"], "options": v.get("options"), "own_photos": name(p for p in dict.fromkeys(v["photos"]) if p not in shared["photos"] or p == own(v)),
                 "own_text": [t for t in v.get("text") or [] if t not in shared["text"]],
                 "own_photo_dropped": next((d["why"] for d in v.get("dropped") or [] if Path(d["photo"]).name == "01.jpg"), None)}
                 | facts.get(v["id"], {})).items() if x or k == "options"} for v in variants]}

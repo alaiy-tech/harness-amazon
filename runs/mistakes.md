@@ -42,6 +42,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Five live pet vests were titled "Sling", which reads as a carrier | literal translation of a strappy top | corrected on Amazon; reviewers write vest or top |
 | 30 Dec 2026 | SHOES refused with a bare "InvalidInput", and for missing size, age range and water resistance | `outer` and `closure` hold lists, not plain text | the factory puts them in shape and fills the defaults; the brief gives `footwear_size` |
 | 30 Dec 2026 | Six belt bag colours were dropped for Chinese text that was not there | the text reader took a buckle's prongs on our own size image for 山 | `server._unclean` ignores a lone character on size.jpg; the main, the same photo, is still read (test) |
+| 30 Dec 2026 | Good colours left out as "no own photo" (up to 144 so far) | `factory.short_list` hid a variant's own photo from the reviewer when the gallery held it too | `own_photos` always starts with the variant's first photo unless it was dropped (test); earlier losses are being brought back |
 | 30 Dec 2026 | Size arrows on belt and sling bags spanned the strap as well as the bag | the brief's rule was not followed, and nothing checked it | `factory.complete` takes the arrow off bags with a strap (test) |
 | 30 Dec 2026 | Patch text said "Velcro" | A trademark used as a common word | replaced by "hook and loop"; check the text for it before approving |
 

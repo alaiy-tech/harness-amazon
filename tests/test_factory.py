@@ -644,3 +644,11 @@ def test_plain_text_is_nested_for_every_type(monkeypatch):
     assert extra["closure"] == [{"type": [{"value": "Zipper", "language_tag": "en_IN"}]}]
     assert all(isinstance(x, list) for k in ("outer", "inner", "size_info") for x in extra[k][0].values())
     assert size == {"kind": "size", "dims": [20, 14]}
+
+
+def test_a_variants_own_photo_counts_when_the_gallery_has_it_too():
+    red, grey, back = "/c/red.jpg", "/c/grey.jpg", "/c/back.jpg"
+    vs = [{"id": "1", "photos": [red, grey, back]}, {"id": "2", "photos": [grey, grey, back]},
+          {"id": "3", "photos": [grey, back], "dropped": [{"photo": "/w/3/01.jpg", "why": "Chinese"}]}]
+    short = factory.short_list(vs, ["1", "2", "3"])
+    assert [v.get("own_photos") for v in short["variants"]] == [["red.jpg"], ["grey.jpg"], None]
