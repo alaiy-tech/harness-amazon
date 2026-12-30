@@ -194,3 +194,5 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - No in-use close-up of a hand gripping or twisting a dark, glossy, curved part: Amazon's image check misreads it.
 - Two variants of one colour and size need different titles: name the design ("Heart Scroll", "Fleur-de-lis").
 - A variant's `photos` may now include ones showing another colour of the product. Never use one for that variant's main or close-ups; for an in-use image it is fine with `shown_in`.
+- Sizes and pet weights in kg and cm only: never write "jin" (1 jin = 0.5 kg). Name a part by where the photo shows it: a ring on the back is not a "chest ring".
+- A registration certificate in the description photos (red seal, 作品登记) means the design belongs to someone: drop the product.
