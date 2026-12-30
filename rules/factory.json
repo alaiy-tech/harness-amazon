@@ -1,6 +1,9 @@
 {
  "one_first": true,
- "family": {"size": 6, "split_accepted": false},
+ "family": {
+  "size": 6,
+  "split_accepted": false
+ },
  "claude": {
   "day": 5,
   "night": 5,
@@ -1431,6 +1434,139 @@
   "skip": "vacuum pump|electric|toy|beach|travel|luggage|suitcase",
   "per_product": 40,
   "pages": 6,
+  "target": 1500
+ },
+ "30": {
+  "terms": [
+   "shoe storage bag",
+   "shoe rack",
+   "shoe horn",
+   "shoe box",
+   "shoe organizer",
+   "shoe brush",
+   "shoe cleaning cloth",
+   "shoe tree",
+   "shoe dust bag",
+   "boot storage bag",
+   "over door shoe organizer",
+   "slipper rack",
+   "travel shoe bag"
+  ],
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|sneakers? (for|men|women)|\\bslippers?\\b(?! rack)|cabinet|solid wood|insole heat",
+  "target": 1500
+ },
+ "31": {
+  "terms": [
+   "yoga mat strap",
+   "yoga mat bag",
+   "yoga block",
+   "yoga strap",
+   "resistance band",
+   "pull rope exercise",
+   "foam roller",
+   "massage ball",
+   "hand grip strengthener",
+   "ab wheel roller",
+   "skipping rope",
+   "yoga socks",
+   "fitness sliding disc"
+  ],
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|leggings|\\bbra\\b|dumbbell|barbell|kettlebell|treadmill|\\bbike\\b|weight plate|sandbag|\\bshorts\\b|\\btops?\\b|clothing|suit",
+  "target": 1500
+ },
+ "32": {
+  "terms": [
+   "desk organizer",
+   "cable organizer clip",
+   "monitor stand shelf",
+   "pen holder",
+   "cable management box",
+   "desk drawer organizer",
+   "headphone holder",
+   "cable tie strap",
+   "desk shelf organizer",
+   "file rack",
+   "sticky cable holder",
+   "desk mat",
+   "bookend"
+  ],
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|phone (holder|mount|stand)|charger|charging|power strip|socket|laptop table|chair|\\bfurniture",
+  "target": 1500
+ },
+ "33": {
+  "terms": [
+   "party banner",
+   "balloon arch set",
+   "table runner",
+   "birthday decoration adult",
+   "paper fan decoration",
+   "foil curtain backdrop",
+   "anniversary decoration",
+   "bunting flag",
+   "table confetti",
+   "paper lantern decoration",
+   "photo booth props",
+   "pompom garland",
+   "wedding table decoration"
+  ],
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|cartoon|candle|firework|helium|pump|flag of|national flag|lantern light",
+  "target": 1500
+ },
+ "34": {
+  "terms": [
+   "flower pot",
+   "hanging planter",
+   "plant stand",
+   "seedling tray",
+   "garden tool set",
+   "plant support stake",
+   "plant label tag",
+   "watering can",
+   "railing flower pot",
+   "grow bag",
+   "self watering pot",
+   "plant tray saucer",
+   "macrame plant hanger"
+  ],
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|seeds?\\b|fertili[sz]er|pesticide|\\bsoil\\b|chemical|ceramic large|cement|artificial",
+  "target": 1500
+ },
+ "35": {
+  "terms": [
+   "spice rack",
+   "sink drain rack",
+   "cabinet shelf organizer",
+   "under sink organizer",
+   "wrap dispenser holder",
+   "lid holder rack",
+   "hanging storage basket kitchen",
+   "cutlery organizer tray",
+   "cup holder rack",
+   "bag clip",
+   "seasoning jar set",
+   "wall mounted kitchen rack",
+   "egg storage box"
+  ],
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|knife|cooker|appliance|\\bcabinet furniture|trolley",
+  "target": 1500
+ },
+ "36": {
+  "terms": [
+   "car seat organizer",
+   "car trunk storage box",
+   "car seat gap filler",
+   "car back seat hanging bag",
+   "car visor organizer",
+   "car trash can",
+   "car headrest hook",
+   "car trunk net",
+   "car armrest storage box",
+   "car tissue holder",
+   "car glasses holder",
+   "car seat back cover protector",
+   "car storage box"
+  ],
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|phone (holder|mount)|charger|perfume|air freshener|child seat|\\blogo\\b|bmw|audi|toyota|honda|mercedes|tesla|hyundai|maruti|suzuki|volkswagen|ford|kia",
   "target": 1500
  }
 }
