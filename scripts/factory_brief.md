@@ -208,3 +208,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - BACKPACK (drawstring and gym bags) also needs `storage_volume` ([{"value": 8, "unit": "liters"}], estimated from the size, with a `check`) in `extra`.
 A round ringed hole with a cross or slot on a pouch or waist bag is an earphone cable port, not a logo or emblem.
 A badge or patch with a name on it is a maker's name: drop. Generic words only (Sport, Best Fashion, Outdoor) are fine.
+A famous brand's stripe or pattern (green-red-green or red-green web tab, check plaid, monogram) means drop, even with no name.
