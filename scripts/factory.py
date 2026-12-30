@@ -530,6 +530,7 @@ def complete(s, got):
         extra["ink"] = [{"base": [{"value": "no_ink"}]}]
     if t["draft"].get("product_type") == "HANDBAG":  # asked for on every one; reviewers forget it
         extra.setdefault("size_info", [{"display_name": [{"value": "One Size", "language_tag": "en_IN"}]}])
+        extra.setdefault("style", [{"value": "Contemporary", "language_tag": "en_IN"}])
     if t["draft"].get("product_type") == "SHOES":
         t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
         t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
