@@ -27,6 +27,9 @@ review. Never for weight, material, a size, or how a built image may turn out: d
 `hints.theme_leaves_out` (a pattern): when the product is one of these kinds, whatever the supplier calls it, drop it at once; a single design of that kind, drop that variant.
 `hints.we_already_sell` lists our live titles nearest to this product. Leave out a variant that is the same thing as one of them (same
 kind, design or colour, and size), with `"dropped": {"<id>": "already sold"}`; the whole product when that covers every variant.
+Plain words such as SPORT, BEST FASHION, RUN or OUTDOOR printed on a product are not a brand: list it.
+The photo's own dark straps and zips must survive a cutout: a coloured bag lying on a dark mat loses them, so leave that variant out.
+One product with different kinds of item as variants: keep only those that share one product_type.
 The same colour name in one of those titles is not enough: a waist bag of another shape, pocket layout or size is another product, so list it. If you can't tell from the titles, list the variant.
 A design built on a Chinese character (the round red luck, long-life and double-happiness signs) counts as Chinese on the product: drop that variant.
 Look across the middle of every photo for a faint see-through watermark (pale Chinese letters or a shop name): the text reader misses it, so you are
