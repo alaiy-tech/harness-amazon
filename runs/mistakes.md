@@ -165,3 +165,5 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Saving: main photos showing two wallets (open and closed) still gave a clean main: one outline of the closed one, lined up with each colour by its edges | Try this before dropping a product for "two items in the main" |
 | 30 Dec | Saving: one closed photo recoloured to the supplier's colour chart replaced three mains cluttered with cards and a phone | Plain parts only; compare with the chart and add a check note |
 | 30 Dec | Saving: colours photographed in one pose share one outline, so one mask cut out 33 neck gaiters | Compare two colours' outlines first (over 98% the same) |
+| 30 Dec | An outline aligned by edges failed on a wood table: the grain has more edges than the wallet, and read-off coordinates were scaled wrong | Trace on a zoom with a printed grid; for colours posed differently, hide all but the wallet area and let the background remover find the edge, then trim leftovers with one curve |
+| 30 Dec | "Made in ..." care label visible on one scarf colour | Zoom into the lower edge of every scarf photo before writing; paint the label out |
