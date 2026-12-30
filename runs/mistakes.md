@@ -9,6 +9,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 ## Images
 | Date | What went wrong | Cause | Prevented by |
 |---|---|---|---|
+| 30 Dec | Size arrows added to 14 wallet sets spanned the wrong side or a tilted product, and 4 sets passed my look (caught by the reviewer before sending) | The figure was given as width without looking at which way the main lies | no arrow unless the main is straight and wider than tall; give dims as text only |
+| 30 Dec | Reviewers started on tasks queued before a code upgrade and wrote nothing (about 300,000 tokens) | Old tasks lacked product.json, which the new brief reads first | after a factory code change, clear queued spec tasks so they are written again |
 | 29 Dec 2026 | Minutes spent painting Chinese off photos no listing may use | Every photo was cleaned even with 3 free of Chinese | code: then only each variant's own photo is cleaned (`photos.clean`) |
 | 29 Dec 2026 | Photo cleaning took 4 to 6 minutes a product and threw away 651 photos | Every photo was masked to recolour other-colour pictures; 128 were made, no listing used one | code: the factory runs with `PHOTO_RECOLOUR=0`; such photos stay, for in-use images with `shown_in` |
 | 29 Dec 2026 | Amazon flagged a mudguard's in-use photo as "explicit or a child" (100232): a hand twisting a dark, glossy, curved part | Amazon's image check misread it | image removed; brief: no close-up of a hand gripping a curved dark part |
