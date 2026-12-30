@@ -3,7 +3,7 @@
   "day": 5,
   "night": 5,
   "model": "fable",
-  "per_subagent": 12
+  "per_subagent": 16
  },
  "01": {
   "terms": [
