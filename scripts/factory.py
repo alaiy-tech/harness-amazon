@@ -550,6 +550,13 @@ def complete(s, got):
         words = " ".join([t["draft"]["title"], *t["draft"].get("bullets", [])]).lower()
         if kind := "Zipper" if "zip" in words else "Flap" if "flap" in words else "":
             t["draft"]["extra"].setdefault("closure", [{"type": [{"value": kind, "language_tag": "en_IN"}]}])
+    if t["draft"].get("product_type") == "BACKPACK":  # 90220 without them; storage_volume is the reviewer's
+        said = lambda value: [{"value": value, "language_tag": "en_IN"}]
+        none = said("Not applicable: the item has no warranty")
+        for k, value in {"water_resistance_level": [{"value": "not_water_resistant"}], "lining_description": said("Not Applicable"),
+                         "base_product_mfg_warranty_period": [{"value": 0, "unit": "months"}], "base_product_mfg_warranty_tnc_description": said("No warranty"),
+                         "steps_to_avail_mfg_warranty_description": none, "warranty_provider_contact_information": none}.items():
+            t["draft"]["extra"].setdefault(k, value)
     if t["draft"].get("product_type") == "HAT":
         form = next((v for k, v in HAT_FORMS.items() if k in t["draft"]["title"].lower()), None)
         if form:
