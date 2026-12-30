@@ -633,6 +633,8 @@ def test_bluegears_is_not_offered_again_where_amazon_refused_it():
     assert factory.no_exemption(made("BLUEGEARS", "GLOVES"), codes) == "GLOVES"
     assert factory.no_exemption(made("BlueSailor", "GLOVES"), codes) is None
     assert factory.no_exemption(made("BLUEGEARS", "CAR_COVER"), codes) is None
+    assert factory.no_exemption(made("BLUETAILS", "WAIST_PACK"), {}) == "WAIST_PACK"
+    assert factory.no_exemption(made("BLUETAILS", "PET_APPAREL"), {"8560 PET_APPAREL": {}}) is None
 
 
 def test_plain_text_is_nested_for_every_type(monkeypatch):

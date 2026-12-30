@@ -646,6 +646,8 @@ def shape(got, vids, clean=()):
         return f"draft lacks {gaps}"
     if t["draft"]["brand"] not in ("BlueSailor", "BLUETAILS", "BLUEGEARS"):
         return "brand must be BlueSailor, BLUETAILS or BLUEGEARS"
+    if t["draft"]["brand"] == "BLUETAILS" and t["draft"].get("product_type") == "PET_APPAREL" and re.search(r"\b(bibs?|saliva|towel)\b", t["draft"]["title"], re.I):
+        return "call it a dog bandana or scarf in the title, not a bib or towel: Amazon reads those as not for pets and refuses BLUETAILS (8560)"
     if not set(got["variants"]) & set(vids):
         return "no variant id of this product in variants"
     if lacking := [vid for vid, v in got["variants"].items() if not isinstance(v, dict) or not v.get("photo")]:
@@ -720,7 +722,9 @@ def clean_size_photo(made):
 
 def no_exemption(made, codes):
     d = made["template"]["draft"]
-    return d["product_type"] if d.get("brand") in ("BLUEGEARS", "BLUETAILS") and f"8560 {d.get('product_type')}" in codes else None
+    ptype, brand = d.get("product_type"), d.get("brand")
+    # BLUETAILS is refused by wording too (see shape), so only the type known to fail whatever the wording counts
+    return ptype if (brand, ptype) == ("BLUETAILS", "WAIST_PACK") or brand == "BLUEGEARS" and f"8560 {ptype}" in codes else None
 
 
 def build(s, reviewer):

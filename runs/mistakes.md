@@ -233,7 +233,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Rabbit costume failed to build (file not found) | reviewer put `{built_main}` inside a variant's own values | brief says where it works, and one box item for a set |
 | 30 Dec 2026 | A set of 7 running belts failed its build twice: "product runs out of the photo" | the crop cut through the soft shadow under the belt, which counts as product | hand fix: copy only the belt itself onto a white canvas with a margin, test the build, then hand it over; crop above or below a shadow, never through it |
 | 30 Dec 2026 | Reviewer used the supplier's net weight for 3 bags with no packing added | the sheet says "net weight"; the note only asked for packing on the supplier's API weight | checked at the look: add 15 g packing to every net weight, a sheet's too |
-| 30 Dec 2026 | Amazon refused a dog treat pouch (8560): BLUETAILS cannot create listings of type WAIST_PACK | the exemption check only covered BLUEGEARS | code: once a type is refused with 8560, a BLUETAILS or BLUEGEARS draft of that type is dropped before it reaches Amazon, spec kept |
+| 30 Dec 2026 | Amazon refused a dog treat pouch (8560): BLUETAILS cannot create listings of type WAIST_PACK, whatever the wording (tried in preview) | the exemption check only covered BLUEGEARS | code: a BLUETAILS WAIST_PACK is set aside before sending, spec kept |
+| 30 Dec 2026 | Amazon refused a dog neck scarf (8560) under BLUETAILS PET_APPAREL, a type that otherwise passes | the title said "Bib" and "Saliva Towel", which Amazon does not read as a pet product; with "Dog Bandana" the same draft passes preview | code: such a title goes back to the reviewer. To find a cause, swap one field at a time in preview mode, which lists nothing |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
