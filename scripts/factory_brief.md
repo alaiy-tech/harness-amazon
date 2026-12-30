@@ -33,6 +33,9 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
   out by the factory from its text reading: write no `inpaint` for them. Other printed words: use the `_plain` copy if
   listed. Choose the main in this order: a photo of this variant on plain white (its `recoloured` one counts) with no dimension lines; a plain white one with lines; only last a room scene, and never a room scene that carries dimension lines, labels or banners (the cutout keeps scraps of them and the image check sends it back: 44 of 71 on 30 Dec). The `size` image uses the same white photo. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
+- A supplier's backing card or header band with printed words ("Magnetic Bookmark", a set name) is not the product: it may
+  never be in a main, even though it is in every photo (Amazon suppresses it, code 18027). Use a photo of the loose items or
+  a `crop` that leaves the card out; if neither works, leave the variant out. A verdict never passes such a main.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product
   shows and the cutout is clean; never count the animal as an item or name it as sold. Whenever an image shows an animal,
   make the last image `inuse` captioned "Pet shown for illustration only. Not included.". A sewn label or tag you cannot
