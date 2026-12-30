@@ -286,3 +286,4 @@ After 02:15: 48,000 (4), 41,000 (3), 44,000 (6), 35,000 (6), 50,000 (3), 43,000 
 | 30 Dec | Two drawstring bag products (40 listings) failed preview: BACKPACK needs lining, storage volume, water resistance and four warranty fields | `complete()` fills all but the volume, which the reviewer estimates |
 | 30 Dec | `git add -A runs` committed a 100 MB temporary file (runs/latest-cheap.<pid>) and GitHub refused the push | The pattern is in .gitignore; the push result is read, not assumed |
 | 30 Dec | Two gym bag products (40 listings) dropped at the last step: my note "volume estimated from the size" read as a guessed size and took the size image away | `size_guessed` ignores volume, depth and capacity; test added |
+| 30 Dec | Five basketball drawstring bags in an hour, each with three slanted stripes copied from a famous sports brand | "basketball" is skipped at sourcing in theme 04 |
