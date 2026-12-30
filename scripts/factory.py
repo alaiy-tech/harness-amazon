@@ -500,6 +500,11 @@ def complete(s, got):
         for x in extra.get(k) or []:
             if isinstance(x.get(sub), str):
                 x[sub] = [{"value": x[sub], "language_tag": "en_IN"}]
+    if t["draft"].get("product_type") in ("WAIST_PACK", "HANDBAG"):  # the arrow would span the strap as well as the bag
+        for im in t["images"]:
+            if im["kind"] == "size":
+                im.pop("width_cm", None)
+                im.pop("height_cm", None)
     if t["draft"].get("product_type") == "STICKER_DECAL":  # without it Amazon warns 18448
         t["draft"]["extra"].setdefault("recommended_uses_for_product", [{"value": "Wall", "language_tag": "en_IN"}])
     if t["draft"].get("product_type") in images.LEAFY:  # Amazon asks for it, reviewers forget it

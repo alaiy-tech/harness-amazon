@@ -638,7 +638,9 @@ def test_bluegears_is_not_offered_again_where_amazon_refused_it():
 def test_plain_text_is_nested_for_every_type(monkeypatch):
     monkeypatch.setattr(factory.amazon, "real_type", lambda t: t)
     extra = {"outer": [{"material": "Oxford"}], "inner": [{"material": "Nylon"}], "closure": [{"type": "Zipper"}], "size_info": [{"display_name": "20 cm"}]}
-    got = {"variants": {}, "template": {"draft": {"title": "Bag", "product_type": "HANDBAG", "extra": extra}}}
+    size = {"kind": "size", "dims": [20, 14], "width_cm": 20}
+    got = {"variants": {}, "template": {"images": [size], "draft": {"title": "Bag", "product_type": "HANDBAG", "extra": extra}}}
     factory.complete({"batch": "04"}, got)
     assert extra["closure"] == [{"type": [{"value": "Zipper", "language_tag": "en_IN"}]}]
     assert all(isinstance(x, list) for k in ("outer", "inner", "size_info") for x in extra[k][0].values())
+    assert size == {"kind": "size", "dims": [20, 14]}
