@@ -496,6 +496,10 @@ def complete(s, got):
     extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
     if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):
         extra["item_dimensions"] = size
+    for k, sub in (("outer", "material"), ("inner", "material"), ("closure", "type"), ("size_info", "display_name")):  # plain text here gets a bare "InvalidInput"
+        for x in extra.get(k) or []:
+            if isinstance(x.get(sub), str):
+                x[sub] = [{"value": x[sub], "language_tag": "en_IN"}]
     if t["draft"].get("product_type") == "STICKER_DECAL":  # without it Amazon warns 18448
         t["draft"]["extra"].setdefault("recommended_uses_for_product", [{"value": "Wall", "language_tag": "en_IN"}])
     if t["draft"].get("product_type") in images.LEAFY:  # Amazon asks for it, reviewers forget it
@@ -524,10 +528,6 @@ def complete(s, got):
             x.setdefault("width", "medium")  # 99022 without it, 90004205 for a plain letter size
         for x in [v for v in got["variants"].values() if "size_code" in v]:
             x["size_code"] = {"s": "small", "m": "medium", "l": "large", "xl": "x_l", "xxl": "xx_l"}.get(x["size_code"], x["size_code"])
-        for k, sub in (("outer", "material"), ("closure", "type")):  # plain text here gets a bare "InvalidInput"
-            for x in t["draft"]["extra"].get(k) or []:
-                if isinstance(x.get(sub), str):
-                    x[sub] = [{"value": x[sub], "language_tag": "en_IN"}]
     if t["draft"].get("product_type") == "WAIST_PACK":  # 18448 without it; we never claim resistance
         t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
         words = " ".join([t["draft"]["title"], *t["draft"].get("bullets", [])]).lower()

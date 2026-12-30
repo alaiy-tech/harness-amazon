@@ -633,3 +633,12 @@ def test_bluegears_is_not_offered_again_where_amazon_refused_it():
     assert factory.no_exemption(made("BLUEGEARS", "GLOVES"), codes) == "GLOVES"
     assert factory.no_exemption(made("BlueSailor", "GLOVES"), codes) is None
     assert factory.no_exemption(made("BLUEGEARS", "CAR_COVER"), codes) is None
+
+
+def test_plain_text_is_nested_for_every_type(monkeypatch):
+    monkeypatch.setattr(factory.amazon, "real_type", lambda t: t)
+    extra = {"outer": [{"material": "Oxford"}], "inner": [{"material": "Nylon"}], "closure": [{"type": "Zipper"}], "size_info": [{"display_name": "20 cm"}]}
+    got = {"variants": {}, "template": {"draft": {"title": "Bag", "product_type": "HANDBAG", "extra": extra}}}
+    factory.complete({"batch": "04"}, got)
+    assert extra["closure"] == [{"type": [{"value": "Zipper", "language_tag": "en_IN"}]}]
+    assert all(isinstance(x, list) for k in ("outer", "inner", "size_info") for x in extra[k][0].values())
