@@ -260,6 +260,24 @@ def prep_once(src, out, **how):
         return result
 
 
+def _whole(a, box):
+    # a reviewer's crop often shaves the ends off a strap: widen it to the whole product, never by more than 6% a side
+    h, w = a.shape[:2]
+    x0, y0, x1, y1 = box
+    mask = cv2.morphologyEx((a.min(axis=2) < 235).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+    inside = np.bincount(labels[y0:y1, x0:x1].ravel(), minlength=len(stats))
+    inside[0] = 0
+    main = int(inside.argmax())
+    if not inside[main] or inside[main] < .9 * stats[main][4]:
+        return box
+    x, y, bw, bh = (int(n) for n in stats[main][:4])
+    m = round(.012 * max(w, h))
+    wide = min(x0, max(0, x - m)), min(y0, max(0, y - m)), max(x1, min(w, x + bw + m)), max(y1, min(h, y + bh + m))
+    grown = max((x0 - wide[0]) / w, (y0 - wide[1]) / h, (wide[2] - x1) / w, (wide[3] - y1) / h)
+    return wide if grown <= .06 else box
+
+
 def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
     a = np.array(_rgb(src))
     h, w = a.shape[:2]
@@ -270,7 +288,7 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
             mask[y0:y1, x0:x1] = 255
         a = cv2.inpaint(a, mask, 7, cv2.INPAINT_TELEA)
     if crop:
-        x0, y0, x1, y1 = _px(crop, w, h)
+        x0, y0, x1, y1 = _px(crop, w, h) if mode == "crop" else _whole(a, _px(crop, w, h))
         a = a[y0:y1, x0:x1]
     rgba = _cut_rgba(Image.fromarray(a)) if mode == "cutout" else None
     cut = mode != "crop" and cut_by_photo(rgba[:, :, 3] > 128 if mode == "cutout" else a.min(axis=2) < 235)

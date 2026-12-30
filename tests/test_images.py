@@ -166,3 +166,13 @@ def test_crop_keeps_a_pale_panel_as_photographed(tmp_path):
     out = str(tmp_path / "m.jpg")
     assert not images.prep(str(src), out, mode="crop", crop=[0.25, 0.25, 0.75, 0.75])["cut_by_photo"]
     assert images._rgb(out).getpixel((800, 800)) == (243, 243, 243)
+
+
+def test_a_crop_that_shaves_the_product_is_widened_to_all_of_it():
+    a = np.full((800, 800, 3), 255, np.uint8)
+    a[300:500, 40:760] = 90
+    a[700:780, 0:800] = 200  # a banner below is another thing
+    assert images._whole(a, (48, 280, 740, 520)) == (30, 280, 770, 520)
+    assert images._whole(a, (300, 280, 500, 520)) == (300, 280, 500, 520)  # a close-up stays one
+    a[:] = 180  # no white around it: nothing to measure
+    assert images._whole(a, (20, 20, 780, 780)) in ((20, 20, 780, 780), (0, 0, 800, 800))
