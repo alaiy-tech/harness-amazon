@@ -140,6 +140,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Framed canvas prints had a main with no frame | The supplier has no framed photo per option | look: a frame, stand or hook option needs a photo that shows it, or it is left out |
 | 30 Dec 2026 | In-use photo kept half an English label ("ld kettle") | Crop went through a caption | look: check photo edges for cut-off words |
 | 30 Dec 2026 | Rolled canvas prints weighed as if on wooden bars (300 to 800 g), and shown with a room photo of another painting | "Painting core only" was not understood | brief: what the option means, with weights; look: the in-use photo must show the same print |
+| 30 Dec 2026 | 11 quote patches lost as "cut off": the reviewer cropped each one to its edge | Tight crops measured by eye, one per variant | brief: leave a clear margin; photos with one layout get one wide crop for all |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
@@ -164,3 +165,4 @@ Measured on 29 Dec 2026, whole subagent, Haiku unless said:
 Review tokens per product, 29 Dec evening: 42,000 (group of 5), 31,000 (5), 55,000 (3), 34,000 (2, one dropped at once). Groups of 5 are the cheapest so far.
 Late evening: 34,000 (2, both dropped at once), 56,000 (4), 72,000 (2 with 40 options each), 76,000 (1 alone). Products with 40 options cost the most; a single-product review always wastes the fixed part, so wait for a second task when nothing else is pending.
 After midnight: 47,000 (5), 52,000 (4), 56,000 (2), 56,000 (2). Later: 54,000 (3), 48,000 (3), 54,000 (3), 54,000 (3).
+After 00:50: 39,000 (4), 32,000 (6), 46,000 (5). Groups of 6 stay the cheapest.

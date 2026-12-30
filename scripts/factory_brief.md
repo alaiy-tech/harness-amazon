@@ -88,7 +88,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   `{photo, title, text}`, only what the photos show), `size` (`dims` in cm as stated on a photo or in the option name, and
   `width_cm` = the side that lies horizontal in the size photo, which the arrow under the product shows; values that differ per variant go in the variant's values, e.g. `"dims": "{dims}"`; only the upright length is stated, as for a hanging plant or strap: `"dims": ["{height}"], "height_cm": "{height}"` and no `width_cm`), `box`
   (`[{"photo": "{built_main}", "count": 1, "name": "<what it is>"}]`: exactly what the buyer gets). `crop` (optional, any
-  image): `[left, top, right, bottom]` fractions; never cut through the product. Never the same photo or view twice, never
+  image): `[left, top, right, bottom]` fractions; never cut through the product: leave a clear margin on every side, and give photos with one layout one crop wide enough for all. Never the same photo or view twice, never
   a photo showing only another variant except as `inuse` with `shown_in`.
   product.json's `dimensions` are the packed parcel: never mix them with a product size. A film, sticker, fabric, tape or cord sold on a roll or folded has
   `dims` of its length and width only (`[100, 45]`), never the roll's thickness.
