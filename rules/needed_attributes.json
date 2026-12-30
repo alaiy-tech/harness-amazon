@@ -20,6 +20,10 @@
   "directions",
   "specific_uses_for_product"
  ],
+ "SCARF": [
+  "care_instructions",
+  "style"
+ ],
  "SPORT_ACTIVITY_GLOVE": [
   "glove_type",
   "hand_orientation",

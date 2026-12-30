@@ -18,6 +18,8 @@ Then Read every image in `hints.sheets`: `photosN.jpg` show every usable photo u
 read crops off them. A photo marked TOUCHES THE EDGE probably cuts the product off: look, and if it does, never use it as the main (a crop can't bring the rest back), fine in use or for close-ups. If only a prop or shadow touches the edge, it can be used.
 Don't open the photos one by one: only the one or two where a mark, a brand or an edge is still in doubt.
 
+Theme 21 is all pet toys and mats, for dogs as well as cats, whatever its name says: never drop a pet toy there as off theme.
+
 Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character, smiley face print, a mesh bath or shower tote with handles (Amazon holds them) or Chinese text printed on the
 product itself or its packaging (when only some variants have it, as in a set of patches or stickers, drop those variants and list the rest); needs batteries, a mains plug, Bluetooth or wireless; a children's toy; jewellery that is
 worn; a copy of a famous design; no usable photo of the product at all; not a kind of the theme or a neighbouring kind. Never for low
