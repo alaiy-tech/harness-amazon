@@ -521,6 +521,9 @@ def complete(s, got):
                     x[sub] = [{"value": x[sub], "language_tag": "en_IN"}]
     if t["draft"].get("product_type") == "WAIST_PACK":  # 18448 without it; we never claim resistance
         t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
+        words = " ".join([t["draft"]["title"], *t["draft"].get("bullets", [])]).lower()
+        if kind := "Zipper" if "zip" in words else "Flap" if "flap" in words else "":
+            t["draft"]["extra"].setdefault("closure", [{"type": [{"value": kind, "language_tag": "en_IN"}]}])
     if t["draft"].get("product_type") == "HAT":
         form = next((v for k, v in HAT_FORMS.items() if k in t["draft"]["title"].lower()), None)
         if form:
