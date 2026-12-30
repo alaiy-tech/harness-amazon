@@ -485,10 +485,16 @@ def inside(box, crop):
     return w > 0 and h > 0 and w * h > 0.3 * (box[2] - box[0]) * (box[3] - box[1])
 
 
+# sentences that tell a shopper nothing; reviewers add them to reach the length
+FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|sold) as one (unit|piece)|available in (several|many|multiple) colou?rs|^the photos show", re.I)
+
+
 def complete(s, got):
     # what Amazon asks for and reviewers forget; a spec put right by hand needs it too
     t = got["template"]
     t["draft"]["batch"] = s["batch"]
+    if text := t["draft"].get("description"):
+        t["draft"]["description"] = " ".join(x for x in re.split(r"(?<=[.!?])\s+", text) if not FILLER.search(x))
     if t["draft"].get("product_type"):
         t["draft"]["product_type"] = amazon.real_type(t["draft"]["product_type"])
     for v in got["variants"].values():  # Amazon refuses a colour over 50 characters (90225)

@@ -661,3 +661,9 @@ def test_nested_fields_are_filled_and_leftovers_refused():
     assert server._fill("Fit: {b2}", {"b2": "waist of {waist}", "waist": "30 cm"}) == "Fit: waist of 30 cm"
     d = {"title": "BLUETAILS Pants {size}", "bullets": ["b"] * 5, "description": "d" * 950, "keywords": "k"}
     assert "unfilled" in factory.text_problems(d)[0]
+
+
+def test_filler_sentences_are_left_out():
+    got = {"variants": {}, "template": {"images": [], "draft": {"description": "A small nylon bag. Pick the colour that suits you, and check the photos for the exact shade. It holds a phone. Each bag ships as one unit."}}}
+    factory.complete({"batch": "04"}, got)
+    assert got["template"]["draft"]["description"] == "A small nylon bag. It holds a phone."

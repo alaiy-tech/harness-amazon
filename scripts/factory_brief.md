@@ -201,6 +201,6 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - `color` is at most 50 characters.
 - Two pieces in the photo of a one-piece option are never a "pack of 2": the supplier would ship one. Show one alone, or leave the variant out.
 - Assorted packs sold by weight (buttons, badges, charms) are factory leftovers: zoom in for stamped brand names. One found drops the product.
-- `main` takes only mode, crop, inpaint and fill.
+- `main` takes only mode, crop, inpaint and fill. `fill` is one number (how much of the frame the product fills, 0.85), never a box to paint white: leave a corner out with `crop`.
 - `{built_main}` works only inside template.images, never inside a variant value. A set gets one "box" item naming everything in it, not the same photo once per piece.
 - HANDBAG (sling, chest and crossbody bags) also needs `capacity` ([{"value": 6, "unit": "liters"}], outer size in cm multiplied and divided by 1000, rounded down), `number_of_compartments` and `number_of_pockets` ([{"value": 2}], counted on the photos) in `extra`.
