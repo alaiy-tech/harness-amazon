@@ -623,7 +623,7 @@ def spec(s, reviewer):
             i["items"] = [{k: i.pop(k) for k in list(i) if k != "kind"}]
     t["images"] = [i for i in t["images"] if i.get("kind") != "features" or len(i["items"]) > 1]
     for x in (x for i in t["images"] if i.get("kind") == "box" for x in i.get("items") or []):
-        x["name"] = re.sub(r"^one ", "", x.get("name") or "", flags=re.I)  # the count is drawn already: "1 x One ..."
+        x["name"] = re.sub(r"^(one |1 ?[x×] )+", "", x.get("name") or "", flags=re.I)  # the count is drawn already: "1 x One ..."
     # the image ladder: clean photos and our own drawn images first; a translated photo only while there are fewer than 3; 4 at most
     translated = {p for v in read(folder / "photos.json") for p in v.get("translated") or []}
     # an in-use photo cropped clear of its text is a clean lifestyle image
