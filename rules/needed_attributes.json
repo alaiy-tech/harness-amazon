@@ -34,7 +34,10 @@
   "weight_capacity"
  ],
  "WALLET": [
+  "closure",
   "inner",
-  "outer"
+  "outer",
+  "style",
+  "wallet_compartment_type"
  ]
 }
