@@ -23,6 +23,10 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Fine-leaved plant refused as `ragged_edge` | The edge check reads thin leaves as a bad cutout | open: use another variant; never switch the check off |
 | 29 Dec 2026 | White window-shaped reflections on glossy panels look like a logo | Studio lighting in supplier photos | brief |
 | 30 Dec 2026 | Main images showed a water bottle that is not included | the bottle stood in the bag's pocket in the supplier's photo | the brief: use a photo without it or drop the variant |
+| 30 Dec 2026 | Patch photos came out with bits of the measuring arrows and digits beside the patch | The reviewer painted the digits out and the cutout kept the rest | script: `scripts/biggest.py <product>` keeps only the largest object; look at its sheet for letters touching the edge |
+| 30 Dec 2026 | Gloves photographed on display stands could not be used as a main | The stand is joined to the cuff | hand cutout by colour under the cuff worked for 11 of 13; dark gloves on a dark stand are left out |
+| 30 Dec 2026 | An embroidered patch main carried an empty label table under the patch | The supplier's name card was blanked, its lines were not | looked at before sending; crop the main above the table |
+| 30 Dec 2026 | Wall panels showed smears where a shop watermark had been painted out | Inpainting over a relief pattern | product dropped; look at every main of a textured product, dark colours first |
 
 ## Text and what ships
 | Date | What went wrong | Cause | Prevented by |
@@ -37,6 +41,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | A silver strip about to be listed as gold | Haiku mixed up two variant ids; caught only because Sonnet took a second look for another reason | open: compare main with title in the verdict |
 | 30 Dec 2026 | Five live pet vests were titled "Sling", which reads as a carrier | literal translation of a strappy top | corrected on Amazon; reviewers write vest or top |
 | 30 Dec 2026 | SHOES refused with a bare "InvalidInput", and for missing size, age range and water resistance | `outer` and `closure` hold lists, not plain text | the factory puts them in shape and fills the defaults; the brief gives `footwear_size` |
+| 30 Dec 2026 | Patch text said "Velcro" | A trademark used as a common word | replaced by "hook and loop"; check the text for it before approving |
 
 ## Choosing products
 | Date | What went wrong | Cause | Prevented by |
@@ -49,6 +54,9 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | 27 dog vests with "Basketball Never Stops", a Nike slogan, were built before being dropped | the brand check knew names, not slogans | slogans added to `rules/excluded.json` and the brief |
 | 30 Dec 2026 | 31 cycling shoe covers were reviewed and built, then refused (8560: no BLUEGEARS exemption for SHOES) | the refused types were in the ledger, not in the search terms | the cycling shoe cover term is out of theme 14; drafts kept |
 | 30 Dec 2026 | A reviewer dropped 20 patches because one had a smiley face | the brief said to drop the whole product for a brand or character | the brief: in a set of patches or stickers drop only those variants |
+| 30 Dec 2026 | BLUEGEARS cycling gloves refused (8560) under SPORT_ACTIVITY_GLOVE and again under GLOVES | No barcode exemption for the brand in gloves | drafts kept; no BLUEGEARS gloves until the exemption exists. Everyday gloves go as BlueSailor, type GLOVES (factory fills its required details) |
+| 30 Dec 2026 | Women's shirts, pyjamas, tank tops and nurse uniforms came in under Summer pet cooling | Supplier search matches "dog", "cat" or "summer clothes" in prints | rules: `skip` for theme 26 now leaves out women's, men's and fitness titles |
+| 30 Dec 2026 | A gloves product used in-use photos of another glove style than the one sold | Reviewer matched colour only | dropped; look gate compares main and in-use photo |
 
 ## Running it
 | Date | What went wrong | Cause | Prevented by |

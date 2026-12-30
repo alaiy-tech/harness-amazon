@@ -540,6 +540,11 @@ def spec(s, reviewer):
         t["draft"]["extra"].setdefault("included_components", [{"value": "Artificial Plant", "language_tag": "en_IN"}])
     if t["draft"].get("product_type") == "SPORT_ACTIVITY_GLOVE":  # Amazon asks for it, reviewers forget it
         t["draft"]["extra"].setdefault("included_components", [{"value": "1 Pair of Gloves", "language_tag": "en_IN"}])
+    if t["draft"].get("product_type") == "GLOVES":
+        text = lambda v: [{"value": v, "language_tag": "en_IN"}]
+        for k, v in {"included_components": text("1 Pair of Gloves"), "hand_orientation": text("Left and Right"), "glove_type": text("Gloves"),
+                     "water_resistance_level": [{"value": "not_water_resistant"}]}.items():
+            t["draft"]["extra"].setdefault(k, v)
     if t["draft"].get("product_type") == "SHOES":
         t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
         t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])

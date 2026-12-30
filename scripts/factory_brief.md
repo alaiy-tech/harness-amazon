@@ -76,7 +76,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   out by the factory from its text reading: write no `inpaint` for them. Other printed words: use the `_plain` copy if
   listed. Arrows or dimension lines that cross the product: choose another photo of this variant if there is one. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
   The main shows exactly what one unit holds: a stack of sheets, a pile or a pair for a listing of one is never the main. A variant with only such
-  photos is left out ("photos show a stack, one ships"), unless the option says that is the pack. A canvas print sold as "painting core only" is a rolled canvas
+  photos is left out ("photos show a stack, one ships"), unless the option says that is the pack. Write "hook and loop", never "Velcro". An in-use photo must show the same style as the main, not only the colour. A canvas print sold as "painting core only" is a rolled canvas
   with no wooden bars (about 80 g at 30 x 40 cm, 120 g at 40 x 60, 200 g at 60 x 80, packed): say so. A room photo of another print is not used for it.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product
   shows and the cutout is clean; never count the animal as an item or name it as sold. Whenever an image shows an animal,
