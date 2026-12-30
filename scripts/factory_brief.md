@@ -214,3 +214,4 @@ Never give different sizes (mini, S, M) the same size figure: if only one is sta
 - Weight is the packed parcel: a supplier figure that leaves nothing for packing is raised and marked as an estimate.
 - `variants` and `dropped` sit beside `template`, never inside it. A features image needs at least 2 items; without it add a box image so 3 images build.
 - A clear or open bag filled with things that do not ship is never a main. After a cutout, every part must be whole.
+- A sewn-on label or leather patch with any mark is a maker's mark: drop. A supplier weight far above what the item can weigh is wrong: estimate it.
