@@ -699,9 +699,17 @@ def clean_size_photo(made):
     return made
 
 
+def no_exemption(made, codes):
+    d = made["template"]["draft"]
+    return d["product_type"] if d.get("brand") == "BLUEGEARS" and f"8560 {d.get('product_type')}" in codes else None
+
+
 def build(s, reviewer):
     folder = WORK / s["pid"]
     made = clean_size_photo(read(folder / "spec.json"))
+    if ptype := no_exemption(made, meta(s["batch"])["codes"]):  # the spec stays: it can go once Amazon grants the exemption
+        move(s, "dropped", why=f"BLUEGEARS has no barcode exemption for {ptype} (8560); spec kept")
+        return False
     gone = [vid for vid in made["variants"] if (s["variants"].get(vid) or {}).get("s") == "dropped"]  # an earlier spec put back brings no dropped one back
     write(folder / "spec.json", made | {"variants": {vid: v for vid, v in made["variants"].items() if vid not in gone}})
     for vid in read(folder / "spec.json")["variants"]:  # a rebuild starts clean, so inuse1.jpg is always the first in-use image

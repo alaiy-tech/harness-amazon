@@ -617,3 +617,11 @@ def test_a_spec_put_right_by_hand_gets_the_fields_amazon_asks_for(tmp_path, monk
 
 def test_a_knit_pattern_is_not_a_figure():
     assert [factory.is_figure(t) for t in ("12cm", "20.5cm", "100", "8", "0000000", "000008")] == [True, True, True, False, False, False]
+
+
+def test_bluegears_is_not_offered_again_where_amazon_refused_it():
+    made = lambda brand, ptype: {"template": {"draft": {"brand": brand, "product_type": ptype}}}
+    codes = {"8560 GLOVES": {}}
+    assert factory.no_exemption(made("BLUEGEARS", "GLOVES"), codes) == "GLOVES"
+    assert factory.no_exemption(made("BlueSailor", "GLOVES"), codes) is None
+    assert factory.no_exemption(made("BLUEGEARS", "CAR_COVER"), codes) is None

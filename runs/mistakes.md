@@ -173,6 +173,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Two products built without images: the reviewer put them under each variant | the brief didn't say where images go | one line in the brief |
 | 30 Dec 2026 | Wood grain rolls had a grey photo block as main | mode `crop` used on a photo with a backdrop | one line in the brief; strips that touch the photo's edge are padded on white first, then cut out |
 | 30 Dec 2026 | Metal D-rings lacked clothing fields | bag hardware passes only under BODY_STRAP, which asks for them | `complete` in factory.py fills them |
+| 30 Dec 2026 | Theme 14 stopped itself: BLUEGEARS riding gloves refused (8560) a third time, in preview | the known refusal was only written down; the reviewer still chose BLUEGEARS | `no_exemption` in factory.py sets such a product aside before it is built, spec kept, tested. A person decides whether theme 14 restarts |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
