@@ -176,6 +176,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Theme 14 stopped itself: BLUEGEARS riding gloves refused (8560) a third time, in preview | the known refusal was only written down; the reviewer still chose BLUEGEARS | `no_exemption` in factory.py sets such a product aside before it is built, spec kept, tested. A person decides whether theme 14 restarts |
 | 30 Dec 2026 | Amazon hid the description of 6 dog polos (99300, promotional claims) after accepting them | cause not named by Amazon; the text spoke of ordering and of what is sold | rewritten and patched, accepted; recheck. Suspected wording is in the brief: keep ordering advice and "sold" out of descriptions |
 | 30 Dec 2026 | The reviewer dropped 34 good rolls whose own photo was refused for a Chinese label beside the product | the cleaning drops the whole photo, so the reviewer never sees the clean part | the original is still in `work/<variant id>/01.jpg`: crop the roll out, enlarge it three times (smooth edges), save it in the product's `clean/`, hand the spec in as `mine.json` |
+| 30 Dec 2026 | Pink, lilac and light grey phone pouches lost their fronts in the cutout | mode `cutout` on a pale product against a near-white photo | one line in the brief: mode `pad`. A code fix (putting back what stands out from the backdrop) was tried and taken out: it filled the gaps of a good roll photo |
+| 30 Dec 2026 | Theme 04 fetched skirts, underwear, a watch box and shower filters | the term "waist pack" reads as clothing at the supplier | term removed; tighter ones in. Look at the covers before photos are cleaned |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:
@@ -204,4 +206,4 @@ Late evening: 34,000 (2, both dropped at once), 56,000 (4), 72,000 (2 with 40 op
 After midnight: 47,000 (5), 52,000 (4), 56,000 (2), 56,000 (2). Later: 54,000 (3), 48,000 (3), 54,000 (3), 54,000 (3).
 After 00:50: 39,000 (4), 32,000 (6), 46,000 (5). Groups of 6 stay the cheapest.
 After 01:10: 45,000 (6), 39,000 (5), 45,000 (5), 50,000 (3), 43,000 (4), 60,000 (3).
-After 02:15: 48,000 (4), 41,000 (3), 44,000 (6), 35,000 (6), 50,000 (3), 43,000 (6), 36,000 (7), 65,000 (2). Never start one for two products. After 02:55: 44,000 (4), 45,000 (3), 42,000 (3), 43,000 (4), 38,000 (4), 44,000 (4), 36,000 (5), 22,000 (4, all drops). After 03:20: 56,000 (6), 46,000 (6), 32,000 (6), 51,000 (5), 55,000 (2). After 03:50: 38,000 (6), 41,000 (3).
+After 02:15: 48,000 (4), 41,000 (3), 44,000 (6), 35,000 (6), 50,000 (3), 43,000 (6), 36,000 (7), 65,000 (2). Never start one for two products. After 02:55: 44,000 (4), 45,000 (3), 42,000 (3), 43,000 (4), 38,000 (4), 44,000 (4), 36,000 (5), 22,000 (4, all drops). After 03:20: 56,000 (6), 46,000 (6), 32,000 (6), 51,000 (5), 55,000 (2). After 03:50: 38,000 (6), 41,000 (3). After 04:05: 33,000 (7), 47,000 (5), 29,000 (8), 33,000 (5).
