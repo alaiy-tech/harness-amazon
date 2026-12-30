@@ -309,3 +309,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 - Fields Amazon asks for are kept per product type in `rules/needed_attributes.json` and shown to every later reviewer, all themes.
 - A phone pouch main with a torn corner got past the Haiku reviewer and the cutout check; seen by eye. Open: the check misses a light patch lost
   on a light background, so every main is still looked at.
+- Wall tile sheets passed review with window-shaped reflections and two panels shown for one sheet (473205, 479477); a marble roll had a square of pattern as its main (291798). Now in the reviewer brief.
