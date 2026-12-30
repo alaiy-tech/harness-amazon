@@ -762,7 +762,7 @@ def text_problems(d):
     return out
 
 
-TOP_UP = ["Please check the colour, design and size given in the title and images before you order, so that you receive exactly the one you want.",
+TOP_UP = ["Only the item named in the title is included; anything else seen in a photo is there for illustration.",
           "Colours can look slightly different from one screen to another."]
 
 
