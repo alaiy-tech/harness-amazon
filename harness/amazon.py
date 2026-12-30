@@ -82,6 +82,11 @@ def _schema(ptype):
     return httpx.get(found["schema"]["link"]["resource"], timeout=60).json()
 
 
+@functools.cache
+def real_type(ptype):  # reviewers misspell types ("CLOTHESPIN" for CLOTHES_PIN)
+    return ptype if call("GET", f"/definitions/2020-09-01/productTypes/{ptype}", {"requirements": "LISTING"}) else product_type(ptype.replace("_", " ").lower())
+
+
 def required(ptype, listing):
     return _required(_schema(ptype), listing)
 

@@ -51,6 +51,7 @@ def world(tmp_path, monkeypatch, cloud):
     monkeypatch.setattr(steps, "check", lambda pid, previewed=(): dict(w.problems))
     monkeypatch.setattr(factory.server, "list_feed", list_feed)
     monkeypatch.setattr(factory, "product_types", lambda batch, term: {"STORAGE_BOX": {}})
+    monkeypatch.setattr(factory.amazon, "real_type", lambda t: t)
     monkeypatch.setattr(factory.amazon, "listing", lambda vid: w.listings.get(vid, {"summaries": [{"asin": "B0" + vid, "productType": "STORAGE_BOX", "status": ["DISCOVERABLE", "BUYABLE"]}]}))
     monkeypatch.setattr(factory.bets, "load", lambda: [])
     monkeypatch.setattr(factory.bets, "save", lambda changes: None)

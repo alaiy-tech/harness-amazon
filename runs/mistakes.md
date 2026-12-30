@@ -159,6 +159,9 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 30 Dec 2026 | Feeding bowls and cage cups sourced for the pet cooling theme, one reviewed | The wide term "pet drinking bowl" | `rules/factory.json`: term replaced |
 | 30 Dec 2026 | Same strap vest from a third supplier reviewed again, with other photos | The photo check only finds identical photos | look at the cover sheet beside what was sent; next: compare prints too |
 | 30 Dec 2026 | Six products dropped by hand kept coming back for review (none was sent) | `covers.py drop` wrote a file read only before photo work | script: it now writes the answer the product's stage reads, and says so when it can't |
+| 30 Dec 2026 | A set of heart clips was dropped after three crashes | the reviewer wrote a product type Amazon does not have (CLOTHESPIN for CLOTHES_PIN) | code: `amazon.real_type` swaps it for Amazon's own name before the build |
+| 30 Dec 2026 | Two of nine plush bear patches held for review (100521) | Amazon is checking them; the reason is not given | send no more bear patches until it clears |
+| 30 Dec 2026 | A white patterned pet top came out with holes; a close-up showed part of the size table | cutout on white fabric; a crop box reaching past the product | reviewer prompt: pad for white patterned fabric, crops show only the product |
 
 ## Claude tokens: what a review costs, and what lowers it
 Measured on 29 Dec 2026, whole subagent, Haiku unless said:

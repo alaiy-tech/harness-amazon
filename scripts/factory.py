@@ -530,6 +530,8 @@ def spec(s, reviewer):
             # dimension lines come with the figures: only a cutout takes them off (pad keeps the whole photo)
             v["main"] = {**main, "mode": "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
     t["draft"]["batch"] = s["batch"]
+    if t["draft"].get("product_type"):
+        t["draft"]["product_type"] = amazon.real_type(t["draft"]["product_type"])
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
     if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):

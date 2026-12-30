@@ -57,6 +57,7 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
   the product and its arrows, is also the best size image: use it as an `inuse` with a caption ("Bag size: 25.5 x 14 cm") instead of drawing one. The frame is 8 wide by 7 high: a crop of another shape loses its sides.
 - A product photographed at an angle, or with a strap sticking out, gets no drawn arrow: the figure would be wrong. Give `dims` without `width_cm`.
 - Flat stickers on a white sheet (stars, dots, letters): never `cutout`, it eats them: `"main": {"mode": "pad", "crop": [...]}` just inside the sheet's outline.
+- White fabric with a pattern on a white background: `pad`, not `cutout` (it eats the white parts). A close-up crop shows only the product, never part of a size table.
 - A rectangular panel, tile or sheet seen straight on, on any background: `"main": {"mode": "crop", "crop": [x0, y0, x1, y1]}` exactly along its own edges. It keeps
   the photo as it is: no holes, and size text or banners beside it stay out. Never `inpaint` text that touches the product: it smears into it.
 - Option names are machine translations: write the name an Indian shopper would type ("green radish" is pothos, "basin" is a pot, "wathet" light blue), checked against the photo.
