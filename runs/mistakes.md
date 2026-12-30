@@ -215,3 +215,6 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | A preflight failed with a JSON error: it read `runs/latest-cheap.json` while the factory was writing it | The file is now written to a side file and swapped in whole; do the same for any file two processes share |
 | 30 Dec | The dimensions image was missing without a warning because `dims` was given as text | Give `dims` as a list of numbers; count the images in the preflight preview |
 | 30 Dec | A size image with width and height arrows on a draped scarf looked wrong | No size image for scarves shown draped: state the size in the box image instead |
+| 30 Dec | An in-use photo was captioned "Shown in Frog" but showed a design we skipped | Compare the photo with the named version before writing `shown_in`; if that version is not listed, leave the photo out |
+| 30 Dec | "Bright {colour} is easy to see" read "Bright Dark Green" on one version | Read colour sentences once with the darkest colour in the list; use a `per` field when it does not fit |
+| 30 Dec | A rectangle painted over supplier text also cut a corner off the product | Paint a slanted polygon along the product's edge, not a box, and look at the cutout again |
