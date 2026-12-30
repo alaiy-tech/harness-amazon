@@ -199,3 +199,6 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - Draw a size image only when the main shows exactly the part the figure measures (a button front is not the front plus its base; a pocket's width is not the belt's). Otherwise use close-ups.
 - Supplier weights that differ sensibly from option to option are real: use them plus packing. Estimate only for placeholders.
 - `color` is at most 50 characters.
+- Two pieces in the photo of a one-piece option are never a "pack of 2": the supplier would ship one. Show one alone, or leave the variant out.
+- Assorted packs sold by weight (buttons, badges, charms) are factory leftovers: zoom in for stamped brand names. One found drops the product.
+- `main` takes only mode, crop, inpaint and fill.

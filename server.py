@@ -443,7 +443,8 @@ def _fill(x, values):
 def _build(vid, template, values):
     # one variant's images and draft from the product's template
     main = str(images.WORK / vid / "main.jpg")
-    made = images.prep_once(values["photo"], main, **({"mode": "cutout"} | _fill(values.get("main") or template.get("main") or {}, values)))
+    how = {k: v for k, v in _fill(values.get("main") or template.get("main") or {}, values).items() if k in ("mode", "crop", "inpaint", "fill")}
+    made = images.prep_once(values["photo"], main, **({"mode": "cutout"} | how))  # a key prep() lacks failed 38 of 40 variants
     if made and made.get("cut_by_photo"):
         raise ValueError("main image: the product runs out of the photo's edge, so part of it is cut off: use another photo that shows all of it, or leave the variant out")
     if made and made.get("lost", 0) > 0.015:
