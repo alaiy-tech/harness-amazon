@@ -528,12 +528,18 @@ def inside(box, crop):
 FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|sold) as one (unit|piece)|available in (several|many|multiple) colou?rs|^the photos show|before (you )?order(ing)?\b", re.I)
 
 
+# a listing's text speaks of the product, not of its photos: reviewers send these back every time
+SEEN_IN = re.compile(r",? (?:as )?(?:shown|seen|pictured) in (?:the |its )?(?:main |own )?(?:photos?|images?|pictures?)\b|,? as pictured\b", re.I)
+
+
 def complete(s, got):
     # what Amazon asks for and reviewers forget; a spec put right by hand needs it too
     t = got["template"]
     t["draft"]["batch"] = s["batch"]
     if text := t["draft"].get("description"):
-        t["draft"]["description"] = " ".join(x for x in re.split(r"(?<=[.!?])\s+", text) if not FILLER.search(x))
+        t["draft"]["description"] = SEEN_IN.sub("", " ".join(x for x in re.split(r"(?<=[.!?])\s+", text) if not FILLER.search(x)))
+    if bullets := t["draft"].get("bullets"):
+        t["draft"]["bullets"] = [SEEN_IN.sub("", b) for b in bullets]
     if t["draft"].get("product_type"):
         t["draft"]["product_type"] = amazon.real_type(t["draft"]["product_type"])
     for v in got["variants"].values():  # Amazon refuses a colour over 50 characters (90225)
