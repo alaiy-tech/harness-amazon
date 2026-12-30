@@ -18,6 +18,7 @@
  ],
  "HAT": [
   "care_instructions",
+  "fabric_type",
   "style"
  ],
  "KEYCHAIN": [
