@@ -7,6 +7,8 @@ import json, re
 from pathlib import Path
 
 TEXT = lambda v: [{"value": v, "language_tag": "en_IN"}]
+# what Amazon always asks for, by product type; `extra` wins
+ALWAYS = {"KEYCHAIN": {"department": "Unisex", "target_gender": [{"value": "unisex"}], "size": "One Size", "theme": "Everyday"}}
 CM = lambda v: {"value": v, "unit": "centimeters"}
 
 
@@ -14,7 +16,7 @@ def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, d
     assert len(set(names.values())) == len(names), "two options share a colour name: put the design in it"
     folder = Path(__file__).parent.parent / "runs" / "batch" / pid
     photos = json.loads((folder / "photos.json").read_text())
-    more = {k: TEXT(v) if isinstance(v, str) else v for k, v in extra.items()}
+    more = {k: TEXT(v) if isinstance(v, str) else v for k, v in (ALWAYS.get(ptype, {}) | extra).items()}
     draft = {"brand": brand, "title": title, "bullets": bullets, "description": description, "keywords": keywords, "hsn": hsn, "product_type": ptype,
              "extra": {"color": TEXT("{color}"), "model_name": TEXT("Not Applicable"), "age_range_description": TEXT("Adult"),
                        "item_dimensions": [dict(zip(("length", "width", "height"), map(CM, dims)))]} | more}
@@ -32,8 +34,9 @@ def spec(pid, title, bullets, description, keywords, hsn, ptype, names, extra, d
     fill = lambda text, v: re.sub(r"\{(\w+)\}", lambda m: str(v.get(m[1], m[0])), text)
     long = {v["color"]: [len(fill(t, v)) for t in (title, *bullets)] for v in variants.values()}
     long = {c: n for c, n in long.items() if max(n) > 150}
-    if long or len(description) < 880 or len(keywords.encode()) > 249:
-        raise SystemExit(f"over 150 characters (title, bullets): {long}, description {len(description)}, keywords {len(keywords)}")
+    text = [len(fill(description, v)) for v in variants.values()]
+    if long or len(description) < 880 or max(text) > 1060 or len(keywords.encode()) > 249:
+        raise SystemExit(f"over 150 characters (title, bullets): {long}, description {len(description)} (filled in: up to {max(text)} of 1060), keywords {len(keywords)}")
     (folder / "photos.json").write_text(json.dumps(photos, ensure_ascii=False))
     (folder / "spec.try.json").write_text(json.dumps({"template": {"images": images, "draft": draft}, "variants": variants, "dropped": dropped}, ensure_ascii=False))
     print(pid, len(variants), "variants, description", len(description), "keywords", len(keywords.encode()))
