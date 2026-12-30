@@ -211,3 +211,5 @@ A badge or patch with a name on it is a maker's name: drop. Generic words only (
 A famous brand's stripe or pattern (green-red-green or red-green web tab, check plaid, monogram) means drop, even with no name.
 Never give different sizes (mini, S, M) the same size figure: if only one is stated, leave the size out for the others, and don't list sizes you can't state.
 - A main is the product alone on pure white. A photo with any background (grey, a table, a room, a framed scene) is never the main; cut it out or drop the variant. A smudge or blur where text was painted out: don't use that photo.
+- Weight is the packed parcel: a supplier figure that leaves nothing for packing is raised and marked as an estimate.
+- `variants` and `dropped` sit beside `template`, never inside it. A features image needs at least 2 items; without it add a box image so 3 images build.
