@@ -336,7 +336,8 @@ def spec(s, reviewer):
             small = [b for b in main.get("inpaint") or [] if len(b) == 4 and (b[2] - b[0]) * (b[3] - b[1]) < .02]
             both = [*small, *printed]
             # dimension lines come with the figures: only a cutout takes them off (pad keeps the whole photo)
-            v["main"] = {**main, "mode": "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
+            keep = main.get("mode") == "pad" and (folder / "fix.json").exists()  # asked for again after a bad cutout
+            v["main"] = {**main, "mode": "pad" if keep else "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
     t["draft"]["batch"] = s["batch"]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
