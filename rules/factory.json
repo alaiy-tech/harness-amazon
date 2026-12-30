@@ -1,4 +1,6 @@
 {
+ "one_first": true,
+ "family": {"size": 6, "split_accepted": false},
  "look": true,
  "claude": {
   "day": 5,

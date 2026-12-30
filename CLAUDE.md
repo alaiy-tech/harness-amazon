@@ -32,9 +32,16 @@ Every account, session and subagent follows these; where a section below differs
   4. Photos that cut the product off are never the main; check before writing any text.
   5. Look up every field Amazon needs for the product type before writing the text, those it asked for earlier included.
   6. A new kind of product goes out as one product first; the rest once Amazon has cleared it.
+- **Scaling without losing quality** (the user, 30 Dec 2026), in `scripts/factory.py` and `rules/factory.json`:
+  - A family parent takes at most 6 variants; a product with more is split into several parents (`family.size`). One split product goes first:
+    set `family.split_accepted` true only once its parents and children show no Amazon issue after a few hours.
+  - `one_first`: a new kind (search term and product type) goes out as one product; the rest once it is buyable and not held.
+  - Approval by exception is being tested, not on: every built product records `unsure` (why it would still need eyes). Record each one you
+    reject or fix that had none: `factory.py miss <batch> <product> "<why>"`. After 100 clean listings (`factory.py exception <batch>`) with no
+    miss, passing clean products unseen may be switched on, still checking 1 in 10. Any miss: no, and say what slipped through.
 - **Theme owners**: account Alaiy works on 02, 05, 12, 13, 21 and 27 until each is complete (about 1,500 live). Others leave these six
   alone and add their own themes to this line before starting.
-  The session on branch `claude/zen-ramanujan-z04pr6` works on 04, 10, 14, 18 and 26 (from 29 Dec 2026).
+  The session on branch `claude/zen-ramanujan-z04pr6` works on 04, 10, 14, 18 and 26 (from 29 Dec 2026) and 03 and 08 (from 30 Dec 2026).
 
 ## Branches
 `Pradyun` is where Pradyun's listing work runs (from 28 Dec 2026). Commit new rules and code here. Only a rule meant for

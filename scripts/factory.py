@@ -860,8 +860,25 @@ def build(s, reviewer):
                                      m["examples"].setdefault(first["product_type"], first.get("extra") or {})))
     for vid in drafts:
         s["variants"][vid] = {"s": "ok"}
+    s["kind"], s["unsure"] = kind_of(s), unsure(s)
     move(s, "checked")
     return True
+
+
+def kind_of(s):
+    draft = ((read(WORK / s["pid"] / "spec.json") or {}).get("template") or {}).get("draft") or {}
+    return s.get("kind") or f"{s.get('term')}|{draft.get('product_type')}"
+
+
+def unsure(s):
+    folder = WORK / s["pid"]
+    spec, product = read(folder / "spec.json") or {}, read(folder / "product.json") or {}
+    template, variants = spec.get("template") or {}, (spec.get("variants") or {}).values()
+    mains = [v.get("main") or template.get("main") or {} for v in variants]
+    why = {"reviewer doubt": spec.get("doubt"), "fix round": s.get("fixes"), "maker's name seen": any(v.get("check_logo") for v in [product, *product.get("variants", [])]),
+           "main is a cutout": any(m.get("mode") != "pad" for m in mains), "in-use photo": any(i.get("kind") == "inuse" for i in template.get("images") or []),
+           "photo cuts the product off": any(images.touches_edge(Image.open(v["photo"])) for v in variants if Path(str(v.get("photo"))).is_file())}
+    return [k for k, x in why.items() if x]
 
 
 def verdict(s, reviewer):
@@ -1026,6 +1043,22 @@ def send(batch, group=100, force=False):
         _sending.difference_update(s["pid"] for s in ready)
 
 
+def first_of_kind(batch, ready):
+    # a kind with nothing buyable yet goes out as one product; the rest once that one is live without a hold
+    all_ = products(batch)
+    cleared = {kind_of(s) for s in all_ if count(s, "live")}
+    trying = {kind_of(s) for s in all_ if s["stage"] in ("sent", "sending", "held")}
+    out = []
+    for s in ready:
+        k = kind_of(s)
+        if s["stage"] == "sending" or k in cleared:
+            out.append(s)
+        elif k not in trying:
+            trying.add(k)
+            out.append(s)
+    return out
+
+
 def to_send(batch, group, force):
     held = held_terms(batch)
     ready = [s for s in products(batch) if s["stage"] in ("ready", "sending") and s["term"] not in held and s["pid"] not in _sending]
@@ -1033,6 +1066,8 @@ def to_send(batch, group, force):
         ready = [s for s in ready if s["stage"] == "sending"]
     if (read(CONFIG) or {}).get("look"):  # the supervisor looks at each built set first: `factory.py seen <product>...`
         ready = [s for s in ready if s["stage"] == "sending" or (WORK / s["pid"] / "seen").exists()]
+    if (read(CONFIG) or {}).get("one_first"):
+        ready = first_of_kind(batch, ready)
     drafts = {}
     for s in ready:
         mine = {vid: d for vid, d in (read(WORK / s["pid"] / "drafts.json") or {}).items() if s["variants"][vid]["s"] == "ok"}
@@ -1172,8 +1207,8 @@ def readback(batch):
     if late := [s for s in products(batch) if s["stage"] == "done" and "families" not in s and count(s, "live") > 1]:
         asp = {b["variant_id"]: b.get("asp") for b in bets.load()}  # products finished before families were made here
         for s in late:
-            family(s, asp)
-            s.setdefault("families", {})
+            if family(s, asp) != "later":
+                s.setdefault("families", {})
             save(s)
     if not due:
         return
@@ -1223,20 +1258,32 @@ def readback(batch):
     stops(batch)
 
 
+def parts(group, size):
+    # as even as can be, so no variant is left on its own
+    n = -(-len(group) // size)
+    return [group[len(group) * i // n:len(group) * (i + 1) // n] for i in range(n)]
+
+
 def family(s, asp):
     # buyable variants of one product at one price go under one Amazon parent (make_family), once
     live = {vid: v["asin"] for vid, v in s["variants"].items() if v["s"] == "live" and v.get("asin")}
     title = (((read(WORK / s["pid"] / "spec.json") or {}).get("template") or {}).get("draft") or {}).get("title")
     if len(live) < 2 or not title or "families" in s:
         return
+    rule = (read(CONFIG) or {}).get("family") or {"size": 6, "split_accepted": False}
+    prices = [[vid for vid in live if asp.get(vid) == price] for price in sorted({asp.get(vid) for vid in live} - {None})]
+    if not rule["split_accepted"] and any(len(g) > rule["size"] for g in prices):
+        trial = read(META / "split.json") or {"pid": s["pid"]}
+        if trial["pid"] != s["pid"]:
+            return "later"
+        write(META / "split.json", trial)
     s["families"] = {}
     try:
         bets.save({vid: {"asin": asin} for vid, asin in live.items()})
-        for price in sorted({asp.get(vid) for vid in live} - {None}):
-            group = [vid for vid in live if asp.get(vid) == price]
+        for price, n, group in ((asp[g[0]], n, part) for g in prices if g for n, part in enumerate(parts(g, rule["size"]))):
             if len(group) > 1:  # the parent's title: the shared one without the pieces that name a colour or size
                 out = server.make_family(group, group[0], " | ".join(piece for piece in title.split(" | ") if "{" not in piece))
-                s["families"][str(price)] = out.get("parent_sku") or "refused: " + str(out.get("refused"))[:200]
+                s["families"][f"{price}.{n}" if n else str(price)] = out.get("parent_sku") or "refused: " + str(out.get("refused"))[:200]
     except Exception as e:
         s["families"]["error"] = repr(e)[:200]
     log(s["batch"], s["pid"], "families", s["families"])
@@ -1442,6 +1489,15 @@ if __name__ == "__main__":
         sample(plain[0], int(plain[1]) if len(plain) > 1 else 20)
     elif command == "unpark":  # with the factory stopped: factory.py unpark <batch> <its log file>
         unpark(plain[0], plain[1])
+    elif command == "miss":  # a product the unsure() rules passed that the supervisor would not: `miss <batch> <pid> "<why>"`
+        s = state(plain[1])
+        s["miss"] = plain[2]
+        save(s)
+    elif command == "exception":  # how approval by exception would have done: only products looked at count
+        looked = [s for s in products(plain[0]) if "unsure" in s and ((WORK / s["pid"] / "seen").exists() or "miss" in s)]
+        clean = [s for s in looked if not s["unsure"]]
+        listings = lambda group: sum(len(s["variants"]) - count(s, "dropped") for s in group)
+        print(json.dumps({"looked_at": listings(looked), "clean": listings(clean), "misses": {s["pid"]: s["miss"] for s in clean if "miss" in s}}))
     elif command == "resume":
         held = [s["pid"] for s in products(plain[0]) if s["stage"] == "held"]
         edit_meta(plain[0], lambda m: m.update(stopped=None, supply="", held_at_resume=held))

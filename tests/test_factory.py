@@ -703,3 +703,17 @@ def test_holds_a_person_accepted_do_not_stop_a_batch_again_but_a_new_one_does(wo
     held.append(held[0] | {"pid": "9"})
     factory.stops("29")
     assert factory.meta("29")["stopped"]
+
+
+def test_parents_take_up_to_six_variants_with_none_left_alone():
+    assert [len(g) for g in factory.parts(list(range(13)), 6)] == [4, 4, 5] and factory.parts([1, 2], 6) == [[1, 2]]
+
+
+def test_a_new_kind_goes_out_as_one_product_until_one_is_live(monkeypatch):
+    ready = [{"pid": str(n), "stage": "ready", "kind": "a|T", "variants": {}} for n in range(3)]
+    monkeypatch.setattr(factory, "products", lambda batch: ready)
+    assert [s["pid"] for s in factory.first_of_kind("29", ready)] == ["0"]
+    ready[0] |= {"stage": "sent"}
+    assert factory.first_of_kind("29", ready[1:]) == []
+    ready[0] |= {"stage": "done", "variants": {"v": {"s": "live"}}}
+    assert len(factory.first_of_kind("29", ready[1:])) == 2
