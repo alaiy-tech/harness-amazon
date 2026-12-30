@@ -209,6 +209,9 @@ def listing_attributes(sku, draft, brand_name, asp, image_urls):
     }
     for name, values in (draft.get("extra") or {}).items():
         a[name] = [{**v, "marketplace_id": IN} for v in values]
+        for v in a[name]:  # Amazon rejects the whole payload when this is a bare string
+            if isinstance(v.get("standardized_values"), str):
+                v["standardized_values"] = [v["standardized_values"]]
     return a
 
 
