@@ -172,3 +172,9 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | An outline aligned by edges failed on a wood table: the grain has more edges than the wallet, and read-off coordinates were scaled wrong | Trace on a zoom with a printed grid; for colours posed differently, hide all but the wallet area and let the background remover find the edge, then trim leftovers with one curve |
 | 30 Dec | "Made in ..." care label visible on one scarf colour | Zoom into the lower edge of every scarf photo before writing; paint the label out |
 | 30 Dec | `scripts/flood.py` cuts out products shot on white by filling the background from the corners, so white parts stay | No image model and no second look needed for scarves and collars |
+| 30 Dec | The word "Sesame" in an image caption (a burger toy) tripped the protected-brand check (Sesame Street) | Write "seeded"; when the check fires on harmless text, run `rules.text_reject` word by word to find it |
+| 30 Dec | The automatic cutout ate pale areas of cooling towels | `refill_print.refill(pid, variant, "401", loop=10**9)` puts them back from the original |
+| 30 Dec | "ANIMAL_LEASH" is not an Amazon product type and crashed the preflight | Leashes and slip leads go as ANIMAL_COLLAR |
+| 30 Dec | A main re-cut after the draft was written was not used: the old picture with grass was built | Fix the cutout before writing the draft, or run `revive.py <id> redo` and write it again |
+| 30 Dec | Searches for sun-protection shawls and jackets returned only clothes on models, which cannot be used yet, and took the cleaning time | Put such search terms last in `rules/factory.json`; first terms whose products are photographed flat |
+| 30 Dec | Saving `rules/factory.json` through json.dump rewrote 1,500 lines | Edit only the lines that change |

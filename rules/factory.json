@@ -354,16 +354,8 @@
   "target": 1500
  },
  "13": {
-  "terms": ["sun protection shawl", "sun protection scarf", "cooling sports towel", "neck gaiter sun protection", "lace arm sleeve", "sun protection clothing women", "sun protection jacket", "sun protection face mask", "sun protection face cover neck", "ice silk arm sleeves", "sun protection arm sleeve", "ice silk leg sleeves"],
-  "wide": [
-   "cycling sun sleeve men",
-   "sun protection hooded cape",
-   "fishing sun hood",
-   "sun protection waist skirt",
-   "half finger sun gloves",
-   "cooling sports towel",
-   "sun protection scarf"
-  ],
+  "terms": ["cotton linen scarf", "silk square scarf", "chiffon beach scarf", "sports headband", "sweat wristband", "quick dry sports towel", "sun visor", "half finger sun gloves", "lace arm sleeve", "sun protection scarf", "cooling sports towel", "neck gaiter sun protection", "sun protection face mask", "sun protection face cover neck", "ice silk arm sleeves", "sun protection arm sleeve", "ice silk leg sleeves"],
+  "wide": ["cycling sun sleeve men", "sun protection hooded cape", "fishing sun hood", "sun protection waist skirt", "cooling sports towel", "sun protection scarf", "sun protection shawl", "sun protection clothing women", "sun protection jacket"],
   "skip": "doll|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\bmedical\\b|surgical|disposable|\\bn95\\b|kn95|respirator|umbrella|sunscreen (cream|spray|lotion)|sunglasses|swimsuit|bikini|lingerie|sexy|tattoo",
   "per_product": 40,
   "pages": 6,
