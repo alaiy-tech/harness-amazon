@@ -541,9 +541,14 @@ def spec(s, reviewer):
     if t["draft"].get("product_type") == "SHOES":
         t["draft"]["extra"].setdefault("age_range_description", [{"value": "Adult", "language_tag": "en_IN"}])
         t["draft"]["extra"].setdefault("water_resistance_level", [{"value": "not_water_resistant"}])
+        for k, sub in (("outer", "material"), ("closure", "type")):  # plain text here gets a bare "InvalidInput"
+            for x in t["draft"]["extra"].get(k) or []:
+                if isinstance(x.get(sub), str):
+                    x[sub] = [{"value": x[sub], "language_tag": "en_IN"}]
     if t["draft"].get("product_type") == "PET_APPAREL":  # without it Amazon warns 18448
         kind = re.search(r"dress|raincoat|hat|scarf|bandana|sweater|costume", t["draft"]["title"].lower())
         t["draft"]["extra"].setdefault("pet_apparel_type", [{"type": kind.group() if kind else "shirt"}])
+        t["draft"]["extra"].setdefault("specific_uses_for_product", [{"value": "Outdoor", "language_tag": "en_IN"}])
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
     write(folder / "spec.json", got)
@@ -606,6 +611,29 @@ def text_problems(d):
 
 
 SOFT = {"HAT", "SCARF", "GLOVES", "PET_APPAREL", "SHIRT", "FACE_MASK"}  # one never weighs 300 g
+
+
+def print_of(path):
+    # shape and colours of the product on white; the same product from two suppliers differs by about 3, others by 19 or more
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((400, 400))
+    a = np.asarray(im).astype(int)
+    ys, xs = np.where(a.min(2) < 245)
+    if len(ys) < 50:
+        return None
+    c = im.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    return c.width / c.height, np.asarray(c.resize((24, 24))).astype(int)
+
+
+def same_mains(pid):
+    # {variant: variant of another product with the same main}: other suppliers sell the same product
+    def mains(p):
+        s = read(WORK / p / "state.json") or {"variants": {}}
+        return {vid: got for vid, d in (read(WORK / p / "drafts.json") or {}).items()
+                if s["variants"].get(vid, {}).get("s") in ("ok", "sent", "live") and Path(d["photos"][0]).exists() and (got := print_of(d["photos"][0]))}
+    others = {vid: x for f in WORK.glob("[0-9]*/drafts.json") if f.parent.name != pid for vid, x in mains(f.parent.name).items()}
+    return {vid: other for vid, (r, a) in mains(pid).items()
+            for other, (q, b) in others.items() if abs(r / q - 1) < .06 and abs(a - b).mean() < 6}
 
 
 def twins(drafts):
@@ -1268,6 +1296,8 @@ if __name__ == "__main__":
         for pid in plain:
             if lost := priced(pid):
                 print(pid, "NOT marked: weight in the spec is not the one priced:", lost)
+            elif "same" not in flags and (same := same_mains(pid)):
+                print(pid, "NOT marked: same main as another product (--same yes if they really differ, in size say):", same)
             else:
                 (WORK / pid / "seen").touch()
     elif command == "nottext":  # images looked at: a doubtful Chinese reading in them is only their pattern

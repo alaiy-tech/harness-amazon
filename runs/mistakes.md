@@ -22,6 +22,7 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | No size image for hanging plants though the length is stated | The size drawing needed a width | code: a length alone is enough |
 | 29 Dec 2026 | Fine-leaved plant refused as `ragged_edge` | The edge check reads thin leaves as a bad cutout | open: use another variant; never switch the check off |
 | 29 Dec 2026 | White window-shaped reflections on glossy panels look like a logo | Studio lighting in supplier photos | brief |
+| 30 Dec 2026 | Main images showed a water bottle that is not included | the bottle stood in the bag's pocket in the supplier's photo | the brief: use a photo without it or drop the variant |
 
 ## Text and what ships
 | Date | What went wrong | Cause | Prevented by |
@@ -34,6 +35,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Descriptions near 800 characters sent back, a whole second round each (3 of the first 5 built) | Haiku can't count characters | code sends it back; brief now asks for 10 to 11 sentences |
 | 29 Dec 2026 | "Without pot" options whose photo shows the pot, and the reverse | The supplier reuses one photo for both | brief: such a variant is left out |
 | 29 Dec 2026 | A silver strip about to be listed as gold | Haiku mixed up two variant ids; caught only because Sonnet took a second look for another reason | open: compare main with title in the verdict |
+| 30 Dec 2026 | Five live pet vests were titled "Sling", which reads as a carrier | literal translation of a strappy top | corrected on Amazon; reviewers write vest or top |
+| 30 Dec 2026 | SHOES refused with a bare "InvalidInput", and for missing size, age range and water resistance | `outer` and `closure` hold lists, not plain text | the factory puts them in shape and fills the defaults; the brief gives `footwear_size` |
 
 ## Choosing products
 | Date | What went wrong | Cause | Prevented by |
@@ -42,6 +45,8 @@ Prevented by: **code** (cannot come back unnoticed), **brief** (a reviewer is to
 | 29 Dec 2026 | Requests spent on products another computer held, which were then skipped for good | Claims were checked after fetching | code: passed over before fetching, and not marked as skipped |
 | 29 Dec 2026 | 42 products (1,268 variants) dropped in silence, logged as `nothing {}` | Nayaglobal sends no option names for them, and the drop had no reason | code: kept when every variant has its own photo (`told_apart`); the rest are counted as "no option names". To ask Rahul: send the option names |
 | 29 Dec 2026 | A dog leash reviewed under "running belt" | Nayaglobal's search is loose | open: tighten the theme's `want` / `skip` words as they show up |
+| 30 Dec 2026 | Two suppliers sell the same waist bags and the same dog dresses; both were about to be listed | nothing compared photos across products | `factory.py seen` compares each main with every other product's and refuses a match (`--same yes` when they really differ) |
+| 30 Dec 2026 | 27 dog vests with "Basketball Never Stops", a Nike slogan, were built before being dropped | the brand check knew names, not slogans | slogans added to `rules/excluded.json` and the brief |
 
 ## Running it
 | Date | What went wrong | Cause | Prevented by |

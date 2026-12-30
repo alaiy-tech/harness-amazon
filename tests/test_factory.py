@@ -588,3 +588,16 @@ def test_a_spec_one_bracket_short_is_mended_and_a_broken_one_goes_out_again(tmp_
     os.utime(f, (0, 0))
     factory.mended(f)
     assert not f.exists()
+
+
+def test_same_main_from_another_supplier_is_found(tmp_path, monkeypatch):
+    from PIL import Image, ImageDraw
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    for pid, color, box in (("1", "red", (50, 100, 350, 200)), ("2", "red", (80, 90, 380, 191)), ("3", "blue", (50, 100, 350, 200))):
+        im = Image.new("RGB", (400, 400), "white")
+        ImageDraw.Draw(im).rectangle(box, fill=color)
+        im.save(tmp_path / f"{pid}.png")
+        factory.write(tmp_path / pid / "drafts.json", {pid + "a": {"photos": [str(tmp_path / f"{pid}.png")]}})
+        factory.write(tmp_path / pid / "state.json", {"variants": {pid + "a": {"s": "ok"}}})
+    assert factory.same_mains("1") == {"1a": "2a"}
+    assert factory.same_mains("3") == {}
