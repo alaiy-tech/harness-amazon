@@ -79,7 +79,8 @@ def not_text(path):
 
 def read(path, min_score=0.7):
     key = _key(path)
-    if key not in _raw:
+    # a doubtful reading may have been cleared (not_text) by another process since
+    if key not in _raw or any(r[1] < .8 and HAN.search(r[0]) for r in _raw[key]):
         _raw[key] = _local(path)
     w, h = Image.open(path).size
     found = []
