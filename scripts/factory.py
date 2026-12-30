@@ -1276,7 +1276,9 @@ def run(batches, reviewer="both", workers=3, group=100):
                     stop(key[0], str(busy[key].exception())[:300])
             busy[key] = where.submit(fn, *args)
     log("factory", batches, "reviewer", reviewer, "workers", workers, "pid", os.getpid())
+    turns = {}
     while True:
+        hungry = []
         for b in batches:
             m, all_ = meta(b), products(b)
             start((b, "readback"), jobs, readback, b)
@@ -1290,7 +1292,12 @@ def run(batches, reviewer="both", workers=3, group=100):
                 for slot in range(SENDS):
                     start((b, "send", slot), senders, send, b, group, idle and not open_)
                 if len(open_) < AHEAD and listed < config(b)["target"] and has_supply(b):
-                    start(("all", "source"), jobs, source, b)
+                    hungry.append(b)
+        # one sourcing job at a time, the batch that waited longest first: else the first in the list takes every turn
+        if hungry and (("all", "source") not in busy or busy["all", "source"].done()):
+            b = min(hungry, key=lambda b: turns.get(b, 0))
+            turns[b] = time.time()
+            start(("all", "source"), jobs, source, b)
         for s in to_clean({b: [] if meta(b)["stopped"] else products(b) for b in batches}, busy, workers):
             start(s["pid"], pool, advance, s["pid"], reviewer)
         write(META / "run.json", {"pid": os.getpid(), "at": int(time.time()), "batches": batches, "reviewer": reviewer,
