@@ -119,6 +119,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Looms: ART_CRAFT_KIT wants a real ink base (90244 refuses "No Ink"), ART_SUPPLIES wants a barcode (8560, in the factory although preflight passed another option) | Craft tools go under SEWING_TOOL_SET, thread and yarn under YARN; both pass for BlueSailor |
 | 30 Dec | A description photo used as the lifestyle image was refused at the build | Name it in `hand_spec.py` `more_photos=[...]`, which lists it in photos.json |
 | 30 Dec | One crop for close-ups on options photographed facing the other way: the close-up showed bare background | Give the crop per option: `"crop": "{c1}"` with `c1` in `per`; check one option of each direction |
+| 30 Dec | 40 bag bows copying a famous house's scarf prints passed the first look and cost 13 minutes of cleaning | Scarves, bows and "twilly" products: open the photos larger before cleaning; horses, carriages, chains, keys, monograms or an orange box = drop |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
