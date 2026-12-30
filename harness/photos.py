@@ -1,4 +1,5 @@
 import hashlib
+import os
 from pathlib import Path
 
 import cv2
@@ -75,7 +76,32 @@ def _labels(a, boxes):
     return found
 
 
-def _clean_one(path, out, write=True):
+def beside(im, boxes, mask_of=None):
+    """The part of the photo left when a label beside the product is cut off, or None when the cut would touch the product."""
+    w, h = im.size
+    pad = h // 50
+    ways = []
+    for sides in (("top",), ("bottom",), ("top", "bottom"), ("left",), ("right",), ("left", "right")):
+        x0, y0, x1, y1 = 0, 0, w, h
+        for bx0, by0, bx1, by1 in boxes:
+            side = min(sides, key=lambda s: {"top": by1, "bottom": h - by0, "left": bx1, "right": w - bx0}[s])
+            y0, y1 = max(y0, by1 + pad) if side == "top" else y0, min(y1, by0 - pad) if side == "bottom" else y1
+            x0, x1 = max(x0, bx1 + pad) if side == "left" else x0, min(x1, bx0 - pad) if side == "right" else x1
+        if x1 - x0 > w * 0.45 and y1 - y0 > h * 0.45:
+            ways.append((x0, y0, x1, y1))
+    for box in sorted(set(ways), key=lambda b: (b[0] - b[2]) * (b[3] - b[1]))[:2]:
+        part = im.crop(box)
+        a = np.asarray(part).astype(int)
+        n = max(3, h // 100)
+        edges = [e.reshape(-1, 3) for e in (a[:n], a[-n:], a[:, :n], a[:, -n:])]
+        back = np.median(np.concatenate(edges), axis=0)
+        cut = [e for e, was, now in zip(edges, (0, h, 0, w), (box[1], box[3], box[0], box[2])) if was != now]
+        if all((np.abs(e - back).max(axis=1) > 12).mean() < 0.01 for e in cut) and 0.05 < (mask_of or images.product_mask)(part).mean() < 0.85:
+            return part
+    return None
+
+
+def _clean_one(path, out, write=True, own=False):
     pieces = chinese.read(path)
     text = [x["text"] for x in pieces]
     han = [p for p in pieces if p["han"]]
@@ -95,6 +121,9 @@ def _clean_one(path, out, write=True):
         if not han:
             Image.fromarray(a).save(out, quality=95)
             return {"out": str(out), "why": None, "text": text}
+    if on and own and (part := beside(Image.fromarray(a), [images._px(p["box"], w, h) for p in pieces])):
+        part.save(out, quality=95)
+        return {"out": str(out), "why": None, "text": text}
     if on:
         on = [han[i]["text"] for i in on]
         return {"out": None, "why": "Chinese on the product: " + " | ".join(on), "text": text}
@@ -128,12 +157,15 @@ def clean(paths, folder, mains=()):
     write = len({_md5(p) for p, ts in han.items() if not ts}) < 3
     if write:
         translate.english([t for ts in han.values() for t in ts])
-    images.prefetch_masks([p for p, ts in han.items() if ts])
-    done, by_hash = {}, {}
+    # then only a variant's own photo is worth cleaning
+    skip = set() if write else {_md5(p) for p, ts in han.items() if ts} - {_md5(p) for p in mains}
+    images.prefetch_masks([p for p, ts in han.items() if ts and _md5(p) not in skip])
+    done, by_hash, own = {}, {}, {_md5(p) for p in mains}
     for p in paths:
         key = _md5(p)
         if key not in by_hash:
-            by_hash[key] = _clean_one(p, folder / f"{key}.jpg", write)
+            by_hash[key] = {"out": None, "why": "Chinese text, and 3 photos without it", "text": [x["text"] for x in chinese.read(p)]} if key in skip \
+                else _clean_one(p, folder / f"{key}.jpg", write, key in own)
         done[p] = by_hash[key]
     upscale([x for r in by_hash.values() for x in (r["out"], r.get("plain")) if x],
             {done[p].get("plain") or done[p]["out"] for p in mains})
@@ -145,8 +177,10 @@ def for_product(variants):
     done = clean([p for ps in paths.values() for p in ps], images.WORK / variants[0]["product_id"] / "clean",
                  [ps[0] for ps in paths.values() if ps])
     run.log_modal_work({vid: len(ps) for vid, ps in paths.items()})
-    images.prefetch_masks([ps[0] for ps in paths.values()] + [r["out"] for r in done.values() if r["out"]])
-    colours = recolour.carriers({vid: ps[0] for vid, ps in paths.items()})
+    colours = {}
+    if os.environ.get("PHOTO_RECOLOUR", "1") != "0":  # a mask of every photo: minutes a product without a GPU
+        images.prefetch_masks([ps[0] for ps in paths.values()] + [r["out"] for r in done.values() if r["out"]])
+        colours = recolour.carriers({vid: ps[0] for vid, ps in paths.items()})
     out = {}
     for vid, ps in paths.items():
         kept, dropped, recoloured, translated = [], [], [], []

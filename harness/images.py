@@ -2,10 +2,12 @@
 # qa_mains and ai_image.
 import re
 import base64
+import collections
 import hashlib
 import json
 import mimetypes
 import os
+import shutil
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -14,7 +16,7 @@ from pathlib import Path
 import cv2
 import httpx
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, UnidentifiedImageError
 
 from . import remote
 from .config import ROOT, env
@@ -39,7 +41,7 @@ def fetch(variant):
 def description_photos(variant, limit=12):
     """The supplier's description images (size tables, details), skipping shop banners' thumbnails."""
     urls = [u.split("?")[0] for u in re.findall(r'src="([^"]+)"', variant.get("description") or "")
-            if "310x310" not in u and "gview" not in u][:limit]
+            if "310x310" not in u and "gview" not in u and "1688.com" not in u][:limit]  # 1688.com: a shop QR code, never fetched
     folder = WORK / variant["id"] / "description"
     folder.mkdir(parents=True, exist_ok=True)
     return [p for p in fetch({"id": f"{variant['id']}/description", "images": urls}) if _opens(p)]
@@ -48,9 +50,11 @@ def description_photos(variant, limit=12):
 def _opens(path):
     try:
         Image.open(path).size
-        return True
-    except OSError:  # the shop's image is gone and an error page was saved in its place
+    except UnidentifiedImageError:  # the shop's image is gone and an error page was saved in its place
         return False
+    except FileNotFoundError:
+        pass
+    return True
 
 
 def _rgb(path):
@@ -189,6 +193,30 @@ def _background(rgb):
     return border, np.median(border, axis=0)
 
 
+def _fill_holes(photo, rgba):
+    # the cutter eats bright or dark patches inside a product: put back what the product encloses, unless it is the plain
+    # background seen through a real opening (a handle, a ring). A room scene has no plain background to compare with.
+    rgb, alpha = photo.astype(int), rgba[:, :, 3]  # the cutter blanks the colours it cuts, so they come from the photo
+    border, plain = _background(rgb)
+    if (np.abs(border - plain).max(1) < 25).mean() < 0.6:
+        return rgba
+    h, w = alpha.shape
+    k = max(3, max(h, w) // 60)
+    solid = cv2.morphologyEx(np.pad((alpha >= 128).astype(np.uint8), k), cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))  # thin gaps at the edge
+    outside = np.pad(1 - solid[k:-k, k:-k], 1, constant_values=1)
+    cv2.floodFill(outside, None, (0, 0), 2)
+    inside = outside[1:-1, 1:-1] != 2
+    n, labels = cv2.connectedComponents((inside & (alpha < 250)).astype(np.uint8), connectivity=8)
+    away = np.abs(rgb - plain).max(2) >= 25
+    size = np.bincount(labels.ravel(), minlength=n)
+    opening = np.bincount(labels.ravel(), weights=(~away).ravel(), minlength=n) > 0.8 * size
+    opening[0] = True
+    out = rgba.copy()
+    fill = ~opening[labels]
+    out[fill] = np.dstack([photo, np.full((h, w), 255, np.uint8)])[fill]
+    return out
+
+
 def cut_by_photo(mask):
     # the product runs out of the picture (a strip corner to corner): it covers part of an edge. All of an edge, or most of two
     # opposite ones alike, is a panel that fills its photo.
@@ -216,7 +244,23 @@ def touches_edge(photo):
 
 
 def _cutout(im):
-    rgba = _mend(_remove(im), im)
+    return _on_white(_cut_rgba(im))
+
+
+def lost(photo, alpha):
+    # share of what stands out from a plain background that the cutout threw away (glow dots, a separate moon, flat stars).
+    # On a light one that also counts size text and banners, which should go: there only most of it lost means a broken cutout.
+    rgb = photo.astype(int)
+    border, plain = _background(rgb)
+    if (np.abs(border - plain).max(1) < 25).mean() < 0.6:  # a patterned background: a scrap of the photo is a broken cutout (the end of a wallpaper roll)
+        return float((alpha < 128).mean()) if (alpha > 128).mean() < 0.12 else 0.0
+    bright = np.abs(rgb - plain).max(2) > 90
+    gone = float((alpha[bright] < 128).mean()) if bright.mean() > 0.01 else 0.0
+    return gone if plain.max() <= 60 or gone > 0.5 else 0.0
+
+
+def _cut_rgba(im):
+    rgba = _mend(_fill_holes(np.array(im.convert("RGB")), _remove(im)), im)
     solid = (rgba[:, :, 3] > 20).astype(np.uint8)
     # dimension lines and arrows touching the product: open the mask to cut anything thinner than about 2% of the photo,
     # then grow back only as far as was cut, so the product keeps its edge and the labels they led to fall off as stray blobs
@@ -236,6 +280,10 @@ def _cutout(im):
             inside = cv2.pointPolygonTest(hull, (float(cx), float(cy)), False) >= 0
             if i != largest and areas[i - 1] < 0.15 * areas.max() and not inside:
                 rgba[labels == i, 3] = 0
+    return rgba
+
+
+def _on_white(rgba):
     ys, xs = np.where(rgba[:, :, 3] > 20)
     if not len(xs):
         raise ValueError("empty cutout")
@@ -246,29 +294,32 @@ def _cutout(im):
 _cuts, _cutting = {}, {}
 
 
-def _cutout_once(a):
+def _cut_once(a):
     # forty sizes of one mat share a few photos: each is cut out once, the others wait for it
     key = hashlib.md5(a.tobytes() + repr(a.shape).encode()).hexdigest()
     with _loading:
         lock = _cutting.setdefault(key, threading.Lock())
     with lock:
         if key not in _cuts:
-            cut = _cutout(Image.fromarray(a))
+            cut = _cut_rgba(Image.fromarray(a))
             with _loading:
                 while len(_cuts) >= 24:
                     _cuts.pop(next(iter(_cuts)))
                 _cuts[key] = cut
             return cut
-        return _cuts.get(key) or _cutout(Image.fromarray(a))
+        cut = _cuts.get(key)
+        return _cut_rgba(Image.fromarray(a)) if cut is None else cut
 
 
 def _trim_white(a):
     h, w = a.shape[:2]
     mask = np.zeros((h + 2, w + 2), np.uint8)
     flood = a.copy()
+    # on a pure white background only white goes: a wider reach eats into a white or clear product
+    reach = 3 if min(a[0].min(), a[-1].min(), a[:, 0].min(), a[:, -1].min()) >= 254 else 12
     for x, y in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
         if a[y, x].min() >= 235:
-            cv2.floodFill(flood, mask, (x, y), (255, 255, 255), (12,) * 3, (12,) * 3, 4 | cv2.FLOODFILL_FIXED_RANGE)
+            cv2.floodFill(flood, mask, (x, y), (255, 255, 255), (reach,) * 3, (reach,) * 3, 4 | cv2.FLOODFILL_FIXED_RANGE)
     background = mask[1:-1, 1:-1] > 0
     flood[background] = 255
     ys, xs = np.where(~background)
@@ -303,6 +354,42 @@ def _key(im, low=7, high=17):
     return _trim_white((front * alpha + 255 * (1 - alpha)).clip(0, 255).astype(np.uint8))
 
 
+_made, _making = {}, collections.defaultdict(threading.Lock)
+
+
+def prep_once(src, out, **how):
+    # the sizes of one product share a photo: its main is made once and copied
+    key = (str(src), Path(src).stat().st_mtime_ns, json.dumps(how, sort_keys=True))
+    with _making[key]:
+        first, made = _made.get(key, (None, None))
+        if first and first.exists() and first.stat().st_mtime_ns == made["mtime"]:
+            if Path(out) != first:
+                Path(out).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(first, out)
+            return made["result"] | {"out": out}
+        result = prep(src, out, **how)
+        _made[key] = Path(out), {"mtime": Path(out).stat().st_mtime_ns, "result": result}
+        return result
+
+
+def _whole(a, box):
+    # a reviewer's crop often shaves the ends off a strap: widen it to the whole product, never by more than 6% a side
+    h, w = a.shape[:2]
+    x0, y0, x1, y1 = box
+    mask = cv2.morphologyEx((a.min(axis=2) < 235).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+    inside = np.bincount(labels[y0:y1, x0:x1].ravel(), minlength=len(stats))
+    inside[0] = 0
+    main = int(inside.argmax())
+    if not inside[main] or inside[main] < .9 * stats[main][4]:
+        return box
+    x, y, bw, bh = (int(n) for n in stats[main][:4])
+    m = round(.012 * max(w, h))
+    wide = min(x0, max(0, x - m)), min(y0, max(0, y - m)), max(x1, min(w, x + bw + m)), max(y1, min(h, y + bh + m))
+    grown = max((x0 - wide[0]) / w, (y0 - wide[1]) / h, (wide[2] - x1) / w, (wide[3] - y1) / h)
+    return wide if grown <= .06 else box
+
+
 def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
     a = np.array(_rgb(src))
     h, w = a.shape[:2]
@@ -313,9 +400,12 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
             mask[y0:y1, x0:x1] = 255
         a = cv2.inpaint(a, mask, 7, cv2.INPAINT_TELEA)
     if crop:
-        x0, y0, x1, y1 = _px(crop, w, h)
+        x0, y0, x1, y1 = _px(crop, w, h) if mode == "crop" else _whole(a, _px(crop, w, h))
         a = a[y0:y1, x0:x1]
-    product = _cutout_once(a) if mode == "cutout" else _key(Image.fromarray(a)) if mode == "key" else _trim_white(a)
+    rgba = _cut_once(a) if mode == "cutout" else None
+    cut = mode in ("cutout", "pad") and cut_by_photo(rgba[:, :, 3] > 128 if mode == "cutout" else a.min(axis=2) < 235)
+    # "crop": a rectangular product that fills its crop is kept as photographed (pad bleaches a pale one)
+    product = Image.fromarray(a) if mode == "crop" else _on_white(rgba) if mode == "cutout" else _key(Image.fromarray(a)) if mode == "key" else _trim_white(a)
     scale = size * fill / max(product.size)
     product = product.resize((max(1, round(product.width * scale)), max(1, round(product.height * scale))), Image.LANCZOS)
     canvas = Image.new("RGB", (size, size), "white")
@@ -324,11 +414,14 @@ def prep(src, out, mode="cutout", crop=None, inpaint=(), fill=0.85, size=1600):
     canvas.save(out, quality=92, subsampling=0)
     c = np.array(canvas)
     border = np.concatenate([c[0], c[-1], c[:, 0], c[:, -1]])
-    return {"out": out, "upscale": round(scale, 2), "border_pure_white": bool((border == 255).all()),
+    return {"out": out, "cut_by_photo": cut, "lost": round(lost(a, rgba[:, :, 3]), 3) if mode == "cutout" else 0.0, "upscale": round(scale, 2), "border_pure_white": bool((border == 255).all()),
             "warn": "enlarged over 2.5x: lower fill or crop less (R69)" if scale > 2.5 else ""}
 
 
-def qa_main(path):
+LEAFY = {"ARTIFICIAL_PLANT", "ARTIFICIAL_TREE", "ARTIFICIAL_FLOWER"}  # foliage has a ragged outline by nature
+
+
+def qa_main(path, product_type=None, cropped=False):
     a = np.asarray(_rgb(path).resize((400, 400)))
     issues = []
     corners = np.concatenate([a[:4, :4], a[:4, -4:], a[-4:, :4], a[-4:, -4:]]).reshape(-1, 3)
@@ -351,10 +444,12 @@ def qa_main(path):
     m = cv2.drawContours(np.zeros(m.shape, np.uint8), contours, -1, 1, cv2.FILLED).astype(bool)
     opened = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
     n, _, stats, _ = cv2.connectedComponentsWithStats((m & ~opened).astype(np.uint8), connectivity=8)
-    frayed = sum(s[4] for s in stats[1:n] if max(s[2], s[3]) < 40)  # a rod or cord is one long piece, fraying is many short ones
+    long = [s[4] for s in stats[1:n] if max(s[2], s[3]) >= 40]  # a rod or cord is a long piece or two, fraying is many pieces
+    frayed = sum(s[4] for s in stats[1:n] if max(s[2], s[3]) < 40) + (sum(long) if len(long) > 6 else 0)
     if frayed > max(0.012 * m.sum(), 40):
         issues.append("ragged_edge")
-    return issues
+    # a rectangle cropped as photographed has no outline to break: a pale pattern running to its edge only looks ragged
+    return [x for x in issues if not (x == "ragged_edge" and (cropped or product_type in LEAFY))]
 
 
 def _spent():
