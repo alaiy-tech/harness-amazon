@@ -124,6 +124,7 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 30 Dec | Clear toiletry bags photographed with Chanel, SK-II and La Mer bottles inside looked fine on the small sheet | Before writing a clear or mesh bag, view its cutouts at 500 px and read the labels inside; other makers' names drop it |
 | 30 Dec | The last check read embossed paw prints on 6 grey and charcoal feeding mats as Chinese and dropped them; the photos have none | Fine all-over textures can fail this check. Prefer smooth or light colours of such a product, and run preflight on the darkest colour first |
 | 30 Dec | Old holds were counted as still held; read again, 2 of 7 products had cleared | Before stopping on the 5% hold limit, read every held listing from Amazon again and count only what is still held |
+| 30 Dec | "kitty" in the search terms of a cat tunnel was refused as a protected brand (Hello Kitty) | Never write "kitty" in pet listings; use kitten or cat |
 | Rule | Fix a repeated fault in code, not product by product | One fix serves every later product |
 | Rule | Look at finished images once, several products on one sheet | Fewer steps |
 | Rule | Start a fresh supervising session per theme or per day; the state is all on disk and in this repo | A short conversation costs a fraction per step |
