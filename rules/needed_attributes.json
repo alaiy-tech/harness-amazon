@@ -14,6 +14,9 @@
   "model_name",
   "weight_capacity"
  ],
+ "CADDY": [
+  "included_components"
+ ],
  "CHARM": [
   "gem_type",
   "stones"
