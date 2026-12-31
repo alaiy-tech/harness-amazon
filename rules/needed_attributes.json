@@ -40,6 +40,9 @@
   "item_length_width",
   "material"
  ],
+ "EXERCISE_STRAP": [
+  "item_length_width"
+ ],
  "GLOVES": [
   "glove_type",
   "hand_orientation",
@@ -97,7 +100,9 @@
   "style"
  ],
  "SHOE_BAG": [
-  "material"
+  "item_length_width_depth",
+  "material",
+  "style"
  ],
  "SOCKS": [
   "age_range_description",
