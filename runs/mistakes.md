@@ -375,3 +375,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Tile-set mains kept a grey backing box, foam panel mains had corner specks (582093, 287265) | caught by looking; whitened before approval |
 | 31 Dec | Features images that only repeat the whole product or keep dimension lines (459090, 143047); SPORT patch bags again (772754) | caught by looking; rebuilt with a box image, patch bags dropped |
 | 31 Dec | Cutout ate the spots of a leopard print (769958 yellow); VOGUE poster in an in-use photo; same desk organiser reviewed twice (527279) | caught by looking; variant dropped, photo cropped, duplicate dropped |
+| 31 Dec | Fix requests from the factory were never sent back to a reviewer (my queue script counted them as already reviewed), so those products sat unlisted | queue script re-sends a task newer than its last review file |
