@@ -393,3 +393,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | In-use photo showed a KitchenAid-style stand mixer (078457) | caught by looking; photo removed |
 | 31 Dec | Cutouts of see-through holders lost their bases and kept dimension lines (488008) | caught by looking; variants dropped |
 | 31 Dec | Knit fawn close to Disney's Bambi, clothes rod left in a cutout (769126) | caught by looking; variants dropped |
+| 31 Dec | In-use photo of one resistance band also showed the whole unsold set (834478) | caught by looking; set painted out |
