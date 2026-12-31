@@ -60,6 +60,9 @@
  "STORAGE_RACK": [
   "included_components"
  ],
+ "SWEATBAND": [
+  "material"
+ ],
  "VEHICLE_BAG": [
   "model_name",
   "weight_capacity"
