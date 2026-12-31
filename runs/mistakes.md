@@ -396,3 +396,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | In-use photo of one resistance band also showed the whole unsold set (834478) | caught by looking; set painted out |
 | 31 Dec | Leash features images were cut rope fragments with captions they did not show; lettering woven on handles, likely a maker's name (585172) | caught by looking; redrawn from the main, lettered variants dropped |
 | 31 Dec | Features images of thin tools were slivers; a dental case main kept stray lines that painting could not clean (508110) | caught by looking; close-ups redrawn, that variant dropped |
+| 31 Dec | Dimension lines left beside a clear document rack (082804); gloves differing only by gram weight built as separate variants (484271) | caught by looking; dropped |
