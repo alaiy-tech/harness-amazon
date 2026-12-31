@@ -532,7 +532,7 @@ FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|
 SEEN_IN = re.compile(r"(?:,? (?:and|or)(?: is)?)?(?:,? (?:in )?the (?:colou?r|design|style|print|pattern))?,? (?:as )?(?:shown|seen|pictured) in (?:the |its )?(?:main |own )?(?:photos?|images?|pictures?)\b|,? as pictured\b", re.I)
 
 
-DANGLING = re.compile(r"\b(?:is|are|be|and|or|as|the|a|in|of|with|comes?)\s*[,.;]", re.I)
+DANGLING = re.compile(r"\b(?:is|are|be|and|or|as|the|a|in|of|with|comes?|the one)\s*[,.;]", re.I)
 
 
 def unseen(sentence):
