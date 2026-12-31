@@ -42,6 +42,15 @@ Volume matters: list every variant that honestly passes. An organiser, box, bag 
 clothes inside it) is fine, on the main too: that is how it is sold; say in a bullet that the contents are not included.
 Theme 26 takes any pet product, not only summer cooling ones (the user, 31 Dec); things not for pets are still dropped.
 A brand logo on anything in the photo, props and contents included (sneakers in a shoe box), drops that photo.
+A round ringed hole with a cross or slot on a pouch or waist bag is an earphone cable port, not a logo or emblem.
+A badge or patch with a name on it is a maker's name: drop. Generic words only (Sport, Best Fashion, Outdoor) are fine.
+A famous brand's stripe or pattern (green-red-green or red-green web tab, check plaid, monogram) means drop, even with no name.
+Never give different sizes (mini, S, M) the same size figure: if only one is stated, leave the size out for the others, and don't list sizes you can't state.
+- A main is the product alone on pure white. A photo with any background (grey, a table, a room, a framed scene) is never the main; cut it out or drop the variant. A smudge or blur where text was painted out: don't use that photo.
+- Weight is the packed parcel: a supplier figure that leaves nothing for packing is raised and marked as an estimate.
+- `variants` and `dropped` sit beside `template`, never inside it. A features image needs at least 2 items; without it add a box image so 3 images build.
+- A clear or open bag filled with things that do not ship is never a main. After a cutout, every part must be whole.
+- A sewn-on label or leather patch with any mark is a maker's mark: drop. A supplier weight far above what the item can weigh is wrong: estimate it.
 
 Photos you may use: only paths listed in product.json (never a numbered original such as `01.jpg`), sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
 and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
@@ -87,8 +96,12 @@ a weak photo, not the variant, while the variant keeps a main and 2 more images.
 - Main (`photo`, per variant): that variant's own real photo, the whole product, this colour and design alone. In
   `already_white`: `"main": {"mode": "pad"}`; otherwise the default cutout. Size figures printed on it ("22 cm") are painted
   out by the factory from its text reading: write no `inpaint` for them. Other printed words: use the `_plain` copy if
+  listed. Choose the main in this order: a photo of this variant on plain white (its `recoloured` one counts) with no dimension lines; a plain white one with lines; only last a room scene, and never a room scene that carries dimension lines, labels or banners (the cutout keeps scraps of them and the image check sends it back: 44 of 71 on 30 Dec). The `size` image uses the same white photo. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
+- A supplier's backing card or header band with printed words ("Magnetic Bookmark", a set name) is not the product: it may
+  never be in a main, even though it is in every photo (Amazon suppresses it, code 18027). Use a photo of the loose items or
+  a `crop` that leaves the card out; if neither works, leave the variant out. A verdict never passes such a main.
   listed. Arrows or dimension lines that cross the product: choose another photo of this variant if there is one. The first of `own_photos` is the variant's own, also when the gallery holds the same file and it has no option name. No own photo of a variant: leave it out and say why in `"dropped": {"<variant id>": "<why>"}`.
-  A window-shaped reflection (small white panes) on a glossy sheet rules the photo out as a main; so does a plain square of pattern for a roll. The main shows exactly what one unit holds: a stack of sheets, a pile or a pair for a listing of one is never the main. A variant with only such
+  The main shows exactly what one unit holds: a stack of sheets, a pile or a pair for a listing of one is never the main. A variant with only such
   photos is left out ("photos show a stack, one ships"), unless the option says that is the pack. Write "hook and loop", never "Velcro". An in-use photo must show the same style as the main, not only the colour. A canvas print sold as "painting core only" is a rolled canvas
   with no wooden bars (about 80 g at 30 x 40 cm, 120 g at 40 x 60, 200 g at 60 x 80, packed): say so. A room photo of another print is not used for it.
 - Pet products (the user, 29 Dec): an animal wearing or using the product is allowed, the main too, when the whole product
@@ -208,12 +221,3 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - `{built_main}` works only inside template.images, never inside a variant value. A set gets one "box" item naming everything in it, not the same photo once per piece.
 - HANDBAG (sling, chest and crossbody bags) also needs `capacity` ([{"value": 6, "unit": "liters"}], outer size in cm multiplied and divided by 1000, rounded down), `number_of_compartments` and `number_of_pockets` ([{"value": 2}], counted on the photos) in `extra`.
 - BACKPACK (drawstring and gym bags) also needs `storage_volume` ([{"value": 8, "unit": "liters"}], estimated from the size, with a `check`) in `extra`.
-A round ringed hole with a cross or slot on a pouch or waist bag is an earphone cable port, not a logo or emblem.
-A badge or patch with a name on it is a maker's name: drop. Generic words only (Sport, Best Fashion, Outdoor) are fine.
-A famous brand's stripe or pattern (green-red-green or red-green web tab, check plaid, monogram) means drop, even with no name.
-Never give different sizes (mini, S, M) the same size figure: if only one is stated, leave the size out for the others, and don't list sizes you can't state.
-- A main is the product alone on pure white. A photo with any background (grey, a table, a room, a framed scene) is never the main; cut it out or drop the variant. A smudge or blur where text was painted out: don't use that photo.
-- Weight is the packed parcel: a supplier figure that leaves nothing for packing is raised and marked as an estimate.
-- `variants` and `dropped` sit beside `template`, never inside it. A features image needs at least 2 items; without it add a box image so 3 images build.
-- A clear or open bag filled with things that do not ship is never a main. After a cutout, every part must be whole.
-- A sewn-on label or leather patch with any mark is a maker's mark: drop. A supplier weight far above what the item can weigh is wrong: estimate it.
