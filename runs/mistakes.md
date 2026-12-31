@@ -377,3 +377,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Cutout ate the spots of a leopard print (769958 yellow); VOGUE poster in an in-use photo; same desk organiser reviewed twice (527279) | caught by looking; variant dropped, photo cropped, duplicate dropped |
 | 31 Dec | Fix requests from the factory were never sent back to a reviewer (my queue script counted them as already reviewed), so those products sat unlisted | queue script re-sends a task newer than its last review file |
 | 31 Dec | Maker's metal badge read as a plain button and a chair left behind the bag on the main (770497) | caught by looking; dropped |
+| 31 Dec | Sheet mains cropped from a side-by-side sample kept the next sheet's edge as a line (005712) | caught by looking; crop inset |

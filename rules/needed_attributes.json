@@ -14,6 +14,9 @@
   "model_name",
   "weight_capacity"
  ],
+ "CABLE_TIE": [
+  "power_source_type"
+ ],
  "CADDY": [
   "included_components"
  ],
@@ -48,8 +51,13 @@
   "hand_orientation",
   "water_resistance_level"
  ],
+ "HAIR_BRUSH": [
+  "lifestyle",
+  "target_audience_keyword"
+ ],
  "HANDBAG": [
   "age_range_description",
+  "capacity",
   "closure",
   "department",
   "inner",
