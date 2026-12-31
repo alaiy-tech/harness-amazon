@@ -588,3 +588,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | Measuring lines, a leftover diagonal line, a torn strap, magazine lettering, a chopped hat and a wrong-colour lifestyle shot passed review | Haiku verdict misses small faults | Dropped, painted out or replaced by the supervisor's look; brief line added |
 | 31 Dec | Winter knit hats were sent as hat type 'sun hat' | Code defaulted to sun_hat when the title named no shape | Knit, fleece, wool, warm and winter titles now default to beanie |
 | 31 Dec | Scarves hung on a rail, a ring-chain luxury border and orange backdrop edges passed review | Haiku verdict misses them | Dropped by the supervisor's look; brief line added |
+| 31 Dec | Broken lanyard cords, a notched scarf cutout and coloured backdrop edges passed review again | Haiku verdict misses them | Dropped by the supervisor's look |
