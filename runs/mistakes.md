@@ -400,3 +400,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | A plain foam tube grip passed as a pet rope grip, with an in-use photo of a different straight white tube (110547) | caught by looking; dropped |
 | 31 Dec | Maker's name in Chinese stamped on the zip pulls, missed by the reviewer (459078) | caught by zooming; dropped |
 | 31 Dec | White shoe bags carried an in-use photo of a different navy bag (575636); a band set's box text listed a door anchor no photo shows (508379) | caught by looking; photo removed, set dropped |
+| 31 Dec | In-use photo for a single massage ball showed four balls (783315) | caught by looking; photo removed |
