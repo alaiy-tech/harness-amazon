@@ -52,5 +52,8 @@
  ],
  "WALL_ART": [
   "orientation"
+ ],
+ "WIND_CHIME": [
+  "theme"
  ]
 }
