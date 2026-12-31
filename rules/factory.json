@@ -1631,7 +1631,6 @@
    "hand grip strengthener",
    "ab wheel roller",
    "skipping rope",
-   "yoga socks",
    "fitness sliding disc"
   ],
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|leggings|\\bbra\\b|dumbbell|barbell|kettlebell|treadmill|\\bbike\\b|weight plate|sandbag|\\bshorts\\b|\\btops?\\b|clothing|suit|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse",
