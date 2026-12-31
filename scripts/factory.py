@@ -712,7 +712,8 @@ def spec(s, reviewer):
 
 HAT_FORMS = {"baseball": "baseball_cap", "bucket": "bucket_hat", "trapper": "trapper_hat", "sun hat": "sun_hat", "beanie": "beanie",
              "cycling cap": "biker_cap", "helmet liner": "biker_cap",
-             "beret": "newsboy_cap", "flat cap": "newsboy_cap", "newsboy": "newsboy_cap"}
+             "beret": "newsboy_cap", "flat cap": "newsboy_cap", "newsboy": "newsboy_cap",
+             "visor cap": "newsboy_cap", "peaked": "newsboy_cap", "ear flap": "trapper_hat", "ear-flap": "trapper_hat", "earflap": "trapper_hat"}
 CLAIMS = re.compile(r"water[- ]?proof|water[- ]resistan\w+|water[- ]repellen\w+|dust[- ]?proof|moisture[- ]?proof|mou?ld[- ]?proof|mildew\w*|anti[- ]?bacterial"
                     r"|anti[- ]?microbial|fire[- ]?proof|flame[- ]retardan\w+|non[- ]?toxic|bpa[- ]free|food[- ]grade|eco[- ]friendly|odou?r[- ]?(?:less|free|proof)"
                     r"|moth[- ]?proof|insect[- ]?proof|uv[- ]?(?:proof|resistan\w+|protection)|hypo[- ]?allergenic|tear[- ]?proof|scratch[- ]?proof")
