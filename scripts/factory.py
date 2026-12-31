@@ -540,6 +540,23 @@ def unseen(sentence):
     return "" if cut != sentence and DANGLING.search(cut) else cut  # a cut that leaves half a sentence takes it all
 
 
+# Amazon flagged wallets for card-protection claims (99300): never say them, whatever the supplier writes
+RFID = re.compile(r"(?i)rfid|anti[- ]?(theft|skimming|magnetic)")
+RFID_WORDS = re.compile(r"(?i)\b(rfid|anti[- ]?(theft|skimming|magnetic))([- ]?(blocking|protect\w*|shield\w*|card))?\b")
+
+
+def no_rfid(d):
+    if d.get("title"):
+        d["title"] = " ".join(RFID_WORDS.sub(" ", d["title"]).split()).replace(" ,", ",")
+    if d.get("keywords"):
+        d["keywords"] = " ".join(RFID_WORDS.sub(" ", d["keywords"]).split())
+    if d.get("bullets"):
+        d["bullets"] = [b for b in d["bullets"] if not RFID.search(b)]
+    if d.get("description"):
+        d["description"] = " ".join(x for x in re.split(r"(?<=[.!?])\s+", d["description"]) if not RFID.search(x))
+    return d
+
+
 def complete(s, got):
     # what Amazon asks for and reviewers forget; a spec put right by hand needs it too
     t = got["template"]
@@ -548,6 +565,7 @@ def complete(s, got):
         t["draft"]["description"] = " ".join(u for x in re.split(r"(?<=[.!?])\s+", text) if not FILLER.search(x) and (u := unseen(x)))
     if bullets := t["draft"].get("bullets"):
         t["draft"]["bullets"] = [unseen(b) or b for b in bullets]
+    no_rfid(t["draft"])
     if t["draft"].get("product_type"):
         t["draft"]["product_type"] = amazon.real_type(t["draft"]["product_type"])
     for v in got["variants"].values():  # Amazon refuses a colour over 50 characters (90225)
@@ -887,6 +905,7 @@ def build(s, reviewer):
         drafts, failed = steps.build(s["pid"], folder / "spec.json")
     for d in drafts.values():  # too long is cut at a sentence or a word; a little short gets a line that holds for any listing, shorter goes back
         no_kitty(d)
+        no_rfid(d)
         d["title"] = no_thrice(d["title"])
         d["description"] = topped_up(d["description"])
         if len(d["description"]) > 1100:

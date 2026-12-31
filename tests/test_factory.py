@@ -828,3 +828,9 @@ def test_a_new_kind_goes_out_as_one_product_until_one_is_live(monkeypatch):
     assert factory.first_of_kind("29", ready[1:]) == []
     ready[0] |= {"stage": "done", "variants": {"v": {"s": "live"}}}
     assert len(factory.first_of_kind("29", ready[1:])) == 2
+
+
+def test_no_rfid_claims_reach_a_draft():
+    d = factory.no_rfid({"title": "BlueSailor RFID Blocking Wallet", "keywords": "rfid wallet anti-theft purse",
+                         "bullets": ["RFID blocking lining.", "Long shape."], "description": "A wallet. It blocks RFID scans. Holds cards."})
+    assert d == {"title": "BlueSailor Wallet", "keywords": "wallet purse", "bullets": ["Long shape."], "description": "A wallet. Holds cards."}
