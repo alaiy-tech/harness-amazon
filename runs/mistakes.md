@@ -365,3 +365,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Features images of blurry, meaningless crops passed the reviewer (834436) | caught by looking; dropped |
 | 31 Dec | Gym photo with branded boxing gloves and a poster used as in-use image (834470) | caught by looking; replaced by a box image |
 | 31 Dec | Yellow decoration marks left on white mains passed the reviewer (834522) | caught by looking; painted out |
+| 31 Dec | In-use photos of a differently bristled brush passed the reviewer (381943) | caught by looking; dropped |
