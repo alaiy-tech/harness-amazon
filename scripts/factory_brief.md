@@ -241,3 +241,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - A main with anything left inside a loop or ring (a cushion, stand, wood block) or beside the product (book, bottle, glasses): that photo is not a main. No other photo: drop the variant.
 - A buckle, charm or print shaped as a luxury initial (H, CD, LV, GG, interlocked C) is a copy: drop.
 - Drug imagery (a cannabis leaf), and anime or game weapon copies: drop the variant.
+- Main shows exactly what ships, once: not a set joined and apart. No grey backdrop, paper insert, torn edge or blurred patch.
