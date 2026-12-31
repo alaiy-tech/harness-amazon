@@ -85,6 +85,11 @@
   "size",
   "style"
  ],
+ "PET_BED_MAT": [
+  "breed_recommendation",
+  "directions",
+  "specific_uses_for_product"
+ ],
  "PET_FEEDER": [
   "directions",
   "included_components",

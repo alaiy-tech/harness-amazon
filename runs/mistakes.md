@@ -391,3 +391,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Embossed maker's monogram on brush handles judged decoration (375683, 151638); same brush built twice (138119 = 172265); pack variants whose bag and box no photo shows (833630) | caught by looking; dropped |
 | 31 Dec | Handle listings duplicated across supplier products (834410/834409); a tablet and many organisers in an in-use photo (279342) | caught by looking; duplicate dropped, photo removed |
 | 31 Dec | In-use photo showed a KitchenAid-style stand mixer (078457) | caught by looking; photo removed |
+| 31 Dec | Cutouts of see-through holders lost their bases and kept dimension lines (488008) | caught by looking; variants dropped |
