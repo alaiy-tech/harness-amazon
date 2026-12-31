@@ -36,7 +36,9 @@
  ],
  "EXERCISE_BAND": [
   "department",
-  "included_components"
+  "included_components",
+  "item_length_width",
+  "material"
  ],
  "GLOVES": [
   "glove_type",
