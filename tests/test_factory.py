@@ -724,3 +724,10 @@ def test_a_hold_keeps_back_like_titles_not_the_whole_term(monkeypatch):
     monkeypatch.setattr(factory, "title_words", lambda s: words[s["pid"]])
     like = factory.held_like("29")
     assert like({"pid": "near"}) and not like({"pid": "far"})
+
+
+def test_flat_sheet_crop_is_never_cut_out():
+    t = {"draft": {"title": "Marble Tile Sticker"}, "main": {"mode": "cutout"}}
+    variants = {"a": {"main": {"crop": [0.1, 0.1, 0.9, 0.9]}}, "b": {}}
+    factory.flat_sheets(t, variants)
+    assert variants["a"]["main"]["mode"] == "crop" and variants["b"] == {}

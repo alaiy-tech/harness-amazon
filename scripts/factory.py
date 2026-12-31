@@ -511,6 +511,19 @@ def inside(box, crop):
 FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|sold) as one (unit|piece)|available in (several|many|multiple) colou?rs|^the photos show", re.I)
 
 
+FLAT_SHEET = re.compile(r"wallpaper|\btiles?\b|wall panel", re.I)
+
+
+def flat_sheets(t, variants):
+    # a flat sheet already cropped to itself is used as it is: background removal shreds marble and tile patterns
+    if not FLAT_SHEET.search(t["draft"].get("title") or ""):
+        return
+    for v in variants.values():
+        main = {**(t.get("main") or {}), **(v.get("main") or {})}
+        if main.get("mode") != "pad" and main.get("crop") and not main.get("inpaint"):
+            v["main"] = {**main, "mode": "crop"}
+
+
 def complete(s, got):
     # what Amazon asks for and reviewers forget; a spec put right by hand needs it too
     t = got["template"]
@@ -640,6 +653,7 @@ def spec(s, reviewer):
             both = [*small, *printed]
             # dimension lines come with the figures: only a cutout takes them off (pad keeps the whole photo)
             v["main"] = {**main, "mode": "cutout", "inpaint": [b for i, b in enumerate(both) if b not in both[:i]]}
+    flat_sheets(t, got["variants"])
     complete(s, got)
     t.setdefault("notes", f"Batch {s['batch']} {THEMES[s['batch']]}: {s['term']}")
     t.setdefault("photo_notes", "built by the factory from the supplier's own photos")
