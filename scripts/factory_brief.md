@@ -247,3 +247,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - A colour name never ends in "Print" or "Design" (the text adds that word itself).
 - Variants whose pictures look identical: keep one. A four-petal or monogram flower charm is a designer copy: drop.
 - A display stand, hanger or box in a photo is a prop: not a main.
+- Never use a photo of another design or print as a gallery picture, even captioned.
