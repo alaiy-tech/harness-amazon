@@ -340,3 +340,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 30 Dec | Mains cropped as thin slivers from a group photo of rolls, neighbour roll showing (1010000279144, 288113) | brief: never a crop from a group of rolls as a main |
 | 31 Dec | Mains that are cropped close-ups (rolls cut off) or show two units passed the reviewer and the build gates (1010000002625, 582013) | open: build gate to refuse a main whose product reaches the crop edge |
 | 31 Dec | Background cutout shredded flat tile mains into fragments (1010000519310, 476989); reviewer verdict and build gates passed them | open: gate to refuse a cutout that keeps only a small or scattered share of the crop; flat sheets use crop or pad, never cutout |
+| 31 Dec | Reviewers leave out "theme" (WIND_CHIME, WALLPAPER) when no list value fits, stalling the product | open: brief to say always pick the nearest theme (Urban) |
