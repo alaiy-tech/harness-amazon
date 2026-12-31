@@ -380,3 +380,5 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Sheet mains cropped from a side-by-side sample kept the next sheet's edge as a line (005712) | caught by looking; crop inset |
 | 31 Dec | Cutout removed the white squares of a knit bag, leaving holes on the main (771593) | caught by looking; dropped |
 | 31 Dec | Readable maker's name on a buckle, grey backdrop on a main, hat-only listing showing the whole set (602156, 021395) | caught by looking; variants dropped, backdrop whitened |
+| 31 Dec | Cutout broke or smeared the lower edge of knit bags (767443: 3 of 4) | caught by looking; variants dropped |
+| 31 Dec | Pet police costume shows a toy pistol (567693) | caught by looking; variants dropped |

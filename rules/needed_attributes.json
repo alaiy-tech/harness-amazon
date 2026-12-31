@@ -139,6 +139,7 @@
   "capacity",
   "closure",
   "department",
+  "item_length_width_height",
   "number_of_compartments",
   "number_of_pockets",
   "outer",
