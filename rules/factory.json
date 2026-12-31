@@ -460,7 +460,7 @@
    "satin evening clutch",
    "large capacity shopping bag"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|cartoon|backpack|rucksack|trolley|suitcase|luggage|knit(ted)?.{0,30}wrist|wrist.{0,30}knit|mesh bath|bath bag|gift (bag|packaging)|paper bag|plastic bag|disposable|custom(ized)? logo|logo custom|genuine brand",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|cartoon|backpack|rucksack|trolley|suitcase|luggage|knit(ted)?.{0,30}wrist|wrist.{0,30}knit|mesh bath|bath bag|gift (bag|packaging)|paper bag|plastic bag|disposable|custom(ized)? logo|logo custom|genuine brand|scarf|scarves|\\bdress\\b",
   "per_product": 40,
   "pages": 6,
   "target": 1500
