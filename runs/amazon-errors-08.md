@@ -34,3 +34,9 @@ sent. No other error codes. The knit tote hold from earlier stays cleared.
 29 Dec ~07:45 UTC, full read-back of 269 listings (85 products): all 269 with ASIN, 226 buyable, no errors, no price
 mismatch. The 100521 holds have cleared: the floral tote and embroidered bucket bag SKUs are buyable. Held-like products
 still not sent. Only warning: 18448 (handbag_silhouette missing) on 26 older listings.
+
+<!-- factory -->
+| code | message | product type | cause | fix | count |
+|---|---|---|---|---|---|
+| 4000001 | The provided value for 'Capacity' is invalid. | TOTE_BAG | first on 101000003578100003 (preview, 31 Dec 13:44) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+<!-- /factory -->

@@ -61,12 +61,23 @@
   "item_form",
   "specific_uses_for_product"
  ],
+ "RECREATION_BALL": [
+  "included_components",
+  "item_diameter",
+  "outer",
+  "sport_type"
+ ],
  "SHELF": [
   "assembly_instructions",
   "included_components",
   "is_assembly_required",
+  "item_depth_width_height",
+  "item_shape",
+  "mounting_type",
   "number_of_pieces",
+  "number_of_shelves",
   "room_type",
+  "shelf_type",
   "size",
   "style"
  ],
@@ -80,6 +91,7 @@
   "department",
   "fabric_type",
   "item_dimensions",
+  "special_size_type",
   "style",
   "target_gender"
  ],
