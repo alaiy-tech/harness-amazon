@@ -580,3 +580,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | A luxury-pattern scarf set (interlocking knots, H tiles) and a wrong size arrow passed spec and build | Reviewer read the patterns as generic; size figure read as width | Dropped on the contact sheet; size image removed |
 | 31 Dec | Repeated fix rounds for 'Print Print' in bullet 1 | Colour name ended in Print and the template added Print again | Brief line added |
 | 31 Dec | Bag strap set built with chains cut to pieces, a designer flower charm and identical variants | Thin chains break in the cutout; brief does not name duplicate variants | Dropped on the contact sheet; brief now drops variants that look identical |
+| 31 Dec | A dropped product came back, and display stands, hangers and a boxed card reached the built mains | The running factory saved over my drop; brief did not name stands and hangers | Drop re-checked after a pause; brief names them |
