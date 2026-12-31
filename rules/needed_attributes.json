@@ -112,6 +112,9 @@
   "hand_orientation",
   "water_resistance_level"
  ],
+ "STORAGE_BOX": [
+  "included_components"
+ ],
  "TOTE_BAG": [
   "capacity",
   "closure",
