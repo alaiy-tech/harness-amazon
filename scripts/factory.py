@@ -776,8 +776,7 @@ def text_problems(d):
     return out
 
 
-TOP_UP = ["Only the item named in the title is included; anything else seen in a photo is there for illustration.",
-          "Colours can look slightly different from one screen to another."]
+TOP_UP = ["Colours can look slightly different from one screen to another."]
 
 
 def topped_up(text):
