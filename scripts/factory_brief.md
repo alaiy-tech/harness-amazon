@@ -249,3 +249,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - A display stand, hanger or box in a photo is a prop: not a main.
 - Never use a photo of another design or print as a gallery picture, even captioned.
 - Lifestyle photos: none with a brand anywhere in the background, a blurred or smeared face, or a colour or design not sold. Clear items: a white gap inside the body is a hole.
+- Cords and straps: a main with a gap or break in the cord is torn. A scarf printing "Paris" or a slogan like a fashion label is a copy.
