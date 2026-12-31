@@ -75,11 +75,9 @@
    "cat cave bed",
    "cat window hammock",
    "cat sleeping mat",
-   "cat cushion",
    "pet nest bed",
    "cat tent",
    "hanging cat bed",
-   "cat blanket",
    "felt cat house"
   ],
   "wide": [
@@ -91,7 +89,7 @@
    "small dog bed",
    "cat basket"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa protector|carpet|\\brug\\b|door ?mat|cardboard (packing )?box|carton|litter|doll house|\\bheat(ed|ing)\\b|human|yoga|car seat|sofa (cover|slipcover|towel)|couch cover",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa protector|carpet|\\brug\\b|door ?mat|cardboard (packing )?box|carton|litter|doll house|\\bheat(ed|ing)\\b|human|yoga|car seat|sofa (cover|slipcover|towel)|couch cover|scarf|shawl|hand.?warmer|sunglasses",
   "per_product": 40,
   "pages": 6,
   "target": 1500
@@ -1615,7 +1613,7 @@
    "slipper rack",
    "travel shoe bag"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|sneakers? (for|men|women)|\\bslippers?\\b(?! rack)|cabinet|solid wood|insole heat|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse|towel (bar|rack|holder)",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|sneakers? (for|men|women)|\\bslippers?\\b(?! rack)|cabinet|solid wood|insole heat|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse|towel (bar|rack|holder)|cling film|dispenser|camera|flash bracket|wedding",
   "target": 1500
  },
  "31": {
