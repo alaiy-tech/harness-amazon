@@ -568,3 +568,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | Coin purses with an embossed four-letter mark passed spec and build | Reviewer read it as "no readable name" | Zoom on any embossed mark before approving; a repeated-letter mark is treated as a logo |
 | 31 Dec | Built sets waited over an hour unapproved | The round looked at one page of the viewing sheet only | Run the viewing sheet again until it is empty, each round |
 | 31 Dec | Cutout removed the metal key ring (card covers, wooden keychains) | The automatic cutout drops thin rings | Recut from the original; a key ring product whose main shows no ring is never approved. An automatic ring check is still to build |
+| 31 Dec | Scarf sets shared one in-use photo of a different, brand-style print | The in-use picture is taken from any colour | Each in-use picture on a print set is checked for its print before approval |
