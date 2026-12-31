@@ -571,3 +571,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | Scarf sets shared one in-use photo of a different, brand-style print | The in-use picture is taken from any colour | Each in-use picture on a print set is checked for its print before approval |
 | 31 Dec | A cannabis-leaf key chain and leftover measuring lines passed spec and build | Brief does not name drug imagery; removal of measuring lines leaves stubs | Added to brief: drug imagery is dropped; stubs of measuring lines checked on the sheet |
 | 31 Dec | Mains passed review showing a couple key chain set twice (joined and apart), a grey backdrop, a paper insert, or a torn or blurred patch | Reviewers judge the product, not the frame | Caught on the contact sheet; brief now says so |
+| 31 Dec | Pink backdrop left inside key rings in 13 main pictures | Cutout keeps backdrop enclosed by the product | Cleared by colour before approval; contact sheet check |
