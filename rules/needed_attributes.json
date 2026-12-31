@@ -49,5 +49,8 @@
  "WALLPAPER": [
   "item_length_width",
   "theme"
+ ],
+ "WALL_ART": [
+  "orientation"
  ]
 }
