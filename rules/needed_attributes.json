@@ -39,6 +39,7 @@
  ],
  "SCARF": [
   "care_instructions",
+  "fabric_type",
   "item_length_width",
   "style"
  ],
