@@ -41,7 +41,7 @@ Every account, session and subagent follows these; where a section below differs
     miss, passing clean products unseen may be switched on, still checking 1 in 10. Any miss: no, and say what slipped through.
 - **Theme owners**: account Alaiy works on 02, 05, 12, 13, 21 and 27 until each is complete (about 1,500 live). Others leave these six
   alone and add their own themes to this line before starting.
-  The session on branch `claude/zen-ramanujan-z04pr6` works on 04, 10, 14, 18 and 26 (from 29 Dec 2026), and fills each to 1,500 before taking any other (the user, 30 Dec 2026). Themes 30 to 36, added that day with the user's approval, and 03 and 08 are free for another account.
+  The session on branch `claude/zen-ramanujan-z04pr6` works on 04, 10, 14, 18 and 26 (from 29 Dec 2026), and fills each to 1,500 before taking any other (the user, 30 Dec 2026). From 31 Dec 2026 it also works on 03, 08, 30, 31 and 32 alongside them (the user). Themes 33 to 36 are free for another account. Theme 26 takes general pet products too, not only cooling ones (the user, 31 Dec).
 
 ## Branches
 `Pradyun` is where Pradyun's listing work runs (from 28 Dec 2026). Commit new rules and code here. Only a rule meant for
