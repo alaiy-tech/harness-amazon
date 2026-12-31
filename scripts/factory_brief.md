@@ -245,3 +245,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - HAT: headwear_size is the alpha value "m", never "free_size".
 - Bullets and descriptions state the fact; never "as shown in the photo".
 - A colour name never ends in "Print" or "Design" (the text adds that word itself).
+- Variants whose pictures look identical: keep one. A four-petal or monogram flower charm is a designer copy: drop.
