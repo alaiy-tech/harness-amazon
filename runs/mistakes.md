@@ -370,3 +370,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Dimension line left on the main again (293146) | caught by looking; dropped |
 | 31 Dec | Added a brief line that contradicted the existing filled-organiser rule without checking the brief first | read the whole brief section before adding a rule; line removed |
 | 31 Dec | Dimension line left on a main again (775513 blue) | caught by looking; variant dropped |
+| 31 Dec | Bags with a sewn SPORT leather patch passed the reviewer (118050; CLAUDE.md says no patch) | caught by looking; dropped |
