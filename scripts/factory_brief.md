@@ -239,3 +239,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - BACKPACK (drawstring and gym bags) also needs `storage_volume` ([{"value": 8, "unit": "liters"}], estimated from the size, with a `check`) in `extra`.
 - Hats: the wide-brim sun hat with a face-and-neck flap, mesh side vent and chin cord is already listed in every colour. Any supplier's copy of it: drop.
 - A main with anything left inside a loop or ring (a cushion, stand, wood block) or beside the product (book, bottle, glasses): that photo is not a main. No other photo: drop the variant.
+- A buckle, charm or print shaped as a luxury initial (H, CD, LV, GG, interlocked C) is a copy: drop.
