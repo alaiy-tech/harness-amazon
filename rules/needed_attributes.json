@@ -2,6 +2,9 @@
  "ANIMAL_COLLAR": [
   "directions"
  ],
+ "APPAREL_HEAD_NECK_COVERING": [
+  "care_instructions"
+ ],
  "BACKPACK": [
   "number_of_compartments",
   "outer",
