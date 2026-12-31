@@ -24,6 +24,10 @@
   "scent",
   "surface_recommendation"
  ],
+ "CLEANING_BRUSH": [
+  "item_length_width_height",
+  "size"
+ ],
  "GLOVES": [
   "glove_type",
   "hand_orientation",
