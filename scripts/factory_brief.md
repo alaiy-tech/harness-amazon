@@ -223,5 +223,5 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - HANDBAG (sling, chest and crossbody bags) also needs `capacity` ([{"value": 6, "unit": "liters"}], outer size in cm multiplied and divided by 1000, rounded down), `number_of_compartments` and `number_of_pockets` ([{"value": 2}], counted on the photos) in `extra`.
 - BACKPACK (drawstring and gym bags) also needs `storage_volume` ([{"value": 8, "unit": "liters"}], estimated from the size, with a `check`) in `extra`.
 Always put `included_components` in `extra`: what is in the box, e.g. "1 Pen Holder" (Amazon asks for it on many types).
-- A holder, organiser or rack filled with pens, notes or other things that do not ship is never a main. Never use a photo with half-cut words, leftover supplier dimension lines, or any logo on props or clothing (shoes included).
+- Never use a photo with half-cut words, leftover supplier dimension lines, or any logo on props or clothing (shoes included).
 - A close-up of a surface or pattern is never a main (the whole product must be seen on white), and the images of a listing must not all be one crop repeated.
