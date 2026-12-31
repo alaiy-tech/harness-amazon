@@ -81,6 +81,13 @@
  "ITEM_CONTAINER": [
   "included_components"
  ],
+ "MASSAGER": [
+  "base_product_mfg_warranty_period",
+  "base_product_mfg_warranty_tnc_description",
+  "is_heat_sensitive",
+  "steps_to_avail_mfg_warranty_description",
+  "warranty_provider_contact_information"
+ ],
  "PET_APPAREL": [
   "size",
   "style"
