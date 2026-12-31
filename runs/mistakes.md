@@ -366,3 +366,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Gym photo with branded boxing gloves and a poster used as in-use image (834470) | caught by looking; replaced by a box image |
 | 31 Dec | Yellow decoration marks left on white mains passed the reviewer (834522) | caught by looking; painted out |
 | 31 Dec | In-use photos of a differently bristled brush passed the reviewer (381943) | caught by looking; dropped |
+| 31 Dec | Film swatch close-ups used as main and repeated across all images (496981, 17 variants) | caught by looking; rule added to the brief |
