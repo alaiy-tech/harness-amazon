@@ -355,3 +355,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Reviewer built a desk organiser main full of items that don't ship (phone, earbuds, remote, pens) | brief already forbids it: look at every main |
 | 31 Dec | Reviewer asked for cutouts from wood-floor photos of clear-lidded boxes; mains came out ragged with holes | brief already says a cut-out main must be whole: look at every main |
 | 31 Dec | The factory was killed for using too much memory (2 workers, several helper scripts at once) and stopped without a message | the watcher reports 'factory not running'; restart with the same command, it goes on from saved state |
+| 31 Dec | Reviewer passed a shoe brush with the maker's name printed on its handle | caught by looking at every main; brief already drops brand names |
