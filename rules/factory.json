@@ -1505,7 +1505,7 @@
    "slipper rack",
    "travel shoe bag"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|sneakers? (for|men|women)|\\bslippers?\\b(?! rack)|cabinet|solid wood|insole heat",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|sneakers? (for|men|women)|\\bslippers?\\b(?! rack)|cabinet|solid wood|insole heat|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse",
   "target": 1500
  },
  "31": {
@@ -1524,7 +1524,7 @@
    "yoga socks",
    "fitness sliding disc"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|leggings|\\bbra\\b|dumbbell|barbell|kettlebell|treadmill|\\bbike\\b|weight plate|sandbag|\\bshorts\\b|\\btops?\\b|clothing|suit",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|leggings|\\bbra\\b|dumbbell|barbell|kettlebell|treadmill|\\bbike\\b|weight plate|sandbag|\\bshorts\\b|\\btops?\\b|clothing|suit|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse",
   "target": 1500
  },
  "32": {
@@ -1543,7 +1543,7 @@
    "desk mat",
    "bookend"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|phone (holder|mount|stand)|charger|charging|power strip|socket|laptop table|chair|\\bfurniture",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|phone (holder|mount|stand)|charger|charging|power strip|socket|laptop table|chair|\\bfurniture|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse",
   "target": 1500
  },
  "33": {
