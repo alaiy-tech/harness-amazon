@@ -598,3 +598,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | The same visor sourced twice; a script wordmark on a hat band; a carriage print like a fashion house's; close-ups shared across designs again | Spec reviewers see one product at a time and miss marks | Dropped or rebuilt after the supervisor's look |
 | 31 Dec | Third supplier entry of the same heart-charm cap reached picture review | No duplicate check across products | Dropped by the supervisor's look |
 | 31 Dec | Visor cutout left only the outline; rolled spare view kept lettering; scarf main kept a peach margin | Cutout check does not catch broken rings or a tinted margin | Dropped or cleaned at the supervisor's look |
+| 31 Dec | Scarf mains on a wooden hanger with torn cutouts were built; one chiffon main kept a tinted frame and prop | Fix rounds rebuild from photos the first review should have rejected | Dropped at the supervisor's look |
