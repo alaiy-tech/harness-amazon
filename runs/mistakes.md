@@ -578,3 +578,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | Repeated fix rounds for hat size 'free_size' and bullets saying 'as shown in the photo' | Brief did not say either | Both added to the brief |
 | 31 Dec | Headscarf mains shredded into stripes by the cutout | Background removal cuts checked fabric with white gaps; no hole check yet | Dropped on the contact sheet; hole check still to build |
 | 31 Dec | A luxury-pattern scarf set (interlocking knots, H tiles) and a wrong size arrow passed spec and build | Reviewer read the patterns as generic; size figure read as width | Dropped on the contact sheet; size image removed |
+| 31 Dec | Repeated fix rounds for 'Print Print' in bullet 1 | Colour name ended in Print and the template added Print again | Brief line added |

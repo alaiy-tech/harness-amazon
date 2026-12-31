@@ -244,3 +244,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - Main shows exactly what ships, once: not a set joined and apart. No grey backdrop, paper insert, torn edge or blurred patch.
 - HAT: headwear_size is the alpha value "m", never "free_size".
 - Bullets and descriptions state the fact; never "as shown in the photo".
+- A colour name never ends in "Print" or "Design" (the text adds that word itself).
