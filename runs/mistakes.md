@@ -354,3 +354,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | A Claude reviewer and the factory's OpenRouter fallback reviewed the same two products | the queue pickup now marks the queue as asked, so the fallback holds off 10 minutes |
 | 31 Dec | Reviewer built a desk organiser main full of items that don't ship (phone, earbuds, remote, pens) | brief already forbids it: look at every main |
 | 31 Dec | Reviewer asked for cutouts from wood-floor photos of clear-lidded boxes; mains came out ragged with holes | brief already says a cut-out main must be whole: look at every main |
+| 31 Dec | The factory was killed for using too much memory (2 workers, several helper scripts at once) and stopped without a message | the watcher reports 'factory not running'; restart with the same command, it goes on from saved state |
