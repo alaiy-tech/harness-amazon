@@ -79,6 +79,15 @@
   "hand_orientation",
   "water_resistance_level"
  ],
+ "TOTE_BAG": [
+  "capacity",
+  "closure",
+  "number_of_compartments",
+  "number_of_pockets",
+  "outer",
+  "size_info",
+  "style"
+ ],
  "TOWEL": [
   "size",
   "special_feature"
