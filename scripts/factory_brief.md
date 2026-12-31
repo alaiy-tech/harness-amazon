@@ -242,3 +242,5 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - A buckle, charm or print shaped as a luxury initial (H, CD, LV, GG, interlocked C) is a copy: drop.
 - Drug imagery (a cannabis leaf), and anime or game weapon copies: drop the variant.
 - Main shows exactly what ships, once: not a set joined and apart. No grey backdrop, paper insert, torn edge or blurred patch.
+- HAT: headwear_size is the alpha value "m", never "free_size".
+- Bullets and descriptions state the fact; never "as shown in the photo".
