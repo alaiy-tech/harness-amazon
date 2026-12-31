@@ -398,3 +398,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Features images of thin tools were slivers; a dental case main kept stray lines that painting could not clean (508110) | caught by looking; close-ups redrawn, that variant dropped |
 | 31 Dec | Dimension lines left beside a clear document rack (082804); gloves differing only by gram weight built as separate variants (484271) | caught by looking; dropped |
 | 31 Dec | A plain foam tube grip passed as a pet rope grip, with an in-use photo of a different straight white tube (110547) | caught by looking; dropped |
+| 31 Dec | Maker's name in Chinese stamped on the zip pulls, missed by the reviewer (459078) | caught by zooming; dropped |
