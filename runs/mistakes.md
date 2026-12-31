@@ -357,3 +357,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | The factory was killed for using too much memory (2 workers, several helper scripts at once) and stopped without a message | the watcher reports 'factory not running'; restart with the same command, it goes on from saved state |
 | 31 Dec | Reviewer passed a shoe brush with the maker's name printed on its handle | caught by looking at every main; brief already drops brand names |
 | 31 Dec | Reviewer used a gym photo with Nike shoes as the in-use image | caught by looking; brief already drops any photo with a logo on props |
+| 31 Dec | A second branded shoe (Under Armour) in an in-use photo passed the reviewer | caught by zooming in; in-use photo removed |
