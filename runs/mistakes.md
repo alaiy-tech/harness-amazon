@@ -374,3 +374,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Sticker mains and size images kept the supplier's black frame line (158460) | caught by looking; painted out the outer frame before approval |
 | 31 Dec | Tile-set mains kept a grey backing box, foam panel mains had corner specks (582093, 287265) | caught by looking; whitened before approval |
 | 31 Dec | Features images that only repeat the whole product or keep dimension lines (459090, 143047); SPORT patch bags again (772754) | caught by looking; rebuilt with a box image, patch bags dropped |
+| 31 Dec | Cutout ate the spots of a leopard print (769958 yellow); VOGUE poster in an in-use photo; same desk organiser reviewed twice (527279) | caught by looking; variant dropped, photo cropped, duplicate dropped |
