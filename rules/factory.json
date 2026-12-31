@@ -91,7 +91,7 @@
    "small dog bed",
    "cat basket"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa protector|carpet|\\brug\\b|door ?mat|cardboard (packing )?box|carton|litter|doll house|\\bheat(ed|ing)\\b|human|yoga|car seat",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|sofa cover|sofa protector|carpet|\\brug\\b|door ?mat|cardboard (packing )?box|carton|litter|doll house|\\bheat(ed|ing)\\b|human|yoga|car seat|sofa (cover|slipcover|towel)|couch cover",
   "per_product": 40,
   "pages": 6,
   "target": 1500
@@ -1615,7 +1615,7 @@
    "slipper rack",
    "travel shoe bag"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|sneakers? (for|men|women)|\\bslippers?\\b(?! rack)|cabinet|solid wood|insole heat|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|sneakers? (for|men|women)|\\bslippers?\\b(?! rack)|cabinet|solid wood|insole heat|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse|towel (bar|rack|holder)",
   "target": 1500
  },
  "31": {
@@ -1633,7 +1633,7 @@
    "skipping rope",
    "fitness sliding disc"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|leggings|\\bbra\\b|dumbbell|barbell|kettlebell|treadmill|\\bbike\\b|weight plate|sandbag|\\bshorts\\b|\\btops?\\b|clothing|suit|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|leggings|\\bbra\\b|dumbbell|barbell|kettlebell|treadmill|\\bbike\\b|weight plate|sandbag|\\bshorts\\b|\\btops?\\b|clothing|suit|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse|\\btapes?\\b",
   "target": 1500
  },
  "32": {
@@ -1652,7 +1652,7 @@
    "desk mat",
    "bookend"
   ],
-  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|phone (holder|mount|stand)|charger|charging|power strip|socket|laptop table|chair|\\bfurniture|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse",
+  "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|phone (holder|mount|stand)|charger|charging|power strip|socket|laptop table|chair|\\bfurniture|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse|note ?books?\\b|pen (barrel|refill)",
   "target": 1500
  },
  "33": {
