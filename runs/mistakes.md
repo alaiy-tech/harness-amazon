@@ -367,3 +367,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Yellow decoration marks left on white mains passed the reviewer (834522) | caught by looking; painted out |
 | 31 Dec | In-use photos of a differently bristled brush passed the reviewer (381943) | caught by looking; dropped |
 | 31 Dec | Film swatch close-ups used as main and repeated across all images (496981, 17 variants) | caught by looking; rule added to the brief |
+| 31 Dec | Dimension line left on the main again (293146) | caught by looking; dropped |
