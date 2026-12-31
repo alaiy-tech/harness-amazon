@@ -351,3 +351,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Shoe boxes built with Nike sneakers (logo visible) as the contents; reviewer passed them | open: brief must say props with a brand logo drop the photo too; look at every main |
 | 31 Dec | Text inpaint over a boot bag cut pieces out of its bottom in all three mains | open: an inpaint box touching the product outline should fail the build |
 | 31 Dec | Copied this branch's brief over Pradyun's and dropped two rules added there (restored minutes later) | diff against the target branch before copying a file across; add lines, never replace the file |
+| 31 Dec | A Claude reviewer and the factory's OpenRouter fallback reviewed the same two products | the queue pickup now marks the queue as asked, so the fallback holds off 10 minutes |
