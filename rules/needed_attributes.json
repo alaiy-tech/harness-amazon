@@ -37,6 +37,10 @@
  "CORD_MANAGEMENT_COVER": [
   "item_length_width"
  ],
+ "DRYING_RACK": [
+  "item_depth_width_height",
+  "size"
+ ],
  "EXERCISE_BAND": [
   "department",
   "included_components",

@@ -388,3 +388,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Red underlines and dimension arrows left on mains (446595, 833013); features captions claimed shoes that the crops did not show (389487) | caught by looking; painted out / features swapped for a box image |
 | 31 Dec | Features image showed the whole five-band set on single-band listings (833807) | caught by looking; rebuilt with crops of the sold band |
 | 31 Dec | Two supplier products shared the same band photos, so seven listings would have been duplicates (788740 = 834426) | caught by looking; duplicates dropped |
+| 31 Dec | Embossed maker's monogram on brush handles judged decoration (375683, 151638); same brush built twice (138119 = 172265); pack variants whose bag and box no photo shows (833630) | caught by looking; dropped |
