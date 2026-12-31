@@ -338,3 +338,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 30 Dec | Reviewer passed a tile set of a supplier brand with registered designs, captioned "5 pieces of one design" though each set is 5 mixed designs | brief: drop on 作品登记/版权 in the description; check set contents against the description's style pages |
 | 30 Dec | Background cutout tore the edges of flat wallpaper sheets whose photos were already on white (main mode missing in the spec) | open: code to default to pad when the photo is already white |
 | 30 Dec | Mains cropped as thin slivers from a group photo of rolls, neighbour roll showing (1010000279144, 288113) | brief: never a crop from a group of rolls as a main |
+| 31 Dec | Mains that are cropped close-ups (rolls cut off) or show two units passed the reviewer and the build gates (1010000002625, 582013) | open: build gate to refuse a main whose product reaches the crop edge |
