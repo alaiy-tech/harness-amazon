@@ -27,7 +27,9 @@
   "style"
  ],
  "KEYCHAIN": [
+  "department",
   "size",
+  "target_gender",
   "theme"
  ],
  "PET_APPAREL": [
