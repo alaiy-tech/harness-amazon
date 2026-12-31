@@ -361,3 +361,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Factory killed out of memory a second time | now started through a loop that restarts it after a crash |
 | 31 Dec | Reviewer built a listing from flat coloured strips with an untrue 'rounded ends' feature | caught by looking; dropped |
 | 31 Dec | Supplier dimension lines and cut headlines left in built images passed the reviewer (8505, 832905, 362288) | caught by looking; variants or images removed |
+| 31 Dec | Organiser mains full of pens and notes that do not ship passed the reviewer again (834506) | caught by looking; dropped |
