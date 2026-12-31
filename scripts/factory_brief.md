@@ -254,3 +254,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - Theme 13 only, gloves and arm sleeves (the user, 31 Dec): the main may show the item worn on a hand or arm, cut to the hand or forearm, on pure white, no face or body, showing exactly the pieces that ship. The "never the main" rule for hands does not apply to these. Clothes on a model are not covered.
 - No claim that a product protects cards, blocks skimming or is anti-theft, and no sentence about what is seen in photos (Amazon 99300).
 - A scarf main showing a rail or rod, any coloured backdrop edge, or a border of interlocking rings or chain links (a luxury house copy) is unusable.
+- A pair shows both pieces in the main; if only one is shown, do not list that variant. Close-ups come from the variant's own design. Delete dotted or solid measuring arcs from mains.

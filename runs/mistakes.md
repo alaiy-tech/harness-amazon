@@ -590,3 +590,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | Scarves hung on a rail, a ring-chain luxury border and orange backdrop edges passed review | Haiku verdict misses them | Dropped by the supervisor's look; brief line added |
 | 31 Dec | Broken lanyard cords, a notched scarf cutout and coloured backdrop edges passed review again | Haiku verdict misses them | Dropped by the supervisor's look |
 | 31 Dec | Cutouts kept stray black marks; a mannequin face showed through mask openings; one mask's close-ups were reused for other mask designs | Haiku verdict misses them | Dropped or rebuilt per variant after the supervisor's look |
+| 31 Dec | A pair sold with one glove in the main; close-ups of another design; dotted measuring arcs left on lanyard mains; dark background patch under a hat | Haiku verdict misses them | Dropped or rebuilt per variant after the supervisor's look; brief line added |
