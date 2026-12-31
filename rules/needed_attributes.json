@@ -69,6 +69,8 @@
   "department",
   "inner",
   "item_dimensions",
+  "number_of_compartments",
+  "number_of_pockets",
   "outer",
   "strap_type",
   "target_gender"
