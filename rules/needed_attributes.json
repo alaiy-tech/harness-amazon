@@ -55,6 +55,9 @@
   "hand_orientation",
   "water_resistance_level"
  ],
+ "STORAGE_RACK": [
+  "included_components"
+ ],
  "VEHICLE_BAG": [
   "model_name",
   "weight_capacity"
@@ -66,5 +69,8 @@
   "outer",
   "style",
   "wallet_compartment_type"
+ ],
+ "YARN": [
+  "material"
  ]
 }
