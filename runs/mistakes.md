@@ -363,3 +363,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Supplier dimension lines and cut headlines left in built images passed the reviewer (8505, 832905, 362288) | caught by looking; variants or images removed |
 | 31 Dec | Organiser mains full of pens and notes that do not ship passed the reviewer again (834506) | caught by looking; dropped |
 | 31 Dec | Features images of blurry, meaningless crops passed the reviewer (834436) | caught by looking; dropped |
+| 31 Dec | Gym photo with branded boxing gloves and a poster used as in-use image (834470) | caught by looking; replaced by a box image |
