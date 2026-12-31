@@ -53,6 +53,14 @@
   "specific_uses_for_product",
   "target_species"
  ],
+ "PET_PEST_CONTROL": [
+  "breed_recommendation",
+  "contains_liquid_contents",
+  "directions",
+  "included_components",
+  "item_form",
+  "specific_uses_for_product"
+ ],
  "SPORT_ACTIVITY_GLOVE": [
   "glove_type",
   "hand_orientation",
