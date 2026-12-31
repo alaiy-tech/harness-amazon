@@ -28,6 +28,9 @@
   "item_length_width_height",
   "size"
  ],
+ "CORD_MANAGEMENT_COVER": [
+  "item_length_width"
+ ],
  "GLOVES": [
   "glove_type",
   "hand_orientation",
