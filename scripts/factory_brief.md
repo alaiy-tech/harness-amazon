@@ -250,3 +250,4 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - Never use a photo of another design or print as a gallery picture, even captioned.
 - Lifestyle photos: none with a brand anywhere in the background, a blurred or smeared face, or a colour or design not sold. Clear items: a white gap inside the body is a hole.
 - Cords and straps: a main with a gap or break in the cord is torn. A scarf printing "Paris" or a slogan like a fashion label is a copy.
+- No measuring or guide lines, stray strokes or magazine lettering in any picture; a main chopped flat at one side is unusable; a lifestyle photo of another colour needs shown_in.
