@@ -41,6 +41,7 @@ photo shows that part is left out.
 Volume matters: list every variant that honestly passes. An organiser, box, bag or hanger shown filled or in use (folded
 clothes inside it) is fine, on the main too: that is how it is sold; say in a bullet that the contents are not included.
 Theme 26 takes any pet product, not only summer cooling ones (the user, 31 Dec); things not for pets are still dropped.
+`hints.product_types` is not the full list: when none fits, write the Amazon product type that does (yoga socks are SOCKS), never a wrong one and never drop for this.
 A brand logo on anything in the photo, props and contents included (sneakers in a shoe box), drops that photo.
 A round ringed hole with a cross or slot on a pouch or waist bag is an earphone cable port, not a logo or emblem.
 A badge or patch with a name on it is a maker's name: drop. Generic words only (Sport, Best Fashion, Outdoor) are fine.
