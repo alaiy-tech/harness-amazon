@@ -342,3 +342,5 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Background cutout shredded flat tile mains into fragments (1010000519310, 476989); reviewer verdict and build gates passed them | open: gate to refuse a cutout that keeps only a small or scattered share of the crop; flat sheets use crop or pad, never cutout |
 | 31 Dec | Reviewers leave out "theme" (WIND_CHIME, WALLPAPER) when no list value fits, stalling the product | open: brief to say always pick the nearest theme (Urban) |
 | 31 Dec | Factory killed out of memory (3 photo workers plus 3 builders, peak 8.7 GB); nothing reported why until dmesg | run with --workers 2 on a 16 GB cloud machine; the watch reports when the factory is gone |
+| 31 Dec | Main set to "crop" mode skipped the white-background check: a photo on straw and grey built as a main (1010000281403) | open: not_white must be judged on the source crop for crop mode; use crop only for photos already on white |
+| 31 Dec | Supplier magnifier icon copied into mains; size-chart crop with cut text used as an image | look at every main; inpaint the corner icon; never crop a size chart through its figures |
