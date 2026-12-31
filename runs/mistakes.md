@@ -596,3 +596,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | A text-fix rebuild put shared close-ups of another design back; lettered cap plate; torn and holed scarf cutouts; coloured backdrop in close-ups | Rebuild starts again from the shared template; Haiku misses the rest | Sets are looked at again after every rebuild, close-ups made per variant |
 | 31 Dec | Hanger pegs, a display stand, a brand-like carriage print and torn scarf corners passed review | Haiku misses them | Dropped after the supervisor's look |
 | 31 Dec | The same visor sourced twice; a script wordmark on a hat band; a carriage print like a fashion house's; close-ups shared across designs again | Spec reviewers see one product at a time and miss marks | Dropped or rebuilt after the supervisor's look |
+| 31 Dec | Third supplier entry of the same heart-charm cap reached picture review | No duplicate check across products | Dropped by the supervisor's look |
