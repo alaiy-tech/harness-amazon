@@ -39,4 +39,5 @@ still not sent. Only warning: 18448 (handbag_silhouette missing) on 26 older lis
 | code | message | product type | cause | fix | count |
 |---|---|---|---|---|---|
 | 4000001 | The provided value for 'Capacity' is invalid. | TOTE_BAG | first on 101000003578100003 (preview, 31 Dec 13:44) | Amazon's message went back to the reviewer for this product and into every later product's hints | 1 |
+| 100521 | We are reviewing this listing to determine if any additional information is required. Please allow up to 48 hours for this process to complete. You will be notified here if your action is needed, otherwise the listing will be published. | PRODUCT | first on 101000004737900004 (read-back, 31 Dec 20:25) | held for review: no more of this product or its search term until it clears | 1 |
 <!-- /factory -->

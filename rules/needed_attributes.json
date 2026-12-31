@@ -46,6 +46,9 @@
  "EXERCISE_STRAP": [
   "item_length_width"
  ],
+ "FOOD_STORAGE_CONTAINER": [
+  "capacity"
+ ],
  "GLOVES": [
   "glove_type",
   "hand_orientation",

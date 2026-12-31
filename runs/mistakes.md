@@ -378,3 +378,5 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Fix requests from the factory were never sent back to a reviewer (my queue script counted them as already reviewed), so those products sat unlisted | queue script re-sends a task newer than its last review file |
 | 31 Dec | Maker's metal badge read as a plain button and a chair left behind the bag on the main (770497) | caught by looking; dropped |
 | 31 Dec | Sheet mains cropped from a side-by-side sample kept the next sheet's edge as a line (005712) | caught by looking; crop inset |
+| 31 Dec | Cutout removed the white squares of a knit bag, leaving holes on the main (771593) | caught by looking; dropped |
+| 31 Dec | Readable maker's name on a buckle, grey backdrop on a main, hat-only listing showing the whole set (602156, 021395) | caught by looking; variants dropped, backdrop whitened |
