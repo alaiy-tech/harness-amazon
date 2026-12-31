@@ -358,3 +358,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Reviewer passed a shoe brush with the maker's name printed on its handle | caught by looking at every main; brief already drops brand names |
 | 31 Dec | Reviewer used a gym photo with Nike shoes as the in-use image | caught by looking; brief already drops any photo with a logo on props |
 | 31 Dec | A second branded shoe (Under Armour) in an in-use photo passed the reviewer | caught by zooming in; in-use photo removed |
+| 31 Dec | Factory killed out of memory a second time | now started through a loop that restarts it after a crash |
