@@ -385,3 +385,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Size text and stray marks left on white mains (537057, 499898); collar patch with painted-out maker's name passed review (585204) | caught by looking; text painted out; collars dropped |
 | 31 Dec | Band mains cut into fragments (599028); painted-out text smudge left on brush tops (381361) | caught by looking; dropped |
 | 31 Dec | Cutout broke bag handles and kept a plant (771047); a size arrow showed length across the width (484285 grey) | caught by looking; dropped / size image removed |
+| 31 Dec | Red underlines and dimension arrows left on mains (446595, 833013); features captions claimed shoes that the crops did not show (389487) | caught by looking; painted out / features swapped for a box image |
