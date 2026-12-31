@@ -44,20 +44,30 @@
   "target_gender"
  ],
  "PET_APPAREL": [
+  "size",
   "style"
  ],
  "PET_FEEDER": [
   "directions",
-  "specific_uses_for_product"
+  "included_components",
+  "specific_uses_for_product",
+  "target_species"
  ],
  "SPORT_ACTIVITY_GLOVE": [
   "glove_type",
   "hand_orientation",
   "water_resistance_level"
  ],
+ "TOWEL": [
+  "size",
+  "special_feature"
+ ],
  "VEHICLE_BAG": [
   "model_name",
   "weight_capacity"
+ ],
+ "WAIST_PACK": [
+  "item_length_width_height"
  ],
  "WALLPAPER": [
   "item_length_width",
