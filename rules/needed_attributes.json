@@ -62,7 +62,13 @@
   "specific_uses_for_product"
  ],
  "SHELF": [
-  "included_components"
+  "assembly_instructions",
+  "included_components",
+  "is_assembly_required",
+  "number_of_pieces",
+  "room_type",
+  "size",
+  "style"
  ],
  "SHOE_BAG": [
   "material"
