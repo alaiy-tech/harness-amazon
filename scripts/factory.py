@@ -537,6 +537,8 @@ def complete(s, got):
             v["color"] = v["color"][:51].rsplit(" ", 1)[0].rstrip(" ,") if " " in v["color"][:51] else v["color"][:50]
     t["draft"].setdefault("extra", {})["model_name"] = [{"value": "Not Applicable", "language_tag": "en_IN"}]  # R66
     extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
+    if t["draft"].get("product_type") == "APPAREL_HEAD_NECK_COVERING":
+        extra.setdefault("care_instructions", [{"value": "Machine Wash", "language_tag": "en_IN"}])
     if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):
         extra["item_dimensions"] = size
     if t["draft"].get("product_type") and "inner" not in extra and "inner" in amazon.missing(t["draft"]["product_type"], extra):  # lining: suppliers rarely name it, so stay generic
