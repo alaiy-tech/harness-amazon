@@ -581,7 +581,7 @@ def complete(s, got):
                     z["size"] = "free_size"  # Amazon.in takes only this one (90004205), and no range (90248)
                     z.pop("size_to", None)
             title = t["draft"].get("title", "").lower()  # Amazon warns when it is missing (18448)
-            form = next((v for w, v in [*HAT_FORMS.items(), *HATS] if w in title), "sun_hat")
+            form = next((v for w, v in [*HAT_FORMS.items(), *HATS] if w in title), "beanie" if re.search(r"winter|knit|fleece|wool|warm", title) else "sun_hat")
             extra.setdefault("hat_form_type", [{"value": form}])
     for k, sub in (("outer", "material"), ("inner", "material"), ("closure", "type"), ("size_info", "display_name")):  # plain text here gets a bare "InvalidInput"
         for x in extra.get(k) or []:

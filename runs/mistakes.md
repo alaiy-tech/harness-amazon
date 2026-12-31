@@ -586,3 +586,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | A painted-out mark left a white patch on a scarf main; a variant without the described phone tab passed | Cleaning artefact and part mismatch not caught by review | Supervisor's look; those variants dropped |
 | 31 Dec | Cutouts broke lanyard cords apart; a Paris slogan scarf copy passed | Thin-cord cutout and no label-slogan check | Dropped by the supervisor's look; brief line added |
 | 31 Dec | Measuring lines, a leftover diagonal line, a torn strap, magazine lettering, a chopped hat and a wrong-colour lifestyle shot passed review | Haiku verdict misses small faults | Dropped, painted out or replaced by the supervisor's look; brief line added |
+| 31 Dec | Winter knit hats were sent as hat type 'sun hat' | Code defaulted to sun_hat when the title named no shape | Knit, fleece, wool, warm and winter titles now default to beanie |
