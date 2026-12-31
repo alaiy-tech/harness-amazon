@@ -124,13 +124,17 @@
   "included_components"
  ],
  "TOTE_BAG": [
+  "age_range_description",
   "capacity",
   "closure",
+  "department",
   "number_of_compartments",
   "number_of_pockets",
   "outer",
   "size_info",
-  "style"
+  "strap_type",
+  "style",
+  "target_gender"
  ],
  "TOWEL": [
   "size",
