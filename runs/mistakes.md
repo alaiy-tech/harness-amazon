@@ -394,3 +394,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Cutouts of see-through holders lost their bases and kept dimension lines (488008) | caught by looking; variants dropped |
 | 31 Dec | Knit fawn close to Disney's Bambi, clothes rod left in a cutout (769126) | caught by looking; variants dropped |
 | 31 Dec | In-use photo of one resistance band also showed the whole unsold set (834478) | caught by looking; set painted out |
+| 31 Dec | Leash features images were cut rope fragments with captions they did not show; lettering woven on handles, likely a maker's name (585172) | caught by looking; redrawn from the main, lettered variants dropped |

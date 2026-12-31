@@ -104,6 +104,11 @@
   "item_form",
   "specific_uses_for_product"
  ],
+ "PET_SUPPLIES": [
+  "contains_liquid_contents",
+  "directions",
+  "specific_uses_for_product"
+ ],
  "RECREATION_BALL": [
   "included_components",
   "item_diameter",
