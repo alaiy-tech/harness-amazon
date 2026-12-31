@@ -113,6 +113,12 @@
   "size",
   "style"
  ],
+ "SHOE_ACCESSORY": [
+  "age_range_description",
+  "department",
+  "style",
+  "target_gender"
+ ],
  "SHOE_BAG": [
   "item_length_width_depth",
   "material",
