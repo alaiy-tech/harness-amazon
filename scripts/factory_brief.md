@@ -41,6 +41,7 @@ photo shows that part is left out.
 Volume matters: list every variant that honestly passes. An organiser, box, bag or hanger shown filled or in use (folded
 clothes inside it) is fine, on the main too: that is how it is sold; say in a bullet that the contents are not included.
 Theme 26 takes any pet product, not only summer cooling ones (the user, 31 Dec); things not for pets are still dropped.
+A brand logo on anything in the photo, props and contents included (sneakers in a shoe box), drops that photo.
 
 Photos you may use: only paths listed in product.json (never a numbered original such as `01.jpg`), sharp, showing this product, with no Chinese, no brand, logo, shop watermark or "Made in China" label,
 and no garbled or misspelt English (check every `translated` photo: any leftover stroke or odd wording, don't use it). Drop
