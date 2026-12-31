@@ -31,6 +31,10 @@
  "CORD_MANAGEMENT_COVER": [
   "item_length_width"
  ],
+ "EXERCISE_BAND": [
+  "department",
+  "included_components"
+ ],
  "GLOVES": [
   "glove_type",
   "hand_orientation",
