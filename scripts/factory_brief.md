@@ -251,3 +251,5 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - Lifestyle photos: none with a brand anywhere in the background, a blurred or smeared face, or a colour or design not sold. Clear items: a white gap inside the body is a hole.
 - Cords and straps: a main with a gap or break in the cord is torn. A scarf printing "Paris" or a slogan like a fashion label is a copy.
 - No measuring or guide lines, stray strokes or magazine lettering in any picture; a main chopped flat at one side is unusable; a lifestyle photo of another colour needs shown_in.
+- Theme 13 only, gloves and arm sleeves (the user, 31 Dec): the main may show the item worn on a hand or arm, cut to the hand or forearm, on pure white, no face or body, showing exactly the pieces that ship. The "never the main" rule for hands does not apply to these. Clothes on a model are not covered.
+- No claim that a product protects cards, blocks skimming or is anti-theft, and no sentence about what is seen in photos (Amazon 99300).
