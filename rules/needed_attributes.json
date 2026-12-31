@@ -6,6 +6,10 @@
   "model_name",
   "weight_capacity"
  ],
+ "CHARM": [
+  "gem_type",
+  "stones"
+ ],
  "GLOVES": [
   "glove_type",
   "hand_orientation",
