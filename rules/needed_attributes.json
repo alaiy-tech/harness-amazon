@@ -55,6 +55,9 @@
   "strap_type",
   "target_gender"
  ],
+ "ITEM_CONTAINER": [
+  "included_components"
+ ],
  "PET_APPAREL": [
   "size",
   "style"
