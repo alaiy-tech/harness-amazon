@@ -386,3 +386,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Band mains cut into fragments (599028); painted-out text smudge left on brush tops (381361) | caught by looking; dropped |
 | 31 Dec | Cutout broke bag handles and kept a plant (771047); a size arrow showed length across the width (484285 grey) | caught by looking; dropped / size image removed |
 | 31 Dec | Red underlines and dimension arrows left on mains (446595, 833013); features captions claimed shoes that the crops did not show (389487) | caught by looking; painted out / features swapped for a box image |
+| 31 Dec | Features image showed the whole five-band set on single-band listings (833807) | caught by looking; rebuilt with crops of the sold band |
