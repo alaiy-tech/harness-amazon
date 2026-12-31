@@ -64,6 +64,16 @@
  "SHOE_BAG": [
   "material"
  ],
+ "SOCKS": [
+  "age_range_description",
+  "apparel_size",
+  "care_instructions",
+  "department",
+  "fabric_type",
+  "item_dimensions",
+  "style",
+  "target_gender"
+ ],
  "SPORT_ACTIVITY_GLOVE": [
   "glove_type",
   "hand_orientation",
