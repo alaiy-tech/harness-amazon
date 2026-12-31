@@ -18,6 +18,12 @@
   "gem_type",
   "stones"
  ],
+ "CLEANING_AGENT": [
+  "ingredients",
+  "item_form",
+  "scent",
+  "surface_recommendation"
+ ],
  "GLOVES": [
   "glove_type",
   "hand_orientation",

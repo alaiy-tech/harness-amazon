@@ -346,3 +346,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Supplier magnifier icon copied into mains; size-chart crop with cut text used as an image | look at every main; inpaint the corner icon; never crop a size chart through its figures |
 | 31 Dec | Reviewer put inpaint boxes over numbers printed on the product (hopscotch sticker 1010000441272), smearing the main; build gates passed it | open: brief to say inpaint only supplier text and size figures, never anything printed on the product |
 | 31 Dec | A crop of three touching rolls passed as the main of a one-roll listing (1010000305940); the three-item gate counts separate blobs only | open: supervisor checks roll mains; brief to say one roll per main |
+| 31 Dec | Reviewer filed a chain brush as CLEANING_AGENT (a chemical category) because no brush type was in the hints | open: hints must offer a brush type; supervisor checks product_type on new kinds |
