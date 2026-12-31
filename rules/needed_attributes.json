@@ -49,7 +49,8 @@
   "care_instructions",
   "fabric_type",
   "item_length_width",
-  "style"
+  "style",
+  "target_gender"
  ],
  "SPORT_ACTIVITY_GLOVE": [
   "glove_type",

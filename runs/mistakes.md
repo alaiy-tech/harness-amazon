@@ -604,3 +604,4 @@ So the supervisor is the biggest cost, not the reviewers: every step re-reads it
 | 31 Dec | The same clasp wallet from two supplier entries both built; a painted-out logo left a smudge | No duplicate check across products | One dropped, smudge whitened at the supervisor's look |
 | 31 Dec | Two supplier entries of one straw hat built; box pictures showed another colour | No duplicate or colour check across products and variants | Repeated colours dropped, boxes redone per colour |
 | 31 Dec | 99300 came back on a new wallet description after RFID and seen-in-photo wording was removed | The phrase Amazon rejects is not known | Theme 12 stopped by the factory; waiting for the user |
+| 31 Dec | Craft kit sets were skipped by the picture script; one box and size picture served 40 rock shapes | Script still excluded the restarted theme; build templates reuse one variant | Script fixed; boxes redone per variant |
