@@ -423,3 +423,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | Tote cut-outs ate light fabric and kept a lamp (580119); a set-of-5 main showed four bands (832933) | both variants dropped by eye |
 | 1 Jan | Diagonal band cut-outs were eaten or notched (449572); pink shoe bag kept a supplier dimension line (595545); in-use photo of one colour used for all without saying so (832932) | damaged variants dropped, caption says which colour. Open: code should reject cut-outs with large bites |
 | 1 Jan | Two supplier products of the same resistance band sets nearly both listed (832933, 479816) | same-main guard caught it; drop the repeats before using --same yes |
+| 1 Jan | Size image drew a 5 cm arrow across a 60 cm band set (449565); mains hung on a coat stand with a jacket (034341) | redrawn without arrows; product dropped. Open: no width arrow unless the dimension matches the longest side |
