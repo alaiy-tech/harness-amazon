@@ -199,6 +199,9 @@
   "target_gender"
  ],
  "TOWEL": [
+  "fabric_type",
+  "item_length_width",
+  "pattern",
   "size",
   "special_feature"
  ],
