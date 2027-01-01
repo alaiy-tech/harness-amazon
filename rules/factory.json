@@ -78,7 +78,19 @@
    "pet nest bed",
    "cat tent",
    "hanging cat bed",
-   "felt cat house"
+   "felt cat house",
+   "pet sleeping bag",
+   "cat cushion bed",
+   "cat house indoor",
+   "kitten nest winter",
+   "cat perch shelf",
+   "cat tunnel bed",
+   "round plush pet bed",
+   "cat basket woven",
+   "pet sofa bed small",
+   "cat blanket fleece",
+   "semi enclosed cat litter nest",
+   "cat window perch suction"
   ],
   "wide": [
    "pet sofa bed",
@@ -314,7 +326,17 @@
    "knee leg tool bag",
    "bicycle frame phone bag",
    "hiking shoulder strap pocket",
-   "backpack strap pouch"
+   "backpack strap pouch",
+   "cycling jersey back pocket bag",
+   "climbing chalk bag belt",
+   "tape measure holder pouch",
+   "bait pouch belt",
+   "poop bag holder treat pouch",
+   "sheath holster belt loop",
+   "glasses case belt pouch",
+   "card coin wrist pouch",
+   "bag for hiking belt water",
+   "carpenter nail pouch"
   ],
   "wide": [
    "crossbody chest bag",
@@ -498,7 +520,18 @@
    "satin drawstring bucket bag",
    "korean style shoulder bag",
    "bow handbag",
-   "puffer tote bag"
+   "puffer tote bag",
+   "jacquard handbag women",
+   "canvas bucket bag",
+   "lace tote bag",
+   "straw woven bag",
+   "velvet handbag women",
+   "drawstring shoulder bag",
+   "denim tote bag",
+   "crochet tote bag",
+   "puffy cloud bag",
+   "canvas shoulder bag zipper",
+   "mesh beach tote"
   ],
   "wide": [
    "canvas crossbody bag",
@@ -987,7 +1020,17 @@
    "cycling arm warmer",
    "motorcycle seat mesh cover",
    "bike kickstand",
-   "luggage bungee net"
+   "luggage bungee net",
+   "bicycle handlebar grip",
+   "bicycle tire lever",
+   "bicycle reflective sticker",
+   "bicycle water bottle holder bag",
+   "motorcycle handlebar cover",
+   "bike pedal strap",
+   "bicycle child seat cushion",
+   "bike chain guard sticker",
+   "helmet inner liner cap",
+   "motorcycle cargo net"
   ],
   "wide": [
    "bicycle front bag",
@@ -1693,7 +1736,19 @@
    "boot storage bag",
    "over door shoe organizer",
    "slipper rack",
-   "travel shoe bag"
+   "travel shoe bag",
+   "shoe cover reusable",
+   "shoe deodorizer bag",
+   "shoe stretcher",
+   "insole memory foam",
+   "shoe laces flat",
+   "shoe cabinet plastic",
+   "stackable shoe shelf",
+   "shoe polish sponge",
+   "suede eraser brush",
+   "sneaker cleaning brush",
+   "shoe drying bag laundry",
+   "high heel protector"
   ],
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|sneakers? (for|men|women)|\\bslippers?\\b(?! rack)|cabinet|solid wood|insole heat|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse|towel (bar|rack|holder)|cling film|dispenser|camera|flash bracket|wedding",
   "target": 1500
@@ -1722,7 +1777,17 @@
    "peanut massage ball",
    "hip circle band",
    "ankle resistance strap",
-   "posture stretcher"
+   "posture stretcher",
+   "wrist sweatband",
+   "knee sleeve sports",
+   "ankle support brace sports",
+   "fitness waist trimmer",
+   "weightlifting straps",
+   "gym chalk bag",
+   "door anchor resistance",
+   "sauna sweat vest",
+   "boxing hand wraps",
+   "speed agility cones"
   ],
   "skip": "electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|children|\\bkids?\\b|\\bbaby|leggings|\\bbra\\b|dumbbell|barbell|kettlebell|treadmill|\\bbike\\b|weight plate|sandbag|\\bshorts\\b|\\btops?\\b|clothing|suit|trousers|\\bpants\\b|skirts?\\b|leggings|\\bjacket|blouse|\\btapes?\\b",
   "target": 1500
