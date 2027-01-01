@@ -1,3 +1,4 @@
+import numpy as np
 import json
 import os
 import sys
@@ -683,6 +684,16 @@ def test_a_photo_that_cuts_the_product_off_is_marked():
     whole.paste("navy", (100, 100, 300, 300))
     cut.paste("navy", (100, 200, 300, 400))
     assert factory.images.touches_edge(cut) and not factory.images.touches_edge(whole)
+
+
+def test_the_cutter_softens_an_edge_mark_on_a_busy_photo(monkeypatch):
+    photo = Image.new("RGB", (400, 400), "white")
+    photo.paste("navy", (100, 200, 300, 400))
+    alpha = np.zeros((400, 400, 4), np.uint8)
+    monkeypatch.setattr(factory.images, "_cut_rgba", lambda im: alpha)
+    assert factory.images.edge_mark(photo) == "unsure"
+    alpha[200:, 100:300, 3] = 255
+    assert factory.images.edge_mark(photo) == "cut"
 
 
 def test_a_field_amazon_asked_for_is_in_the_next_reviewers_list(world, monkeypatch):

@@ -193,6 +193,15 @@ def touches_edge(photo):
     return bool((np.abs(border - plain).max(1) < 25).mean() >= 0.4 and cut_by_photo(np.abs(a - plain).max(2) >= 30))
 
 
+def edge_mark(photo):
+    # a busy background fools touches_edge, so the cutter gets a say: "unsure" photos are the reviewer's to judge
+    if not touches_edge(photo):
+        return ""
+    small = photo.convert("RGB")
+    small.thumbnail((500, 500))
+    return "cut" if cut_by_photo(_cut_rgba(small)[:, :, 3] > 128) else "unsure"
+
+
 def _cutout(im):
     return _on_white(_cut_rgba(im))
 

@@ -251,10 +251,10 @@ def ruled_sheets(photos, folder, per=9, tile=520):
         for n, p in enumerate(part):
             x, y = n % 3 * tile, n // 3 * tile
             im = Image.open(p).convert("RGB")
-            cut = images.touches_edge(im)
+            mark = {"": "", "cut": "  TOUCHES THE EDGE: not for a main", "unsure": "  EDGE? main only if all shows"}[images.edge_mark(im)]
             im.thumbnail((tile - 34, tile - 34))
             page.paste(im, (x + 26, y + 26))
-            draw.text((x + 26, y + 1), Path(p).name + ("  TOUCHES THE EDGE: not for a main" if cut else ""), fill="red")
+            draw.text((x + 26, y + 1), Path(p).name + mark, fill="red")
             for k in range(11):
                 draw.text((x + 22 + k * im.width // 10, y + 13), str(k), fill="blue")
                 draw.text((x + 10, y + 20 + k * im.height // 10), str(k), fill="blue")
