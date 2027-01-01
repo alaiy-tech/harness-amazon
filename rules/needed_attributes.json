@@ -82,6 +82,9 @@
   "strap_type",
   "target_gender"
  ],
+ "HAND_STRENGTHENER": [
+  "material"
+ ],
  "HOME": [
   "size"
  ],
