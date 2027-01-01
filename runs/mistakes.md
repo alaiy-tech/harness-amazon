@@ -427,3 +427,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | In-use photos showed other brands on shoes (Nike swoosh 317711, SKECHERS insole label 319463) that reviewer and I first passed | 317711 dropped; label painted out before send. Open: brief should say to check shoes and props in in-use photos for logos |
 | 1 Jan | A features image showed other colour sets that are not sold (833814) | product dropped. Open: code should draw features only from the sold variant's photos |
 | 1 Jan | Mains from room photos kept a hand (046390 red), a hanging rod (033460), a cut chain (535490 blue) | variants dropped. Open: brief should reject mains of hung or held bags |
+| 1 Jan | Balance pad cut-outs came out torn (579646); two supplier products of one grey knee pad pair (787526) | dropped. Open: same-goods check across products of one batch before review |
