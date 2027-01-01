@@ -442,3 +442,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | A white shutter showed behind a bag's handles in the main (598168) | painted out. Same open item: brief should reject props and backdrops |
 | 1 Jan | Five heel-cover mains were blurs, crops too small to show anything (133513 006-010), and passed every gate | variants dropped. Open: the build should refuse a main cut from a tiny or flat crop |
 | 1 Jan | Heel covers claimed 'one cover' though the supplier states no count (133513) | held with the shoelaces until the count is known |
+| 1 Jan | One straw tote came as two supplier products (773459, 773460) | second dropped. Open: same-goods check across products |
