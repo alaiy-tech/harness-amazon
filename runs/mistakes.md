@@ -406,3 +406,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Desk mat in-use photo had a painted-over smudge and Chinese on a monitor; one photo served sizes of a different shape (459886) | caught by looking; photo removed, true-shape size drawing added, odd size dropped |
 | 31 Dec | Desk mat in-use photo showed a Coca-Cola cup (017354); its two small sizes have a different shape from the photo | caught by looking; photo removed, small sizes dropped |
 | 1 Jan | The edge check marked whole products on busy backgrounds "not for a main", so good variants were dropped (033634: 15 of 18) | code: images.edge_mark, the cutter decides between "not for a main" and "only if all shows" |
+| 1 Jan | A coiled band's size image drew the 120 cm arrow across the coil (833679) | caught by looking; arrow replaced with a length line |
