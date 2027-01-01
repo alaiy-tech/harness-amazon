@@ -425,3 +425,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | Two supplier products of the same resistance band sets nearly both listed (832933, 479816) | same-main guard caught it; drop the repeats before using --same yes |
 | 1 Jan | Size image drew a 5 cm arrow across a 60 cm band set (449565); mains hung on a coat stand with a jacket (034341) | redrawn without arrows; product dropped. Open: no width arrow unless the dimension matches the longest side |
 | 1 Jan | In-use photos showed other brands on shoes (Nike swoosh 317711, SKECHERS insole label 319463) that reviewer and I first passed | 317711 dropped; label painted out before send. Open: brief should say to check shoes and props in in-use photos for logos |
+| 1 Jan | A features image showed other colour sets that are not sold (833814) | product dropped. Open: code should draw features only from the sold variant's photos |
