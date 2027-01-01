@@ -409,3 +409,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | A coiled band's size image drew the 120 cm arrow across the coil (833679) | caught by looking; arrow replaced with a length line |
 | 1 Jan | Amazon code 8560 (no barcode exemption) came back for CABLE_TIE: a reviewer hint can't fix it (438292), theme 32 stopped | open: drop the product type; code should skip a type refused with 8560 |
 | 1 Jan | Features images cut from a coiled tube showed only fragments (835217), again | caught by looking; redrawn from the built main. Open: code should draw features from the whole main when the close-ups cut the product |
+| 1 Jan | Hand gripper in-use photo was a collage with two models and a different blue gripper (789466) | caught by looking; photo removed |
