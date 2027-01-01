@@ -920,7 +920,7 @@
    "sports headband",
    "sweat wristband",
    "quick dry sports towel",
-   "sun visor",
+   "sun visor cap women",
    "half finger sun gloves",
    "lace arm sleeve",
    "sun protection scarf",
@@ -943,7 +943,7 @@
    "sun protection clothing women",
    "sun protection jacket"
   ],
-  "skip": "doll|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\bmedical\\b|surgical|disposable|\\bn95\\b|kn95|respirator|umbrella|sunscreen (cream|spray|lotion)|sunglasses|swimsuit|bikini|lingerie|sexy|tattoo",
+  "skip": "doll|electric|battery|rechargeable|\\busb\\b|\\bled\\b|bluetooth|wireless|solar|plug.?in|\\b220 ?v\\b|disney|tom cat|\\bjerry\\b|parent-child|mickey|minnie|sanrio|kuromi|hello kitty|my melody|cinnamoroll|pochacco|pompompurin|pikachu|pokemon|pok\\u00e9mon|doraemon|totoro|snoopy|labubu|spider.?man|marvel|batman|\\bbarbie\\b|line friends|crayon shin|chiikawa|anime|\\bchild(ren)?('s)?\\b|\\bkids?\\b|\\bbaby|\\binfant|newborn|toddler|\\bboys?\\b|\\bgirls'|kindergarten|\\bmedical\\b|surgical|disposable|\\bn95\\b|kn95|respirator|umbrella|\\bcar\\b|vehicle|windshield|windscreen|sunscreen (cream|spray|lotion)|sunglasses|swimsuit|bikini|lingerie|sexy|tattoo",
   "per_product": 40,
   "pages": 6,
   "target": 1500
