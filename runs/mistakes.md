@@ -420,3 +420,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | Cut-out removed a bag's chain strap (597509); two products were the same shoe bag (595469, 595484) | caught by looking and by seen's same-main check |
 | 1 Jan | Boot bags (470885): most cut-outs ate holes in clear panels or kept supplier lines; foldable bags kept inpaint smudges; pack-of-2/3 mains showed one bag | dropped or painted out by eye. Open: code should draw N units on a pack main from the factory too |
 | 1 Jan | Bag mains carried a folded-pouch inset (792898); a main showed two straps or views (833627); an in-use photo had large marketing text (784344) | inset painted out, doubtful variants dropped, text cropped. Open: brief should say no inset in a main |
+| 1 Jan | Tote cut-outs ate light fabric and kept a lamp (580119); a set-of-5 main showed four bands (832933) | both variants dropped by eye |
