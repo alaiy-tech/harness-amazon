@@ -255,3 +255,5 @@ a brand name or see a logo; a mark you can't settle is a `doubt`, never a drop.
 - No claim that a product protects cards, blocks skimming or is anti-theft, and no sentence about what is seen in photos (Amazon 99300).
 - A scarf main showing a rail or rod, any coloured backdrop edge, or a border of interlocking rings or chain links (a luxury house copy) is unusable.
 - A pair shows both pieces in the main; if only one is shown, do not list that variant. Close-ups come from the variant's own design. Delete dotted or solid measuring arcs from mains.
+
+Head coverings (balaclavas, hoods, face scarves): never use as main a picture that keeps the shape of a head or neck (filled-out hood, face opening showing an inner surface); Amazon reads it as a mannequin (18185). Use a flat photo, or drop the variant.
