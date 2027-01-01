@@ -407,3 +407,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Desk mat in-use photo showed a Coca-Cola cup (017354); its two small sizes have a different shape from the photo | caught by looking; photo removed, small sizes dropped |
 | 1 Jan | The edge check marked whole products on busy backgrounds "not for a main", so good variants were dropped (033634: 15 of 18) | code: images.edge_mark, the cutter decides between "not for a main" and "only if all shows" |
 | 1 Jan | A coiled band's size image drew the 120 cm arrow across the coil (833679) | caught by looking; arrow replaced with a length line |
+| 1 Jan | Amazon code 8560 (no barcode exemption) came back for CABLE_TIE: a reviewer hint can't fix it (438292), theme 32 stopped | open: drop the product type; code should skip a type refused with 8560 |
