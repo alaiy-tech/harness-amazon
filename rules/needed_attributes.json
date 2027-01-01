@@ -177,8 +177,12 @@
   "hand_orientation",
   "water_resistance_level"
  ],
+ "STORAGE_BAG": [
+  "item_shape"
+ ],
  "STORAGE_BOX": [
-  "included_components"
+  "included_components",
+  "item_length_width_height"
  ],
  "TOTE_BAG": [
   "age_range_description",
