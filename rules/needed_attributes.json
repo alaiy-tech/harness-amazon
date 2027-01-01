@@ -2,6 +2,9 @@
  "APPAREL_HEAD_NECK_COVERING": [
   "care_instructions"
  ],
+ "ARM_SLEEVE": [
+  "style"
+ ],
  "BICYCLE_SEAT": [
   "model_name",
   "weight_capacity"
