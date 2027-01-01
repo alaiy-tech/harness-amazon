@@ -430,3 +430,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | Balance pad cut-outs came out torn (579646); two supplier products of one grey knee pad pair (787526) | dropped. Open: same-goods check across products of one batch before review |
 | 1 Jan | New search term 'stretching strap' returned clothing and bags, costing reviewer tokens | term removed. Open: after adding a term, look at its first results' titles before it feeds reviewers |
 | 1 Jan | Polishing cloths given product type TOWEL: two fix rounds, then dropped (524737, 524739) | Open: hints should not offer TOWEL for a cleaning cloth; use CLEANING_CLOTH and check the preview on one first |
+| 1 Jan | Search term 'yoga blanket' gave 9 drops of 10 (throws, beach towels, brands) | term removed |
