@@ -1363,6 +1363,7 @@ def run(batches, reviewer="both", workers=3, group=100):
     if why := steps.run.check(sources=steps.run.PLATFORMS, destination="amazon_in_eshwar"):
         sys.exit(why)
     quick_variant()
+    (WORK / "_drain").unlink(missing_ok=True)  # a left-over restart marker would stop every new send
     # photo cleaning waits minutes on Modal: it has its own workers, so reviewed products are built at once
     pool, later, jobs, senders = ThreadPoolExecutor(workers), ThreadPoolExecutor(workers), ThreadPoolExecutor(3), ThreadPoolExecutor(SENDS)
     quick, busy = ThreadPoolExecutor(2), {}
