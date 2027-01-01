@@ -61,6 +61,7 @@
   "capacity"
  ],
  "GLOVES": [
+  "department",
   "glove_type",
   "hand_orientation",
   "item_dimensions",
