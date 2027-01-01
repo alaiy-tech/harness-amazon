@@ -437,3 +437,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | In-use photos of another bag shape (766446) or another boot insert (449318); caption said shoulder while the bag was held (765903) | replaced, dropped or recaptioned. Open: same as above, the brief should require the very product and a caption that matches the photo |
 | 1 Jan | Main kept a wooden frame behind a bag, another a black knob above it (050166) | variant dropped, knob painted out. Open: brief should reject props touching the product |
 | 1 Jan | Shoelace listings claimed '1 pair' (481648) or 'one shoelace' (758987) though the supplier states no count | held unsent until the count is known. Open: ask whether laces ship as a pair |
+| 1 Jan | Search term 'knee sleeve sports' returned dresses | term removed and its waiting products dropped. Open: check a new term's first titles before it feeds reviewers |
