@@ -207,7 +207,10 @@
   "weight_capacity"
  ],
  "WAIST_PACK": [
-  "item_length_width_height"
+  "department",
+  "item_length_width_height",
+  "material",
+  "style"
  ],
  "WALLPAPER": [
   "item_length_width",
