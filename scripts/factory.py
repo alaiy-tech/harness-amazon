@@ -520,6 +520,11 @@ def carry_over(s, got):
         if before.get("product_type") == ptype:
             for k, v in (before.get("extra") or {}).items():
                 extra.setdefault(k, v)
+    if "{capacity}" in json.dumps(extra):  # a per-variant figure the reviewer named and did not give
+        for v in got["variants"].values():
+            box = [v.get(k) for k in ("length", "width", "height")]
+            if "capacity" not in v and all(isinstance(x, (int, float)) and x > 0 for x in box):
+                v["capacity"] = max(1, int(box[0] * box[1] * box[2] / 1000))
     if not ptype:
         return
     lacking = amazon.missing(ptype, extra)
