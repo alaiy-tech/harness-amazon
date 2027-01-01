@@ -444,3 +444,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | Heel covers claimed 'one cover' though the supplier states no count (133513) | held with the shoelaces until the count is known |
 | 1 Jan | One straw tote came as two supplier products (773459, 773460) | second dropped. Open: same-goods check across products |
 | 1 Jan | Cut-out left holes in a tote, and the sibling variant's size and box images are drawn per variant (046147 001) | holed variant dropped. Same open item: reject cut-outs with holes |
+| 1 Jan | In-use photos showed a different bag (772115) and two bags at once (034936) | both products dropped. Same open item: brief must require the in-use photo to show the very product alone |
