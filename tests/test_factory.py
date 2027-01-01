@@ -742,3 +742,14 @@ def test_flat_sheet_crop_is_never_cut_out():
     variants = {"a": {"main": {"crop": [0.1, 0.1, 0.9, 0.9]}}, "b": {}}
     factory.flat_sheets(t, variants)
     assert variants["a"]["main"]["mode"] == "crop" and variants["b"] == {}
+
+
+def test_a_fix_round_keeps_earlier_attributes_and_works_out_size_ones(tmp_path, monkeypatch):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    monkeypatch.setattr(factory.amazon, "missing", lambda ptype, extra: [a for a in ("closure", "size_info", "capacity", "style") if a not in extra])
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "spec.1.json").write_text('{"template": {"draft": {"product_type": "TOTE_BAG", "extra": {"closure": [1]}}}}')
+    got = {"template": {"draft": {"product_type": "TOTE_BAG", "extra": {}}}, "variants": {"v": {"length": 40, "width": 30, "height": 10}}}
+    factory.carry_over({"pid": "p"}, got)
+    extra = got["template"]["draft"]["extra"]
+    assert extra["closure"] == [1] and extra["size_info"] == [{"display_name": "40 x 30 cm"}] and extra["capacity"][0]["value"] == 12
