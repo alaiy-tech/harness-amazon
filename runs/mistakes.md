@@ -428,3 +428,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | A features image showed other colour sets that are not sold (833814) | product dropped. Open: code should draw features only from the sold variant's photos |
 | 1 Jan | Mains from room photos kept a hand (046390 red), a hanging rod (033460), a cut chain (535490 blue) | variants dropped. Open: brief should reject mains of hung or held bags |
 | 1 Jan | Balance pad cut-outs came out torn (579646); two supplier products of one grey knee pad pair (787526) | dropped. Open: same-goods check across products of one batch before review |
+| 1 Jan | New search term 'stretching strap' returned clothing and bags, costing reviewer tokens | term removed. Open: after adding a term, look at its first results' titles before it feeds reviewers |
