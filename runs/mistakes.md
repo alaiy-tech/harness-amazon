@@ -411,3 +411,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | Features images cut from a coiled tube showed only fragments (835217), again | caught by looking; redrawn from the built main. Open: code should draw features from the whole main when the close-ups cut the product |
 | 1 Jan | Hand gripper in-use photo was a collage with two models and a different blue gripper (789466) | caught by looking; photo removed |
 | 1 Jan | Features images of a hobo bag were fragments (033469); a size arrow under a wide tote carried the height (809631) | caught by looking; redrawn. Open: code should label the arrow with the side it spans |
+| 1 Jan | Fragment close-ups again (834396, 033469, 835217) | brief: features only when each close-up is a whole part, else box |
