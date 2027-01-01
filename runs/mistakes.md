@@ -439,3 +439,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | Shoelace listings claimed '1 pair' (481648) or 'one shoelace' (758987) though the supplier states no count | held unsent until the count is known. Open: ask whether laces ship as a pair |
 | 1 Jan | Search term 'knee sleeve sports' returned dresses | term removed and its waiting products dropped. Open: check a new term's first titles before it feeds reviewers |
 | 1 Jan | Plant and tulips left beside a bag in its main (034613) | plant painted out, tulip variant dropped. Open: brief should reject props in a main |
+| 1 Jan | A white shutter showed behind a bag's handles in the main (598168) | painted out. Same open item: brief should reject props and backdrops |
