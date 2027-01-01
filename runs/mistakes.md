@@ -403,3 +403,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | In-use photo for a single massage ball showed four balls (783315) | caught by looking; photo removed |
 | 31 Dec | Desk mat mains showed the mat and a rolled copy as two items (445174); cutouts lost most of the product (461272, 575637) | caught by looking; roll painted out, broken ones dropped |
 | 31 Dec | Massage ball cutouts kept a hard-edged grey shadow patch (784491) | caught by looking; shadow painted white |
+| 31 Dec | Desk mat in-use photo had a painted-over smudge and Chinese on a monitor; one photo served sizes of a different shape (459886) | caught by looking; photo removed, true-shape size drawing added, odd size dropped |
