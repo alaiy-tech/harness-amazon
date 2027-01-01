@@ -432,3 +432,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | Polishing cloths given product type TOWEL: two fix rounds, then dropped (524737, 524739) | Open: hints should not offer TOWEL for a cleaning cloth; use CLEANING_CLOTH and check the preview on one first |
 | 1 Jan | Search term 'yoga blanket' gave 9 drops of 10 (throws, beach towels, brands) | term removed |
 | 1 Jan | White towel erased by the cut-out (580156); in-use photo with another towel and supplier text on it (010762) | dropped; in-use image replaced by a box image. Open: code check for a main that is mostly holes inside its outline |
+| 1 Jan | Roller mains kept the supplier's dimension line and grey backing (149852); size image put a length across a hammer's head (442870, template used width_cm) | cleaned and redrawn. Open: template length on an upright item must be height_cm |
