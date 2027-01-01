@@ -41,6 +41,13 @@
   "item_depth_width_height",
   "size"
  ],
+ "DUFFEL_BAG": [
+  "compartment",
+  "department",
+  "item_length_width_height",
+  "material",
+  "style"
+ ],
  "EXERCISE_BAND": [
   "department",
   "included_components",
