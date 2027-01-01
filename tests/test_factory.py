@@ -735,3 +735,14 @@ def test_a_hold_keeps_back_like_titles_not_the_whole_term(monkeypatch):
     monkeypatch.setattr(factory, "title_words", lambda s: words[s["pid"]])
     like = factory.held_like("29")
     assert like({"pid": "near"}) and not like({"pid": "far"})
+
+
+def test_a_fix_round_keeps_earlier_attributes_and_works_out_size_ones(tmp_path, monkeypatch):
+    monkeypatch.setattr(factory, "WORK", tmp_path)
+    monkeypatch.setattr(factory.amazon, "missing", lambda ptype, extra: [a for a in ("closure", "size_info", "capacity", "style") if a not in extra])
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "spec.1.json").write_text('{"template": {"draft": {"product_type": "TOTE_BAG", "extra": {"closure": [1]}}}}')
+    got = {"template": {"draft": {"product_type": "TOTE_BAG", "extra": {}}}, "variants": {"v": {"length": 40, "width": 30, "height": 10}}}
+    factory.carry_over({"pid": "p"}, got)
+    extra = got["template"]["draft"]["extra"]
+    assert extra["closure"] == [1] and extra["size_info"] == [{"display_name": "40 x 30 cm"}] and extra["capacity"][0]["value"] == 12

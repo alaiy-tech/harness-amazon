@@ -406,7 +406,7 @@ def again(s, problems):
     for name in ("verdict.json", "drafts.json"):
         (folder / name).unlink(missing_ok=True)
     write(folder / "fix.json", {"problems": problems, "previous_spec": str(old), "only_variants": left(s),
-                                "do": "copy the previous spec, change only what these problems need, write spec.json"})
+                                "do": "copy the previous spec with every `extra` entry, change only what these problems need (add each attribute named as missing), write spec.json"})
     for vid in left(s):
         s["variants"][vid] = {"s": "new"}
     move(s, "photographed", why=f"fix {s['fixes']}: {json.dumps(problems, ensure_ascii=False)[:300]}")
@@ -511,6 +511,29 @@ def inside(box, crop):
 FILLER = re.compile(r"^(pick|choose|select) the colou?r|check the photos|(ships|sold) as one (unit|piece)|available in (several|many|multiple) colou?rs|^the photos show", re.I)
 
 
+def carry_over(s, got):
+    # each fix round rewrites the spec and loses attributes an earlier one had: keep them, and work out the ones the size gives
+    draft = got["template"]["draft"]
+    extra, ptype = draft["extra"], draft.get("product_type")
+    for old in sorted((WORK / s["pid"]).glob("spec.[0-9]*.json"), reverse=True) if s.get("pid") else []:
+        before = (((read(old) or {}).get("template") or {}).get("draft")) or {}
+        if before.get("product_type") == ptype:
+            for k, v in (before.get("extra") or {}).items():
+                extra.setdefault(k, v)
+    if not ptype:
+        return
+    lacking = amazon.missing(ptype, extra)
+    sizes = {tuple(v.get(k) for k in ("length", "width", "height")) for v in got["variants"].values()}
+    size = next(iter(sizes)) if len(sizes) == 1 else (None, None, None)
+    if all(isinstance(x, (int, float)) and x > 0 for x in size[:2]):
+        if "size_info" in lacking:
+            extra["size_info"] = [{"display_name": f"{size[0]:g} x {size[1]:g} cm"}]
+        if "capacity" in lacking and isinstance(size[2], (int, float)) and size[2] > 0:
+            extra["capacity"] = [{"value": max(1, int(size[0] * size[1] * size[2] / 1000)), "unit": "liters"}]
+    if "style" in lacking and ptype in ("TOTE_BAG", "SHOE_BAG", "HANDBAG", "WALLET"):
+        extra["style"] = [{"value": "Contemporary", "language_tag": "en_IN"}]
+
+
 def complete(s, got):
     # what Amazon asks for and reviewers forget; a spec put right by hand needs it too
     t = got["template"]
@@ -526,6 +549,7 @@ def complete(s, got):
     extra = t["draft"]["extra"]  # some product types ask for the same figures under another name
     if (size := extra.get("item_length_width_height")) and "item_dimensions" not in extra and "item_dimensions" in amazon.missing(t["draft"]["product_type"], extra):
         extra["item_dimensions"] = size
+    carry_over(s, got)
     for k, sub in (("outer", "material"), ("inner", "material"), ("closure", "type"), ("size_info", "display_name")):  # plain text here gets a bare "InvalidInput"
         for x in extra.get(k) or []:
             if isinstance(x.get(sub), str):
