@@ -163,6 +163,9 @@
   "material",
   "style"
  ],
+ "SHOE_TREE": [
+  "item_length_width"
+ ],
  "SOCKS": [
   "age_range_description",
   "apparel_size",
