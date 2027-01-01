@@ -63,6 +63,7 @@
  "GLOVES": [
   "glove_type",
   "hand_orientation",
+  "item_dimensions",
   "water_resistance_level"
  ],
  "HAIR_BRUSH": [
