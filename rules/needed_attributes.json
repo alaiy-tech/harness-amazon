@@ -55,6 +55,7 @@
  "SPORT_ACTIVITY_GLOVE": [
   "glove_type",
   "hand_orientation",
+  "material",
   "water_resistance_level"
  ],
  "STORAGE_RACK": [
