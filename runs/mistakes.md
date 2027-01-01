@@ -422,3 +422,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 1 Jan | Bag mains carried a folded-pouch inset (792898); a main showed two straps or views (833627); an in-use photo had large marketing text (784344) | inset painted out, doubtful variants dropped, text cropped. Open: brief should say no inset in a main |
 | 1 Jan | Tote cut-outs ate light fabric and kept a lamp (580119); a set-of-5 main showed four bands (832933) | both variants dropped by eye |
 | 1 Jan | Diagonal band cut-outs were eaten or notched (449572); pink shoe bag kept a supplier dimension line (595545); in-use photo of one colour used for all without saying so (832932) | damaged variants dropped, caption says which colour. Open: code should reject cut-outs with large bites |
+| 1 Jan | Two supplier products of the same resistance band sets nearly both listed (832933, 479816) | same-main guard caught it; drop the repeats before using --same yes |
