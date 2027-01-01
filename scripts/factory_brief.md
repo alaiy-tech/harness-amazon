@@ -16,7 +16,7 @@ read the draft, look at the photos it doubts, drop what really shows a brand or 
 with no `doubt`.
 Then Read every image in `hints.sheets`: `photosN.jpg` show every usable photo under its file name, with tenths (0 to 10) along the top and left edges:
 read crops off them. A photo marked TOUCHES THE EDGE cuts the product off: never the main (a crop can't bring the rest back), fine in use or for close-ups.
-A photo marked EDGE? has something at its border that may only be the background: use it as a main only if you can see the whole product inside the frame.
+A main never keeps an inset (a folded pouch, a close-up in a corner): crop or inpaint it out. A photo marked EDGE? has something at its border that may only be the background: use it as a main only if you can see the whole product inside the frame.
 Don't open the photos one by one: only the one or two where a mark, a brand or an edge is still in doubt.
 
 Drop the whole product, `{"drop": "<why>"}`, only for: a brand name, logo, licensed character, smiley face print, a mesh bath or shower tote with handles (Amazon holds them) or Chinese text printed on the
