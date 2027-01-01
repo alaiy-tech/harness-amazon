@@ -404,3 +404,4 @@ The figures above are each reviewer's context at its end, not all it processed. 
 | 31 Dec | Desk mat mains showed the mat and a rolled copy as two items (445174); cutouts lost most of the product (461272, 575637) | caught by looking; roll painted out, broken ones dropped |
 | 31 Dec | Massage ball cutouts kept a hard-edged grey shadow patch (784491) | caught by looking; shadow painted white |
 | 31 Dec | Desk mat in-use photo had a painted-over smudge and Chinese on a monitor; one photo served sizes of a different shape (459886) | caught by looking; photo removed, true-shape size drawing added, odd size dropped |
+| 31 Dec | Desk mat in-use photo showed a Coca-Cola cup (017354); its two small sizes have a different shape from the photo | caught by looking; photo removed, small sizes dropped |
