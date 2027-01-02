@@ -404,6 +404,16 @@ def test_nothing_is_sent_while_sending_is_on_hold(world):
     assert world.sent == [["p1a"]]
 
 
+def test_a_rejected_supplier_key_never_drops_a_ready_listing(world):
+    factory.save({"pid": "p1", "batch": "29", "term": "box", "stage": "ready", "at": {}, "variants": {"p1a": {"s": "ok"}}})
+    factory.write(factory.WORK / "p1/drafts.json", {"p1a": {"product_type": "STORAGE_BOX"}})
+    world.feed["p1a"] = {"error": "Refused: AUTH_FAILED"}
+    for _ in range(4):
+        factory.send("29", force=True)
+    s = factory.state("p1")
+    assert s["stage"] == "ready" and s["variants"]["p1a"]["s"] == "ok"
+
+
 def test_queue_waits_to_fill_a_subagent(world, capsys):
     factory.CONFIG.write_text(json.dumps({"29": {"terms": ["box"]}, "claude": {"day": 1, "night": 1, "per_subagent": 4, "fill_minutes": 8}}))
     factory.source("29")

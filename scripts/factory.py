@@ -1277,6 +1277,8 @@ def deliver(batch, ready, drafts):
                 problems[vid] = [f"{e.get('code')} {e.get('message')}" for e in r["errors"]]
             elif r.get("held"):
                 pass  # waits for the variant Amazon refused
+            elif "AUTH_FAILED" in f"{refused} {r.get('error')}":
+                pass  # the supplier is rejecting our key: nothing wrong with the listing, keep it for later
             elif "another laptop" in refused or r.get("error"):
                 s["send_errors"] = s.get("send_errors", 0) + 1
                 if s["send_errors"] >= 3:
